@@ -1,0 +1,64 @@
+.versions {
+  padding:0; color:var(--text); background:var(--faint); border:none;
+  border-radius:var(--sheet); box-shadow:var(--lift); width:min(960px,95vw); max-width:none;
+}
+.versions::backdrop { background:#0c0c1033; backdrop-filter:blur(5px); }
+.version-layout { display:grid; height:min(760px,88dvh); grid-template: auto 1fr auto / min(32%,280px) 1fr; }
+.versions :is(header,footer) { display:flex; align-items:center; gap:10px; grid-column:1/-1; padding:12px 16px; }
+.versions header { font-weight:600; letter-spacing:-.02em; }
+.versions header button { margin-left:auto; background:var(--panel); }
+.versions button { display:flex; align-items:center; gap:6px; padding:9px; border:0; background:transparent; font-size:14px; border-radius:9px; }
+@media(hover:hover) {
+  .versions button:enabled:hover { background:var(--panel); }
+}
+.version-steps { display:none; }
+.versions nav { padding:8px; overflow:auto; padding-top:0; }
+.versions nav button { width:100%; align-items:stretch; flex-direction:column; text-align:left; gap:3px; padding:12px; }
+.versions nav button[aria-pressed=true] { background:var(--panel); box-shadow:var(--shadow); }
+.versions nav :is(strong,span) { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.versions nav small { font-size:12px; font-weight:550; color:var(--muted); }
+.versions nav [aria-pressed=true] small { color:var(--accent); }
+.versions nav span { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; white-space:normal; overflow-wrap:anywhere; }
+.versions nav strong { font-weight:600; }
+.versions nav time,.versions footer span,.versions p,.versions nav span { color:var(--muted); font-size:13px; }
+.versions p { padding:6px 12px; }
+.versions section { display:flex; flex-direction:column; min-height:0; background:var(--panel); border-radius:var(--tray); overflow:hidden; margin:0 10px 0 0; }
+.versions iframe { border:none; flex:1; width:100%; min-height:0; }
+.versions footer { justify-content:flex-end; }
+.versions footer span { margin-right:auto; }
+.versions .restore-version { background:var(--accent); color:var(--panel); font-weight:600; padding-inline:14px; }
+.versions .restore-version:hover { background:color-mix(in srgb,var(--accent),var(--text) 20%); }
+.save-status { display:flex; gap:10px; align-items:center; margin-top:5px; border-top:1px solid var(--line); color:var(--muted); padding:10px 14px 6px; font-size:13px; }
+@media(max-width:680px) {
+  .versions section { margin:0 8px; }
+  .version-layout { grid-template:auto auto 1fr auto / minmax(0,1fr); }
+  .versions nav {
+    display:flex; gap:6px; margin-inline:2px; padding-inline:6px; scroll-padding-inline:6px;
+    scroll-snap-type:x mandatory; scrollbar-width:none;
+    mask-image:linear-gradient(to right, transparent, black 9px,black calc(100% - 9px),transparent);
+  }
+  .versions nav button { flex:0 0 calc(50% - 3px); min-width:0; padding:9px; scroll-snap-align:start; }
+  .versions nav strong {
+    white-space:normal; display:-webkit-box; -webkit-box-orient:vertical;
+    -webkit-line-clamp:2; line-height:1.38; overflow-wrap:anywhere;
+  }
+  .versions nav time { font-size:11px; margin-top:auto; }
+  .versions nav small { line-height:1.35; }
+  .versions nav:has(p) button { width:100%; }
+  .version-steps { display:flex; align-items:center; gap:3px; margin-left:auto; }
+  .version-steps span { font-size:12px; font-weight:500; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .version-steps button { padding:9px 7px; margin:0; }
+  .version-steps button:disabled { opacity:.4; cursor:default; }
+  .version-steps + button { margin-left:4px; }
+  .versions nav:has(p) { display:block; }
+  .versions nav p { margin:0; padding:4px 8px; }
+  .versions :is(header,footer) { padding:8px 12px; gap:4px; }
+  .versions footer { flex-wrap:wrap; }
+  .versions footer span { width:100%; font-size:12px; }
+  .versions footer button { font-size:13px; padding-inline:8px; }
+}
+@media(max-width:365px) {
+  .versions header { font-size:14px; }
+  .version-steps span { display:none; }
+  .versions nav time { font-size:10px; }
+}

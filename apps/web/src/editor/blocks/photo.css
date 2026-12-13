@@ -1,0 +1,79 @@
+/* A figure has breathing room above it, even before it is selected. Its
+   controls can occupy that space without covering prose or shifting lines. */
+.prose > * + .node-image { margin-top:max(36px, 1.5em); }
+@media (max-width:680px), (max-height:540px) {
+  .app .editor:has(.prose > .node-image:first-child) { padding-top:max(62px,8vh); }
+}
+@media (max-width:550px),(pointer:coarse) {
+  .prose > * + .node-image { margin-top:max(42px, 1.5em); }
+}
+.prose > .node-image + :is(p,blockquote,.node-codeBlock) { margin-top:1.3em; }
+.photo-node { margin:0; position:relative; user-select:none; }
+.photo-frame { width:fit-content; max-width:100%; position:relative; margin-inline:auto; }
+.photo-window { display:block; border:0; padding:0; background:none; width:100%; height:100%; position:relative; overflow:hidden; border-radius:var(--radius); }
+.prose .photo-window img { cursor:pointer; width:100%; height:auto; max-width:none; display:block; border-radius:0; }
+.app .photo-node .photo-window:focus-visible {
+  outline:2px solid var(--accent); outline-offset:2px; box-shadow:0 0 0 2px var(--bg);
+}
+.photo-node:not([data-selected]):has(.photo-window:focus-visible)::before {
+  content:"Enter to edit  ·  Tab to indent"; color:var(--muted);
+  font:500 12px/1.4 "DM Sans",sans-serif;
+  position:absolute; bottom:calc(100% + 10px); left:0; right:0; text-align:center;
+  white-space:pre; pointer-events:none;
+}
+.photo-node[data-selected] .photo-window { box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 22%,transparent); }
+.photo-dock { position:sticky; top:60px; height:0; z-index:5; }
+.photo-tools {
+  transform:translateY(calc(-100% - 4px)); width:fit-content; max-width:100%; display:flex; gap:2px;
+  align-items:center; padding:2px; margin:0 auto; border-radius:12px; background:var(--faint);
+  font:500 13px/1.4 "DM Sans",sans-serif; color:var(--text); box-shadow:var(--lift);
+}
+.photo-tools :is(button,select) {
+  font:inherit; color:inherit; border:none; background:none; padding:0 8px; height:28px; border-radius:10px;
+  display:inline-flex; gap:5px; align-items:center; justify-content:center; cursor:pointer; white-space:nowrap;
+}
+.photo-tools span { margin:0 5px; }
+.photo-tools svg { flex:none; width:16px; height:16px; }
+.photo-tools select { min-width:68px; padding-inline:5px; font-variant-numeric:tabular-nums; }
+.photo-tools button:disabled { cursor:default; opacity:.44; }
+@media (hover:hover) { .photo-tools :is(button,select):enabled:hover { background:var(--panel); } }
+.photo-tools button[aria-pressed=true] { color:var(--accent); background:var(--panel); }
+.photo-grip {
+  border:0; padding:0; position:absolute; background:none; touch-action:none;
+  display:grid; place-items:center; width:32px; height:40px; transform:translate(-50%,-50%);
+}
+.photo-grip::after {
+  content:""; pointer-events:none; width:6px; height:30px; border-radius:4px;
+  background:#fff; box-shadow:0 0 0 1px #17171944,0 1px 6px #17171933;
+}
+.photo-grip:hover::after,.photo-grip:active::after { background:var(--accent); }
+.photo-grip[data-dir="e"] { left:100%; top:50%; cursor:ew-resize; }
+.photo-grip[data-dir="w"] { left:0; top:50%; cursor:ew-resize; }
+.photo-grip[data-dir="n"] { left:50%; top:0; cursor:ns-resize; }
+.photo-grip[data-dir="s"] { left:50%; top:100%; cursor:ns-resize; }
+.photo-grip[data-dir="nw"] { left:0; top:0; cursor:nwse-resize; }
+.photo-grip[data-dir="se"] { left:100%; top:100%; cursor:nwse-resize; }
+.photo-grip[data-dir="ne"] { left:100%; top:0; cursor:nesw-resize; }
+.photo-grip[data-dir="sw"] { left:0; top:100%; cursor:nesw-resize; }
+.photo-frame[data-cropping] { border-radius:6px; isolation:isolate; }
+.photo-frame[data-cropping] .photo-window { border-radius:6px; }
+.crop-shade { position:absolute; box-shadow:0 0 0 200vmax #10152280; pointer-events:none; }
+.crop-mask {
+  position:absolute; cursor:move; touch-action:none; box-shadow:inset 0 0 0 1px #fff;
+  background:linear-gradient(90deg,transparent 33.2%,#fff7 33.33%,transparent 33.55%,transparent 66.5%,#fff7 66.66%,transparent 66.85%),
+    linear-gradient(transparent 33.2%,#fff7 33.33%,transparent 33.55%,transparent 66.5%,#fff7 66.66%,transparent 66.85%);
+}
+.crop-mask .photo-grip::after { width:12px; height:12px; border-radius:4px; }
+.crop-mask .photo-grip[data-dir="e"]::after,.crop-mask .photo-grip[data-dir="w"]::after { width:4px; height:20px; }
+.crop-mask .photo-grip[data-dir="n"]::after,.crop-mask .photo-grip[data-dir="s"]::after { width:20px; height:4px; }
+@media (max-width:550px),(pointer:coarse) {
+  .photo-tools :is(button,select) { height:34px; padding-inline:7px; min-width:35px; }
+  .photo-tools select { padding-inline:2px; }
+}
+@media (max-width:395px) {
+  .photo-tools [aria-label="Reset crop"] svg,.photo-tools [aria-label="Crop image"] svg { display:none; }
+}
+@media (max-width:365px) {
+  .photo-tools { font-size:12px; gap:0; }
+  .photo-tools :is(button,select) { padding-inline:4px; }
+}
