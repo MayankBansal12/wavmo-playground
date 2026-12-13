@@ -58,3 +58,9 @@ dev-dist
 .dev.vars*
 
 .open-next
+
+# Editor assets generated at install and browser test reports
+/public/excalidraw-assets/
+/src/editor/font-faces.json
+/test-results/
+/playwright-report/

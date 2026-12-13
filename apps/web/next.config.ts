@@ -2,7 +2,14 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
 	typedRoutes: true,
-	reactCompiler: true,
+	devIndicators: false,
+	turbopack: {
+		rules: {
+			"**/@excalidraw/excalidraw/dist/*/chunk-*.js": {
+				loaders: [{ loader: "./scripts/drawing-worker.cjs", options: { ttl: 6000 } }],
+			},
+		},
+	},
 	async rewrites() {
 		return [
 			{
