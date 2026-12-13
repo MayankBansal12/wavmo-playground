@@ -11,11 +11,11 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent as ReactPointer } from "react";
-import { clamp, pictureLayout, pictureOffset, readCrop, type Crop } from "./imageGeometry";
+import { clamp, frameAtHeight, pictureLayout, pictureOffset, readCrop, type Crop } from "./imageGeometry";
 import { exitAfter } from "./shared";
 import "./photo.css";
 
-type Change = { crop?: Crop | null; size?: number; align?: string };
+type Change = { heightBase?: Crop | null; crop?: Crop | null; size?: number; align?: string };
 type Direction = "nw" | "ne" | "sw" | "se" | "n" | "e" | "s" | "w" | "move";
 const directions: Record<Direction, string> = {
   nw: "top left",
@@ -45,14 +45,41 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
   const [preview, paint] = useState<Change>();
   const [ratio, measure] = useState<number>(Number(node.attrs.ratio) || 1);
   const [amount, setAmount] = useState(100);
+  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
+  const discardHeight = useRef(false);
+  const firstPreset = useRef<HTMLButtonElement>(null);
+  const [heightText, setHeightText] = useState<string>();
   const frame = useRef<HTMLDivElement>(null);
   const pointerWidth = useRef(false);
   const returnBefore = useRef(false);
-  const drag = useRef<{ move: (x: number, y: number) => Change; pointer: number } | null>(null);
+  const drag = useRef<{
+    move: (x: number, y: number) => Change | undefined;
+    pointer: number;
+    bottom?: number;
+    pane: Element | null;
+    scroll: number;
+  } | null>(null);
   const cropping = selected && cropMode;
   const savedCrop = readCrop(node.attrs.crop);
   const crop = preview?.crop ?? savedCrop;
-  const area = crop ?? { x: 0, y: 0, w: 1, h: 1, ratio };
+  const full = { x: 0, y: 0, w: 1, h: 1, ratio };
+  const area = crop ?? full;
+  const heightBase = readCrop(node.attrs.heightBase);
+  function resizeHeight(rect: DOMRect, parent: number, next: number): Change {
+    const base = heightBase ?? savedCrop ?? full;
+    const height = clamp(next, Math.min(48, rect.height), Math.max(4096, rect.height));
+    return { size: (100 * rect.width) / parent, heightBase: base, crop: frameAtHeight(base, rect.width, height) };
+  }
+  function setHeight(next: number) {
+    const el = frame.current;
+    if (!el?.parentElement || !Number.isFinite(next) || next <= 0) return;
+    const rect = el.getBoundingClientRect();
+    if (next !== Math.round(rect.height)) commit(resizeHeight(rect, el.parentElement.clientWidth, next));
+  }
+  function autoHeight() {
+    if (!heightBase) return;
+    commit({ crop: heightBase.w === 1 && heightBase.h === 1 ? null : heightBase, heightBase: null });
+  }
   // Reveal the source at the scale chosen by the writer. A live handle
   // drag must not resize its own coordinate space.
   const sourceSize = savedCrop && size ? size / savedCrop.w : size;
@@ -75,7 +102,8 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
     const current = doc.nodeAt(pos);
     if (current?.type.name !== "image") return;
     const attrs = { ...current.attrs, ...change };
-    if ("crop" in change) {
+    if ("crop" in change && !("heightBase" in change)) {
+      attrs.heightBase = null;
       // Preserve the displayed scale of the source when trimming the frame.
       const oldWidth = readCrop(current.attrs.crop)?.w ?? 1;
       const el = frame.current;
@@ -103,6 +131,7 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
   }
   useLayoutEffect(() => {
     if (!selected) {
+      setHeightText(undefined);
       returnBefore.current = false;
       showCrop(false);
       paint(undefined);
@@ -134,6 +163,7 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
     const observe = new ResizeObserver(() => {
       if (!cropping && el.parentElement?.clientWidth) {
         setAmount(Math.round((100 * el.offsetWidth) / el.parentElement.clientWidth));
+        setDimensions({ width: el.offsetWidth, height: el.offsetHeight });
       }
     });
     observe.observe(el);
@@ -149,6 +179,15 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
       if (e.isComposing || editor.isDestroyed || !(editor.state.selection instanceof NodeSelection)) return;
       const target = e.target as HTMLElement;
       if (!editor.view.dom.contains(target)) return;
+      if (e.key === "Escape" && drag.current) {
+        e.preventDefault();
+        e.stopPropagation();
+        drag.current.pane?.scrollTo({ top: drag.current.scroll });
+        drag.current = null;
+        paint(undefined);
+        return;
+      }
+      if (target instanceof HTMLInputElement) return;
       if (e.key === "Escape" || (e.key === "Enter" && target === editor.view.dom)) {
         e.preventDefault();
         e.stopPropagation();
@@ -172,24 +211,61 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
     const factor = align === "center" ? 2 : 1;
     const x0 = event.clientX;
     const y0 = event.clientY;
-    const move = (x: number, y: number): Change =>
-      cropping
-        ? { crop: adjust(area, direction, (x - x0) / rect.width, (y - y0) / rect.height) }
-        : {
-            size: clamp(
-              Math.round((100 * (rect.width + (x - x0) * factor * (direction === "w" ? -1 : 1))) / parent),
-              Math.min(40, Math.round(9600 / parent)),
-              100,
-            ),
-          };
-    drag.current = { move, pointer: event.pointerId };
+    const vertical = direction === "n" || direction === "s";
+    const north = direction.includes("n");
+    const west = direction.includes("w");
+    const move = (x: number, y: number): Change | undefined => {
+      const dx = (x - x0) * (west ? -1 : 1);
+      const dy = (y - y0) * (north ? -1 : 1);
+      if (cropping) return { crop: adjust(area, direction, (x - x0) / rect.width, (y - y0) / rect.height) };
+      if (vertical) return dy ? resizeHeight(rect, parent, rect.height + dy) : undefined;
+      // Project corner drags onto the diagonal so switching direction
+      // mid-gesture changes the scale smoothly.
+      const radius = rect.width / factor;
+      const change =
+        direction.length === 2
+          ? (rect.width * (dx * radius + dy * rect.height)) / (radius ** 2 + rect.height ** 2)
+          : dx * factor;
+      if (!change) return;
+      return {
+        size: clamp(
+          Math.round((100 * (rect.width + change)) / parent),
+          Math.min(40, Math.round(9600 / parent)),
+          100,
+        ),
+      };
+    };
+    const pane = el.closest(".write-pane");
+    drag.current = {
+      move,
+      pointer: event.pointerId,
+      pane,
+      scroll: pane?.scrollTop ?? 0,
+      bottom: !cropping && north ? rect.bottom : undefined,
+    };
     event.currentTarget.setPointerCapture(event.pointerId);
   }
+  // Hold the lower edge in place as the top grip moves. At the beginning
+  // of a short draft the pane may not have enough room to scroll.
+  useLayoutEffect(() => {
+    const active = drag.current;
+    const el = frame.current;
+    if (!el) return;
+    el.style.translate = "";
+    el.style.marginBottom = "";
+    if (!preview || active?.bottom == null || !active.pane) return;
+    active.pane.scrollTop += el.getBoundingClientRect().bottom - active.bottom;
+    const offset = active.bottom - el.getBoundingClientRect().bottom;
+    el.style.translate = "0 " + offset + "px";
+    el.style.marginBottom = Math.max(0, offset) + "px";
+  }, [preview]);
   function finish(event: ReactPointer<HTMLElement>) {
     const active = drag.current;
     if (!active || active.pointer !== event.pointerId) return;
     drag.current = null;
-    if (event.type === "pointerup") commit(active.move(event.clientX, event.clientY));
+    const change = active.move(event.clientX, event.clientY);
+    if (event.type === "pointerup" && change) commit(change);
+    else if (active.bottom != null) active.pane?.scrollTo({ top: active.scroll });
     paint(undefined);
   }
   function aspect(shape: number) {
@@ -199,7 +275,7 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
     commit({ crop: { x: (1 - w) / 2, y: (1 - h) / 2, w, h, ratio } });
   }
   const matches = (shape: number) => !!crop && Math.abs((crop.ratio * crop.w) / crop.h - shape) < 0.001;
-  const handles: Direction[] = cropping ? ["nw", "ne", "sw", "se", "w", "e", "n", "s"] : ["w", "e"];
+  const handles: Direction[] = ["nw", "ne", "sw", "se", "w", "e", "n", "s"];
   const grips = handles.map((direction) => (
     <button
       type="button"
@@ -207,6 +283,16 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
       className="photo-grip"
       data-dir={direction}
       aria-label={(cropping ? "Crop " : "Resize image ") + directions[direction]}
+      title={
+        cropping
+          ? "Adjust crop"
+          : direction === "n" || direction === "s"
+            ? "Adjust height · Double-click to restore"
+            : "Resize proportionally"
+      }
+      onDoubleClick={() => {
+        if (!cropping && (direction === "s" || direction === "n")) autoHeight();
+      }}
       onPointerDown={(e) => begin(e, direction)}
       onKeyDown={(e) => {
         if (!e.key.startsWith("Arrow")) return;
@@ -215,7 +301,16 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
         const dx = e.key === "ArrowLeft" ? -step : e.key === "ArrowRight" ? step : 0;
         const dy = e.key === "ArrowUp" ? -step : e.key === "ArrowDown" ? step : 0;
         if (cropping) commit({ crop: adjust(area, direction, dx, dy) });
-        else commit({ size: clamp(Math.round(amount + 100 * dx * (direction === "w" ? -1 : 1)), 10, 100) });
+        else if (direction === "n" || direction === "s") {
+          if (dy) setHeight(dimensions.height + dy * 100 * (direction === "n" ? -1 : 1));
+        } else {
+          const delta = dx
+            ? dx * (direction.includes("w") ? -1 : 1)
+            : direction.length === 2
+              ? dy * (direction.includes("n") ? -1 : 1)
+              : 0;
+          if (delta) commit({ size: clamp(amount + 100 * delta, 10, 100) });
+        }
       }}
     />
   ));
@@ -225,6 +320,7 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
       className="photo-node"
       contentEditable={false}
       data-selected={selected || undefined}
+      data-resizing={(!!preview && !cropping) || undefined}
     >
       {selected && (
         <div className="photo-dock">
@@ -233,7 +329,14 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
             role="toolbar"
             aria-label="Image tools"
             onMouseDown={(e) => {
-              if (!(e.target instanceof HTMLSelectElement)) e.preventDefault();
+              if (!(e.target instanceof HTMLSelectElement || e.target instanceof HTMLInputElement)) {
+                e.preventDefault();
+                if (
+                  document.activeElement instanceof HTMLInputElement &&
+                  e.currentTarget.contains(document.activeElement)
+                )
+                  editor.view.focus();
+              }
             }}
           >
             {cropping ? (
@@ -247,7 +350,7 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
                   <ArrowLeft />
                 </button>
                 <span>Crop</span>
-                <button type="button" aria-pressed={matches(1)} onClick={() => aspect(1)}>
+                <button type="button" ref={firstPreset} aria-pressed={matches(1)} onClick={() => aspect(1)}>
                   1:1
                 </button>
                 <button type="button" aria-pressed={matches(4 / 3)} onClick={() => aspect(4 / 3)}>
@@ -291,6 +394,47 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
                       </option>
                     ))}
                 </select>
+                <span className="size-cross" aria-hidden="true">
+                  ×
+                </span>
+                <label className="height-field" title="Image height in pixels">
+                  <input
+                    aria-label="Image height"
+                    inputMode="numeric"
+                    value={heightText ?? String(dimensions.height)}
+                    onFocus={(e) => {
+                      discardHeight.current = false;
+                      e.target.select();
+                    }}
+                    onChange={(e) => {
+                      if (/^\d{0,5}$/.test(e.target.value)) setHeightText(e.target.value);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape" || e.key === "Enter") {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        discardHeight.current = e.key === "Escape";
+                        editor.view.focus();
+                      }
+                    }}
+                    onBlur={() => {
+                      if (!discardHeight.current && heightText != null) setHeight(Number(heightText));
+                      setHeightText(undefined);
+                    }}
+                  />
+                  px
+                </label>
+                {heightBase && (
+                  <button
+                    type="button"
+                    className="auto-height"
+                    title="Restore automatic height"
+                    aria-label="Restore automatic height"
+                    onClick={autoHeight}
+                  >
+                    <RotateCcw />
+                  </button>
+                )}
                 {(
                   [
                     ["left", AlignLeft],
@@ -309,7 +453,16 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
                     <Icon />
                   </button>
                 ))}
-                <button type="button" aria-label="Crop image" title="Crop image" onClick={() => showCrop(true)}>
+                <button
+                  type="button"
+                  aria-label="Crop image"
+                  title="Crop image"
+                  onClick={(e) => {
+                    showCrop(true);
+                    if (e.detail === 0)
+                      requestAnimationFrame(() => firstPreset.current?.focus({ preventScroll: true }));
+                  }}
+                >
                   <CropIcon />
                   Crop
                 </button>
@@ -384,6 +537,11 @@ export function Photo({ node, editor, getPos, selected }: NodeViewProps) {
             />
           )}
         </button>
+        {preview && !cropping && (
+          <span className="photo-measure">
+            {dimensions.width} × {dimensions.height}
+          </span>
+        )}
         {selected &&
           (cropping ? (
             <div

@@ -27,6 +27,15 @@ export function readCrop(input: unknown): Crop | null {
   return { x, y, w, h, ratio };
 }
 
+// Fit a frame within the original crop. Always work from the same source
+// so shortening, then lengthening a picture can recover hidden content.
+export function frameAtHeight(base: Crop, width: number, height: number): Crop {
+  const target = width / height;
+  const w = Math.min(base.w, (base.h * target) / base.ratio);
+  const h = Math.min(base.h, (base.w * base.ratio) / target);
+  return { x: base.x + (base.w - w) / 2, y: base.y + (base.h - h) / 2, w, h, ratio: base.ratio };
+}
+
 export function pictureLayout(size: unknown, align: unknown, crop: Crop | null) {
   const width = Number(size) > 0 ? clamp(Number(size), 10, 100) + "%" : undefined;
   const marginInline = align === "left" ? "0 auto" : align === "right" ? "auto 0" : "auto";
@@ -61,7 +70,13 @@ export async function prepareImagesForDownload(node: JSONContent): Promise<JSONC
     ctx.drawImage(image, w * crop.x, h * crop.y, width, height, 0, 0, canvas.width, canvas.height);
     return {
       ...node,
-      attrs: { ...node.attrs, crop: null, ratio: canvas.width / canvas.height, src: canvas.toDataURL() },
+      attrs: {
+        ...node.attrs,
+        crop: null,
+        heightBase: null,
+        ratio: canvas.width / canvas.height,
+        src: canvas.toDataURL(),
+      },
     };
   }
   if (!node.content) return node;

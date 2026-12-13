@@ -127,6 +127,11 @@ export const ImageBlock = Image.extend({
         parseHTML: (el) => el.getAttribute("data-align") || "center",
         renderHTML: (attrs) => ({ "data-align": attrs.align }),
       },
+      heightBase: {
+        default: null,
+        parseHTML: (el) => readCrop(el.getAttribute("data-height-base")),
+        renderHTML: (attrs) => (attrs.heightBase ? { "data-height-base": JSON.stringify(attrs.heightBase) } : {}),
+      },
       crop: {
         default: null,
         parseHTML: (el) => readCrop(el.getAttribute("data-crop")),

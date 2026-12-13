@@ -456,6 +456,8 @@ test("an image can be resized and cropped using only the keyboard", async ({ pag
   await expect(width).toHaveValue("75");
   await k.press("ArrowUp");
   await expect(width).toHaveValue("50");
+  await k.press("Tab");
+  await expect(p.getByLabel("Image height")).toBeFocused();
   for (let i = 0; i < 4; i++) await k.press("Tab");
   await expect(button(p, "Crop image")).toBeFocused();
   await k.press("Enter");
@@ -595,4 +597,95 @@ test("a second Tab indents a caption without opening the image", async ({ page: 
   await k.press("Shift+Tab");
   expect(await paragraph(p).last().textContent()).toBe("A Caption");
   await expect(button(p, "Crop image")).toHaveCount(0);
+});
+
+test("height grips reframe without distortion and corners scale the frame proportionally", async ({ page: p }) => {
+  await insert(p);
+  const frame = image(p);
+  await frame.click();
+  const start = await boundsOf(frame);
+  await drag(p, button(p, "Resize image bottom"), 0, -70);
+  const shorter = await boundsOf(frame);
+  expect(shorter.width).toBeCloseTo(start.width);
+  expect(shorter.height).toBeCloseTo(start.height - 70, 0);
+  await drag(p, button(p, "Resize image top"), 0, -30);
+  const taller = await boundsOf(frame);
+  expect(taller.height).toBeCloseTo(shorter.height + 30, 0);
+  await drag(p, button(p, "Resize image bottom right"), 0, -80);
+  const scaled = await boundsOf(frame);
+  expect(scaled.width).toBeLessThan(taller.width);
+  expect(scaled.width / scaled.height).toBeCloseTo(taller.width / taller.height);
+  const pixels = await boundsOf(frame.locator("img"));
+  expect(pixels.width / pixels.height).toBeCloseTo(900 / 530);
+  await p.keyboard.press("Control+z");
+  expect((await boundsOf(frame)).height).toBeCloseTo(taller.height, 0);
+  await p.keyboard.press("Control+Shift+z");
+  await p.reload();
+  await expect(frame).toBeVisible();
+  expect((await boundsOf(frame)).height).toBeCloseTo(scaled.height, 0);
+  await p.setViewportSize({ width: 375, height: 660 });
+  const phone = await boundsOf(frame);
+  expect(phone.width / phone.height).toBeCloseTo(scaled.width / scaled.height);
+});
+
+test("height field cancels on Escape and auto height recovers the previous manual crop", async ({ page: p }) => {
+  await insert(p);
+  await image(p).click();
+  await button(p, "Crop image").click();
+  await button(p, "1:1").click();
+  await button(p, "Back to image").click();
+  const square = await boundsOf(image(p));
+  const height = p.getByLabel("Image height", { exact: true });
+  await height.fill("250");
+  await height.press("Escape");
+  expect((await boundsOf(image(p))).height).toBeCloseTo(square.height);
+  await height.fill("500");
+  await height.press("Enter");
+  const tall = await boundsOf(image(p));
+  expect(tall.width).toBeCloseTo(square.width);
+  expect(tall.height).toBeCloseTo(500, 0);
+  await button(p, "Restore automatic height").click();
+  expect((await boundsOf(image(p))).height).toBeCloseTo(square.height);
+  await button(p, "Resize image bottom").press("Shift+ArrowUp");
+  expect((await boundsOf(image(p))).height).toBeCloseTo(Math.round(square.height) - 5, 0);
+});
+
+test("touch height drag commits once and exports the visible frame", async ({ browser, baseURL }) => {
+  const p = await browser.newPage({
+    baseURL,
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 375, height: 720 },
+  });
+  await p.goto("/");
+  await expect(prose(p)).toBeFocused();
+  await insert(p);
+  await image(p).tap();
+  const start = await boundsOf(image(p));
+  const grip = await boundsOf(button(p, "Resize image bottom"));
+  const session = await p.context().newCDPSession(p);
+  const point = { x: grip.x + grip.width / 2, y: grip.y + grip.height / 2 };
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  await session.send("Input.dispatchTouchEvent", {
+    type: "touchMove",
+    touchPoints: [{ ...point, y: point.y - 60 }],
+  });
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  const result = await boundsOf(image(p));
+  expect(result.width).toBeCloseTo(start.width);
+  expect(result.height).toBeCloseTo(start.height - 60, 0);
+  await p.keyboard.press("Control+z");
+  expect((await boundsOf(image(p))).height).toBeCloseTo(start.height, 0);
+  await p.keyboard.press("Control+Shift+z");
+  await button(p, "Wavmo").tap();
+  const download = p.waitForEvent("download");
+  await p.getByRole("menuitem", { name: "Download HTML" }).tap();
+  const file = test.info().outputPath("reframed.html");
+  await (await download).saveAs(file);
+  await p.goto("file://" + file);
+  const pixelRatio = await p
+    .locator("figure.image img")
+    .evaluate((el) => (el instanceof HTMLImageElement ? el.naturalWidth / el.naturalHeight : 0));
+  expect(pixelRatio).toBeCloseTo(result.width / result.height, 1);
+  await p.close();
 });
