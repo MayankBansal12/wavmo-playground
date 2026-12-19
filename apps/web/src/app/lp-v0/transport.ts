@@ -1,12 +1,11 @@
 import {useCallback,useEffect,useRef,useState,type RefObject} from "react";
 import {navigating} from "./navigation";
 
-const hold=2500;
-const fade=400;
+import { cycle, editLength } from "./recording";
 const threshold=1/3;
 const approach=200;
 
-export function useTransport(root:RefObject<HTMLElement|null>, duration:number, prepared:boolean, live:boolean) {
+export function useTransport(root:RefObject<HTMLElement|null>, prepared:boolean, live:boolean) {
   const [mounted,setMounted]=useState(false);
   const ready=mounted && prepared;
   const onReady=useCallback(()=>setMounted(true),[]);
@@ -17,14 +16,11 @@ export function useTransport(root:RefObject<HTMLElement|null>, duration:number, 
     if(!ready || live)return;
     const node=root.current!;
     const media=matchMedia("(prefers-reduced-motion: reduce)");
-    const cycle=duration+hold+fade;
     let frame=0;
     let previous=0;
 
     function present(){
-      // Keep the last live frame mounted throughout the hold.
-      setPhase(elapsed.current>=duration && elapsed.current<duration+hold
-        ? duration : Math.floor(elapsed.current));
+      setPhase(Math.min(editLength, Math.floor(elapsed.current)));
     }
     function tick(now:number){
       if(previous)elapsed.current=(elapsed.current+now-previous)%cycle;
@@ -66,11 +62,8 @@ export function useTransport(root:RefObject<HTMLElement|null>, duration:number, 
       node.removeEventListener("play-on-arrival",sync);
       window.removeEventListener("navigation-settled",sync);
     };
-  },[root,duration,ready,live]);
+  },[root,ready,live]);
 
   const resting=!ready || (!live && phase===null);
-  const transition=live || phase===null || phase<=duration ? null : phase-duration-hold;
-  const time=live || resting ? duration : transition===null ? phase! : transition<fade/2 ? duration : 0;
-  const opacity=transition===null ? 1 : Math.abs(Math.cos(Math.PI*transition/fade));
-  return {time,ready,onReady,resting,opacity};
+  return {time:live || phase===null ? editLength : phase, ready,onReady,resting};
 }

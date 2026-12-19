@@ -1,9 +1,0 @@
-.intro {
-  margin:40px auto 0;
-  width:min(640px,100% - 40px);
-  scroll-margin-top:40px;
-  font-size:clamp(14px,4.35vw,17px);
-  text-align:center;
-  white-space:nowrap;
-}
-.intro svg { vertical-align:-2px; }

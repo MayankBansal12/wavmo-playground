@@ -4,7 +4,7 @@
   left:0;
   right:0;
   z-index:20;
-  width:min(720px,100% - 16px);
+  width:min(760px,100% - 16px);
   margin-inline:auto;
   display:flex;
   justify-content:space-between;
@@ -12,8 +12,8 @@
   padding:0 20px;
   background:#fffaf0;
   border:1px solid #1d203329;
-  border-radius:99px;
-  box-shadow:0 5px 22px #1d203312,0 2px 4px #1d203309;
+  border-radius:999px;
+  box-shadow:var(--lift);
   transform:translateY(-12px);
   visibility:hidden;
   opacity:0;

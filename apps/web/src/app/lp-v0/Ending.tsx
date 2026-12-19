@@ -54,7 +54,6 @@ export function Ending() {
     <section id="why" className={moment.moment}>
       <h2>why we made this</h2>
       <div className={styles.note}>
-        <Pair />
         <p>I love writing, but I haven't been writing much lately. When I open editor online I found myself staring at the blank page and that made me want to write less.</p>
         <p>I could never really find an editor that made me want to write more so built my own.</p>
         <p>If you feel the need to brain dump your thoughts or write a big research paper or a work document - Wavmo could be a place to start.</p>

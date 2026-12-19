@@ -1,10 +1,8 @@
 "use client";
 
-import Image from "next/image";
-import { goTo } from "./navigation";
 import { Character } from "./Character";
+import { goTo } from "./navigation";
 import { Arrow, Wordmark } from "./Wordmark";
-import pool from "./pool.webp";
 import styles from "./footer.module.css";
 
 export function Footer(){
@@ -14,10 +12,7 @@ export function Footer(){
     <a href="#your-turn" onClick={e=>{e.preventDefault();goTo("your-turn")}}>
       start writing <span><Arrow/></span>
     </a>
-    <div className={styles.pair} aria-hidden="true">
-      <Character/>
-      <div><Image alt="" src={pool} unoptimized/><Character orb/></div>
-    </div>
+    <div className={styles.pair} aria-hidden><Character/><Character orb/></div>
     <small>© 2026 wavmo · free for individuals · assistant included</small>
   </footer>;
 }

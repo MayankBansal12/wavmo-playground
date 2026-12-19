@@ -1,4 +1,5 @@
 .page {
+  --lift:0 2px 3px #52301c18, 0 9px 22px -8px #6d3f243a, 0 26px 52px -25px #51311f3d;
   --paper: #fbf6ea;
   --paper-2: #f4eddb;
   --body: #1d2033;
@@ -13,4 +14,8 @@
   font: 400 17px/28px "DM Sans", sans-serif;
 }
 .page a { color: inherit; text-decoration: none; }
-.page a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }
+.page.page :focus-visible { outline:2px solid var(--ink); outline-offset:2px; border-radius:6px; }
+.page a[href="#your-turn"] svg { rotate:135deg; }
+.page.page :global(.prose:focus-visible) { outline:none; }
+.page :global(.app:has(.prose:focus)) { box-shadow:inset 0 0 0 1px var(--ink-wash); border-radius:14px; }
+.page[data-keyboard] :global(.app:has(.prose:focus-visible)) { outline:2px solid var(--ink); outline-offset:-4px; border-radius:6px; }
