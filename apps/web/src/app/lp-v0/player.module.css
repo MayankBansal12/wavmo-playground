@@ -1,0 +1,246 @@
+.player {
+  position:relative;
+  margin-top:40px;
+  scroll-margin-top:72px;
+  --indent:174px;
+  --pad:34px;
+  --top:32px;
+  --sketch-y:121px;
+  --sketch-h:min(245px, (100vw - 250px)*.47);
+  --lamp-y:calc(var(--sketch-y) + var(--sketch-h) + 34px);
+  --lamp-h:342px;
+  --math-y:150px;
+  --task-y:calc(var(--math-y) + 92px);
+  --turn-h:298px;
+}
+.card, .sheet {
+  position:relative;
+  background:#fffdf7;
+  border:1px solid var(--paper-2);
+  border-radius:14px;
+}
+.card { isolation:isolate; overflow:clip; }
+.sheet { height:304px; overflow:hidden; }
+.card .sheet { border:none; background:none; }
+.player[data-live=false] .history,
+.player[data-live=false] .command,
+.player[data-live=false] .sheet > [data-done],
+.player[data-live=false]:not([data-id=opinion]) :global(.prose > :nth-child(n+3)),
+.player[data-id=opinion] .sheet { opacity:var(--paper-fade); }
+.player[data-resting=true] .sheet > :global(.app) { visibility:hidden; }
+.player[data-live=false] .sheet { pointer-events:none; }
+.player [data-rest] { position:absolute; inset:0; }
+.player[data-id=lamp] .sheet { height:calc(var(--lamp-y) + var(--lamp-h) + 54px); }
+.player[data-id=equation] .sheet { height:calc(var(--task-y) + 104px); }
+.player[data-id=opinion] .card {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 232px;
+  align-items:center;
+  padding:0 16px 28px 0;
+  --pad:16px;
+}
+.player[data-id=opinion] .sheet { height:var(--turn-h); }
+.player[data-id=opinion] .sheet :global(.app .editor) { padding-top:0; }
+.player[data-id=opinion] .sheet :global(.app) { padding-top:var(--top); }
+.sheet :global(.app) {
+  --text:var(--body);
+  --bg:transparent;
+  --accent:var(--ink);
+  --writing-font:"Lora",serif;
+  --writing-size:18px;
+  --writing-spacing:29px;
+  --writing-width:none;
+}
+.sheet :global(.writing-area) { display:flex; flex:1; min-height:0; }
+.sheet :global(.write-pane) { min-width:0; }
+.sheet :global(.editor-surface) { padding:0; }
+.sheet :global(.app .editor) { padding:var(--top,40px) var(--pad,48px) 10px var(--indent,48px); }
+.sheet :global(.starter-slot),
+.sheet :global(.editor:not(:focus-within) .slash-menu),
+.player[data-live=false] :global(.source-tools),
+.player[data-live=false] :global(.block-edit),
+.player[data-live=false] :global(.html-label),
+.player[data-live=false] :global(.drawing-actions),
+.player[data-live=false] :global(.drawing-grip),
+.player[data-live=false] :global(.block-hint),
+.player[data-live=false] :global(.prose > p:last-child:has(br:only-child)):not(:only-child) { display:none; }
+.player[data-live=false] :global(.is-selected) { outline:none; }
+.player[data-live=false] :global(.prose) { pointer-events:none; }
+.sheet :global(.prose h2) { margin:0; font-size:25px; line-height:32px; }
+.sheet :global(.prose > * + *) { margin-top:14px; }
+
+/* The sketch, its canvas and its slash prompt share an origin. */
+.player[data-id=lamp] :global(.prose > h2 + p) { margin-top:10px; min-height:29px; }
+.sheet :global(.prose > p + .node-drawing) { margin-top:18px; }
+.sheet:not([data-sketch=canvas]) > [data-done] { visibility:hidden; }
+.sheet :global(.drawing-node:not(:has(.drawing-stage))) { min-height:0; height:var(--sketch-h); }
+.sheet :global(.drawing-node > img) { width:min(100%,520px); max-height:none; }
+.sheet:not([data-sketch=page]) :global(.drawing-node) { visibility:hidden; }
+.sheet :global(.drawing-actions) { top:auto; bottom:calc(100% + 3px); }
+.sheet :global(.prose > .node-drawing + .node-htmlBlock) { margin-top:calc(var(--lamp-y) - var(--sketch-y) - var(--sketch-h)); }
+.sheet :global(.html-node:not(.is-editing)) { min-height:var(--lamp-h); }
+.sheet[data-model=false] :global(.html-node) { opacity:0; pointer-events:none; }
+.player[data-id=lamp] :global(.html-node:not(.is-editing) iframe) { min-height:var(--lamp-h); }
+.player[data-id=lamp] .sheet[data-model=true] :global(.html-node iframe) { pointer-events:auto; }
+.sheet :global(.prose > .node-htmlBlock + p) { margin-top:10px; }
+.sheet :global(.html-node .block-edit) { top:-33px; right:0; }
+.command {
+  position:absolute;
+  left:var(--indent);
+  top:var(--sketch-y);
+  display:flex;
+  align-items:center;
+  gap:16px;
+  font:18px/29px Lora,serif;
+}
+.command[data-html=true] { top:var(--lamp-y); }
+.command div {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:var(--ink-wash);
+  color:var(--ink);
+  font:500 14px/20px "DM Sans",sans-serif;
+  padding:7px 14px;
+  border-radius:9px;
+  box-shadow:0 0 0 3px white,0 4px 16px #1d20331c;
+}
+
+/* The source input replaces the forthcoming task line while typing. */
+.player[data-id=equation] :global(.prose > :nth-child(3)) { margin-top:calc(var(--math-y) - var(--top) - 104px); }
+.player[data-id=equation] :global(.prose > :nth-child(4)) { margin-top:calc(var(--task-y) - var(--math-y) - 71px); }
+.player[data-id=equation] :global(.prose > ul + p) { margin-top:7px; }
+.player[data-id=equation] :global(.prose .math-render) {
+  font-size:21px;
+  padding-bottom:12px;
+  min-height:71px;
+  display:grid;
+  align-items:center;
+}
+.player[data-live=false] :global(.math-empty),
+.player[data-live=false] :global(.is-empty)::before { visibility:hidden; }
+.player[data-live=false] :global(.app .math-editor textarea) { font:14px/22px var(--mono); height:40px; resize:none; }
+.player[data-live=false] :global(.math-editor textarea)::placeholder { color:transparent; }
+.player[data-live=false] :global(.math-block .math-editor) { position:relative; padding:0; margin-top:10px; }
+.player[data-live=false] :global(.math-editor)::after {
+  content:"";
+  position:absolute;
+  font:14px/22px var(--mono);
+  left:calc(10px + var(--cursor,0ch));
+  bottom:8px;
+  height:22px;
+  width:2px;
+  background:var(--ink);
+}
+.command span::after,
+.player[data-live=false] .sheet:is([data-mode=shortcut],[data-mode=task],[data-writing=true][data-mode=writing]) :global(.prose > p:last-child)::after {
+  content:"";
+  display:inline-block;
+  vertical-align:text-bottom;
+  height:1.18em;
+  border-left:2px solid var(--ink);
+  margin-right:-2px;
+}
+
+/* Two text layers occupy the same content box for the revision. */
+.original {
+  position:absolute;
+  inset:var(--top) var(--pad) auto var(--indent);
+  font:18px/29px Lora,serif;
+  opacity:var(--draft);
+  pointer-events:none;
+}
+.sheet :global(.prose p::highlight(lamp-draft)) { background-color:var(--ink-wash); }
+.sheet[data-mode=writing] :global(.prose) { color:var(--ink); opacity:var(--replacement); }
+.sheet[data-mode=writing] :global(.prose u) {
+  color:var(--body);
+  text-decoration-color:rgb(242 167 27 / 40%);
+  text-decoration-thickness:2px;
+  text-underline-offset:4px;
+}
+
+.history {
+  position:absolute;
+  inset:24px auto 24px 0;
+  width:150px;
+  pointer-events:none;
+  border-right:1px solid var(--paper-2);
+}
+.history > div {
+  position:absolute;
+  min-height:18px;
+  left:15px;
+  top:calc(var(--line-y) - 20px - var(--offset,0px));
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.history [data-line=sketch] { --line-y:var(--sketch-y); }
+.history [data-line=lamp] { --line-y:var(--lamp-y); }
+.history [data-line=maths] { --line-y:var(--math-y); }
+.history [data-line=task] { --line-y:var(--task-y); }
+.history [data-line=conversation] { --line-y:var(--top); }
+.history [data-line=revision] { --line-y:calc(var(--top) + 82px); }
+.history span:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  height:18px;
+  white-space:pre;
+  color:var(--ink);
+  font:11px/18px var(--mono);
+}
+.history span[data-orb=true] { color:#906008; }
+.history svg { height:14px; width:auto; }
+
+.player .try {
+  position:absolute;
+  bottom:12px;
+  right:16px;
+  border-radius:24px;
+  color:var(--ink);
+  font:500 15px/20px "DM Sans",sans-serif;
+  padding:6px 18px;
+  border:1px solid var(--ink);
+  background:#fffdf7;
+}
+.try:hover { background:var(--ink-wash); }
+.try:disabled { visibility:hidden; }
+@media(max-width:770px) {
+  .player {
+    --indent:20px;
+    --pad:20px;
+    --top:22px;
+    --sketch-y:155px;
+    --sketch-h:min(245px,(100vw - 82px)*.47);
+    --lamp-y:calc(var(--sketch-y) + var(--sketch-h) + 42px);
+    --lamp-h:calc(176px + min(198px,(100vw - 82px)*.479));
+    --math-y:calc(var(--top) + 54px + 14px + 87px + 40px);
+    --task-y:calc(var(--math-y) + 111px);
+    --turn-h:294px;
+  }
+  .sheet :global(.app .editor) { padding:var(--top,24px) var(--pad,20px) 10px var(--indent,20px); }
+  .sheet :global(.prose h2) { font-size:21px; line-height:27px; }
+  .player[data-id=lamp] :global(.prose > h2 + p) { min-height:58px; }
+  .sheet :global(.prose > p + .node-drawing) { margin-top:38px; }
+  .sheet :global(.drawing-actions) { bottom:calc(100% + 1px); }
+  .player[data-id=equation] :global(.prose > :nth-child(3)) { margin-top:40px; }
+  .player[data-live=false] :global(.app .math-editor textarea),
+  .player[data-live=false] :global(.math-editor)::after { font-size:13px; }
+  .player[data-id=opinion] .card {
+    grid-template-columns:minmax(0,1fr);
+    padding:0 0 58px;
+    gap:32px;
+    --top:46px;
+    --pad:20px;
+  }
+  .history { inset:0; width:auto; border:0; }
+  .history > div { left:20px; top:calc(var(--line-y) - 25px - var(--offset,0px)); flex-direction:row; gap:5px; align-items:center; }
+  .history span[data-past=true]:not([hidden]) { display:none; }
+  .history [data-line=revision] { --line-y:var(--top); }
+  .history [data-line=conversation] { --line-y:calc(var(--turn-h) + 32px); }
+}
+@media(max-width:365px) {
+  .player[data-id=lamp] :global(.prose > h2 + p) { min-height:87px; }
+  .player { --sketch-y:184px; --math-y:calc(var(--top) + 54px + 14px + 116px + 40px); --turn-h:342px; }
+}

@@ -121,7 +121,7 @@ export function SlashMenu() {
   const list = useRef<HTMLDivElement>(null);
   const currentItem = state?.items[state.index];
   useEffect(() => {
-    if (currentItem?.title === "Drawing") void loadDrawingEditor();
+    if (currentItem?.title === "Drawing" && !list.current?.closest("[inert]")) void loadDrawingEditor();
   }, [currentItem]);
   useEffect(() => {
     list.current?.querySelector(".is-active")?.scrollIntoView({ block: "nearest" });

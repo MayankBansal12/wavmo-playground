@@ -1,0 +1,18 @@
+.stage {
+  position:absolute;
+  top:var(--sketch-y);
+  left:var(--indent);
+  right:var(--pad);
+  margin:auto;
+  max-width:520px;
+  font:14px/1.4 "DM Sans",sans-serif;
+  color:var(--body);
+  --accent:var(--ink);
+  pointer-events:none;
+}
+.stage :global(.drawing-editor) { border:0; outline:1px solid var(--line); background:transparent; }
+.stage :global(.drawing-host[aria-busy=true])::after { content:none; }
+.stage :global(.drawing-editor .drawing-tools) { order:2; pointer-events:none; }
+.stage[data-done=true] :global(.drawing-tools) { display:none; }
+.stage[data-done=true] :global(.drawing-editor) { outline:none; }
+.stage[data-done=true] :global(.drawing-paper) { background:none; }

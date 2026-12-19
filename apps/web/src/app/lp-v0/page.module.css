@@ -1,0 +1,16 @@
+.page {
+  --paper: #fbf6ea;
+  --paper-2: #f4eddb;
+  --body: #1d2033;
+  --muted: #6a6b7c;
+  --ink: #2b2f8f;
+  --ink-wash: #e7e8f8;
+  --marigold: #f2a71b;
+  --marigold-wash: #fdf1d4;
+  min-height: 100svh;
+  background: var(--paper);
+  color: var(--body);
+  font: 400 17px/28px "DM Sans", sans-serif;
+}
+.page a { color: inherit; text-decoration: none; }
+.page a:focus-visible { outline: 2px solid var(--ink); outline-offset: 5px; }

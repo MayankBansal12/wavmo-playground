@@ -1,0 +1,26 @@
+.moment {
+  margin: 160px auto 0;
+  width: min(760px, 100% - 40px);
+  scroll-margin-top: 40px;
+}
+.moment > h2, .moment > p {
+  max-width: 640px;
+  margin: 0 auto;
+}
+.moment > h2 {
+  font: 300 34px/40px "DM Sans", sans-serif;
+  letter-spacing: -.01em;
+  margin-bottom: 28px;
+}
+.moment > p + p { margin-top: 16px; }
+.moment > .caption {
+  margin-top: 24px;
+  color: var(--muted);
+  font: italic 14px/22px "DM Sans", sans-serif;
+}
+.moment[id="your-turn"] { scroll-margin-top:96px; }
+@media (max-width: 650px) {
+  .moment { margin-top:112px; }
+  .moment > h2 { font-size: 26px; line-height: 32px; }
+  .moment[id="lamp"] > h2 { text-wrap:balance; }
+}
