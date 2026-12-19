@@ -1,26 +1,27 @@
 .moment {
-  margin: 160px auto 0;
-  width: min(760px, 100% - 40px);
-  scroll-margin-top: 40px;
+  padding:68px 20px;
+  background:center / 100% 100% no-repeat;
+  scroll-margin-top:12px;
 }
-.moment > h2, .moment > p {
-  max-width: 640px;
-  margin: 0 auto;
-}
+.moment[id="lamp"] { background-image:url("./day-late.webp"); }
+.moment[id="equation"] { background-image:url("./day-pool.webp"); }
+.moment[id="opinion"] { background-image:url("./day-evening.webp"); }
+.moment[id="why"] { background-image:url("./day-note.webp"); }
+.moment[id="your-turn"] { background-image:url("./day-turn.webp"); scroll-margin-top:28px; }
+.moment:is([id="opinion"],[id="why"],[id="your-turn"]) { color:#fff6df; }
+.moment > h2, .moment > p { max-width:640px; margin:0 auto; }
 .moment > h2 {
-  font: 300 34px/40px "DM Sans", sans-serif;
-  letter-spacing: -.01em;
-  margin-bottom: 28px;
+  font:400 44px/48px "DM Sans",sans-serif;
+  letter-spacing:-.02em;
+  margin-bottom:22px;
+  text-wrap:balance;
 }
-.moment > p + p { margin-top: 16px; }
-.moment > .caption {
-  margin-top: 24px;
-  color: var(--muted);
-  font: italic 14px/22px "DM Sans", sans-serif;
-}
-.moment[id="your-turn"] { scroll-margin-top:96px; }
-@media (max-width: 650px) {
-  .moment { margin-top:112px; }
-  .moment > h2 { font-size: 26px; line-height: 32px; }
-  .moment[id="lamp"] > h2 { text-wrap:balance; }
+.moment > p + p { margin-top:14px; }
+@media(max-width:650px) {
+  .moment > h2 { font-size:30px; line-height:34px; }
+  .moment[id="lamp"] { background-image:url("./day-late-phone.webp"); }
+  .moment[id="equation"] { background-image:url("./day-pool-phone.webp"); }
+  .moment[id="opinion"] { background-image:url("./day-evening-phone.webp"); }
+  .moment[id="why"] { background-image:url("./day-note-phone.webp"); }
+  .moment[id="your-turn"] { background-image:url("./day-turn-phone.webp"); }
 }

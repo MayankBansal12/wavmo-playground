@@ -19,8 +19,8 @@
 .hero h1 { margin: clamp(65px, 5.42vw, 88px) 0 0; }
 .hero h1 svg { display: block; width: min(58vw,600px); }
 .hero p {
-  margin: 29px 0 0;
-  font-size: clamp(22px, 2.1vw, 30px);
+  margin: 20px 0 0;
+  font-size: clamp(22px, 2.92vw, 42px);
   line-height: 1.25;
   letter-spacing: -.025em;
 }
@@ -46,7 +46,7 @@
   letter-spacing: -.02em;
   padding: 6px 6px 6px 24px;
   border: 1px solid var(--ink);
-  border-radius: 99px;
+  border-radius: 999px;
   background: white;
   box-shadow: 0 0 0 5px #fff9, 0 0 0 6px #2b2f8f26;
 }
@@ -134,6 +134,10 @@
   .start, .start svg { transition: transform 120ms ease-out; }
   .start:hover svg { transform: translate(2px,-2px); }
   .start:active { transform: scale(.98); }
+}
+@media (min-width: 651px) and (max-width: 1410px) {
+  .hero { min-height:clamp(664px,calc(34vw + 292px),760px); }
+  .hero h1 { margin-top:clamp(48px,4.6vw,65px); }
 }
 @media (max-width: 650px) {
   .hero { height: 598px; }

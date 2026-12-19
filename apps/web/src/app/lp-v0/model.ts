@@ -14,7 +14,7 @@ output span { color: #ffd77a; font: 38px/44px "IBM Plex Mono", monospace; positi
 output b { position: absolute; top: 0; width: 1ch; height: 44px; font: inherit; overflow: hidden; background: #1d2033; clip-path: inset(5px 0); }
 output i { display: block; font: inherit; transform-origin: 50% 77%; }
 input { touch-action: pan-y; appearance: none; min-width: 0; flex: 1; height: 40px; margin: 0; background: linear-gradient(to right, #f2a71b var(--at), #535572 var(--at)) center/100% 3px no-repeat; cursor: pointer; }
-input:focus-visible { outline: 2px solid #f2a71b; outline-offset: 2px; border-radius: 12px; }
+input:focus-visible { outline: 2px solid #f2a71b; outline-offset: 2px; border-radius: 6px; }
 input::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #ffd77a; box-shadow: 0 0 16px #f2a71b66; cursor: grab; }
 input::-moz-range-thumb { width: 18px; height: 18px; border: none; border-radius: 50%; background: #ffd77a; box-shadow: 0 0 16px #f2a71b66; cursor: grab; }
 @media (max-width: 450px) {
@@ -63,13 +63,13 @@ export const model = `
 ${styles}
 </style>
 ${drawing}
-${controls(0)}
+${controls(100, "1,200")}
 <small id="hint" hidden>drag the lamp ↔</small>
 <script>
 const slider = document.querySelector('input')
 const get = id => document.getElementById(id)
 const meter = document.querySelector('output span')
-const value = meter.appendChild(document.createTextNode(''))
+const value = meter.firstChild
 // Skiper UI 37 by @gurvinder-singh02, adapted to the sandbox. The same
 // eased position drives the real slider, geometry and rolling place values.
 const reels = [1,10,100,1000].map((place, i) => {
@@ -140,6 +140,6 @@ slider.addEventListener('input', () => {
   take()
   draw(slider.value / 100, false, true)
 })
-draw(0)
+draw(1)
 parent.postMessage({lampReady:true}, '*')
 </script>`;

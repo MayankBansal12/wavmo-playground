@@ -1,4 +1,4 @@
-.turn { position:relative; margin-top:106px; min-height:380px; }
+.turn { position:relative; max-width:760px; margin:106px auto 0; min-height:380px; }
 .turn > div:has(> :global(.app)) { height:304px; }
 .turn > div:first-child { z-index:1; }
 .turn :global(.prose p.is-empty:only-child)::before {
@@ -15,10 +15,11 @@
   padding:0 24px;
   height:52px;
   margin:24px auto 0;
-  background:var(--ink);
-  color:var(--paper);
-  border:0;
-  border-radius:30px;
+  background:var(--paper);
+  color:var(--ink);
+  box-shadow:var(--lift);
+  border:1px solid var(--ink);
+  border-radius:999px;
   font:500 18px/24px "DM Sans",sans-serif;
 }
 .open svg { width:18px; }
