@@ -18,23 +18,36 @@ export function useTransport(root:RefObject<HTMLElement|null>, prepared:boolean,
     const media=matchMedia("(prefers-reduced-motion: reduce)");
     let frame=0;
     let previous=0;
+    let rest=0;
 
     function present(){
       setPhase(Math.min(editLength, Math.floor(elapsed.current)));
     }
     function tick(now:number){
+      rest=0;
       if(previous)elapsed.current=(elapsed.current+now-previous)%cycle;
       previous=now;
       present();
-      frame=requestAnimationFrame(tick);
+      // Between edits the card holds its last frame: sleep until the cycle
+      // wraps instead of waking the main thread every frame for nothing.
+      if(elapsed.current>=editLength){
+        frame=-1;
+        rest=window.setTimeout(()=>{frame=requestAnimationFrame(tick);},cycle-elapsed.current);
+      }else frame=requestAnimationFrame(tick);
+    }
+    function stop(){
+      // Count the time slept, so a pause between edits keeps the same clock.
+      if(rest&&previous)elapsed.current=(elapsed.current+performance.now()-previous)%cycle;
+      clearTimeout(rest);
+      cancelAnimationFrame(frame);
+      frame=previous=rest=0;
     }
     function sync(){
       const {top,bottom,height}=node.getBoundingClientRect();
       const near=bottom>=-approach && top<=innerHeight+approach;
       const visible=Math.min(bottom,innerHeight)-Math.max(0,top);
       if(!near || media.matches || document.hidden || visible<height*threshold || navigating()){
-        cancelAnimationFrame(frame);
-        frame=previous=0;
+        stop();
         // A partially visible card keeps the exact same document and clock.
         // Prime it before entry, even when approaching from below.
         if(!near || media.matches)setPhase(null);
@@ -54,7 +67,7 @@ export function useTransport(root:RefObject<HTMLElement|null>, prepared:boolean,
     node.addEventListener("play-on-arrival",sync);
     window.addEventListener("navigation-settled",sync);
     return ()=>{
-      cancelAnimationFrame(frame);
+      stop();
       observer.disconnect();
       nearby.disconnect();
       media.removeEventListener("change",sync);

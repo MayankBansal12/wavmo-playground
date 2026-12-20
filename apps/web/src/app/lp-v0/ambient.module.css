@@ -1,0 +1,75 @@
+/* Round 9: the painted bands breathe. Hidden entirely with reduced motion, so
+   the band shows exactly the still painting underneath. */
+.ambient {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+}
+.ambient i, .ambient b { position:absolute; display:block; }
+.wide, .phone { position:absolute; inset:0; }
+.wide:not([data-ready]), .phone:not([data-ready]) { visibility:hidden; }
+.phone { display:none; }
+.patch, .leaf, .lamp { background:center / 100% 100% no-repeat; }
+.lamp { inset:0; opacity:0; }
+.lamp[data-off] { opacity:1; }
+.mote { border-radius:50%; background:#fff6df; opacity:0; }
+.spill {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  display:none;
+  pointer-events:none;
+  opacity:0;
+  mix-blend-mode:screen;
+  background:radial-gradient(var(--spill, 50% 50%), #ffc878 0%, #ffc878 38%, #ffc87899 60%, #ffc87840 80%, #ffc87800 100%);
+}
+.spill[data-on] { display:block; }
+.grain {
+  inset:-64px;
+  background:url("/lp-v0/layers/grain.png") 0 0 / 128px 128px;
+  opacity:.03;
+}
+@keyframes sway {
+  0%, 100% { transform:none; }
+  30% { transform:translateY(2px) rotate(.6deg); }
+  72% { transform:translateY(-1.5px) rotate(-.6deg); }
+}
+@keyframes breathe {
+  50% { opacity:.12; }
+}
+@keyframes rise {
+  0% { transform:none; opacity:0; }
+  22%, 74% { opacity:var(--alpha); }
+  50% { transform:translate(3px, calc(var(--rise) / 2)); }
+  100% { transform:translate(-2px, var(--rise)); opacity:0; }
+}
+/* Printed grain, on twos: the tile jumps 12 times a second. */
+@keyframes grain {
+  0% { transform:translate(0, 0); }
+  8.33% { transform:translate(-37px, 21px); }
+  16.67% { transform:translate(18px, -44px); }
+  25% { transform:translate(-11px, -9px); }
+  33.33% { transform:translate(41px, 33px); }
+  41.67% { transform:translate(-52px, -27px); }
+  50% { transform:translate(27px, 49px); }
+  58.33% { transform:translate(-23px, 6px); }
+  66.67% { transform:translate(56px, -15px); }
+  75% { transform:translate(-6px, 38px); }
+  83.33% { transform:translate(33px, -58px); }
+  91.67% { transform:translate(-45px, 12px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .ambient { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .ambient[data-awake] .leaf { animation:sway var(--sway) ease-in-out infinite; }
+  .ambient[data-awake] .lamp:not([data-off]) { animation:breathe 5s ease-in-out infinite; }
+  .ambient[data-awake] [data-ready] .mote { animation:rise var(--mote) var(--delay) ease-in-out infinite both; }
+  .ambient[data-awake] .grain { animation:grain 1s steps(1, end) infinite; }
+}
+@media (max-width:650px) {
+  .wide { display:none; }
+  .phone { display:block; }
+}

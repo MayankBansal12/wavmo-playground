@@ -7,6 +7,9 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
+  /* The painting's own vertical tones: a gradient paints in the very first
+     frame, before the preview or the painting has decoded. */
+  background: linear-gradient(#9dbaee 6.25%, #aec5f0 18.75%, #c2cfed 31.25%, #d7d6e4 43.75%, #eed8c3 56.25%, #e8d4bc 68.75%, #e2dad2 81.25%, #eee4d2 93.75%);
 }
 .hero picture, .hero picture img {
   position: absolute;
@@ -17,7 +20,18 @@
 }
 .hero picture { background: var(--landscape) center / 100% 100%; }
 .hero h1 { margin: clamp(65px, 5.42vw, 88px) 0 0; }
+.hero h1 { position: relative; }
 .hero h1 svg { display: block; width: min(58vw,600px); }
+/* The first-load dissolve (assets/paint/dissolve.py): the mark on its 92 × 16
+   grid as a once-through animated image, a Bayer rank every 40 ms. Animated
+   images advance from their first paint, off the main thread. */
+.hero h1 [data-print] {
+  display: none;
+  position: absolute;
+  inset: 0;
+  background: url("data:image/webp;base64,UklGRkoGAABXRUJQVlA4WAoAAAASAAAAWwAADwAAQU5JTQYAAAAAAAAAAQBBTk1GVgAAAAAAAAAAAFgAAAwAACgAAAJWUDhMPgAAAC9YAAMQDzAg0zEz8x/wYNQ2kiSHQQ1/tHu8BkFE/9WmbcCs6XmjOrXNAAAAAECl9iVdgn+/Ht9F+Lz871YFQU5NRlIAAAABAAABAABYAAAMAAAoAAAAVlA4TDoAAAAvWAADEA8wINMxM/Mf8EDUto0cBlf+cO9ehyCi/2rTNmDW9LxRW9rOAgAAAIBqdX0+wY8pH+HNOs89QU5NRlAAAAABAAAAAABYAAAMAAAoAAAAVlA4TDcAAAAvWAADEA8wINMxM/Mf8EDUto0cBit/uPc7BBH9J5u0WZO0h1Q77gwAAAAAVPIu9Qtv9RNv03k4AEFOTUZYAAAAAAAAAQAAWAAADAAAKAAAAFZQOExAAAAAL1gAAxAPMCDTMTPzH/Bg1LaRIIfBDH+2c/daBBH9V9u2DbO6J2dUWzPbBgAAAADV1CUd/wg+0dEP4d8DxveOAEFOTUZWAAAAAAAAAAAAWQAADQAAKAAAAFZQOEw9AAAAL1lAAxAPMCDTMTPzH/Bg0LaRJKtIRuWPcnfvRRDRf7JJmzVJewgAJGnMjAYAAOARL74v/YTP0Z+4TTOHCABBTk1GVgAAAAEAAAEAAFkAAA0AACgAAABWUDhMPQAAAC9ZQAMQDzAg0zEz8x/wUNC2jWQVyTT+LO8/BBH9V5u2AbOm5w0AoJR0lwAAABzhnmK+waNKz/CnV5HUpAYAQU5NRloAAAABAAAAAABZAAANAAAoAAAAVlA4TEEAAAAvWUADEA8wINMxM/Mf8GDQNpIja5Gshj/Jq18QRPRfbds2zOqenAEAdFolHQAAAPBkKHro/mlaJqP0R3g9oLK9AwBBTk1GVAAAAAAAAAEAAFkAAA0AACgAAABWUDhMOwAAAC9ZQAMQDzAg0zEz8x/wYNC2kSSrSEblj3J370UQ0X8lAQIgFTkCAEkk2goAAMAjbrK+3/A5/YlnNHMIAEFOTUZWAAAAAAAAAAAAWQAADAAAKAAAAFZQOEw+AAAAL1kAAxAPMCDTMTPzH/BA1LaNrCCZxh/l3b0OQUT/1bZtw4zuyRvVMjMWAAAAAFQOupX9oe9f1Ud6dzXPXwFBTk1GWAAAAAEAAAEAAFkAAAwAACgAAABWUDhMPwAAAC9ZAAMQDzAg0zEz8x/wUNS2kWQNkqr8Se7xGgQR/Vfbtg2zuidnkMa0KQAAAABAGXJ0O8w1PfqDl45qZuK9AwBBTk1GWAAAAAEAAAAAAFkAAAwAACgAAABWUDhMPwAAAC9ZAAMQDzAg0zEz8x/wUNS2kWQNkqr8Se7xGgQR/Vfbtg2zuidnoDEZBQAAAAAQ0xexxveL2YHfE5qcF3zwAABBTk1GUAAAAAAAAAEAAFkAAAwAACgAAABWUDhMOAAAAC9ZAAMQDzAg0zEz8x/wQNS2jawgmcaf5e11CCL6ryRAAKQiR6otu20AAAAAcPH7fMJ3+olnbHNEQU5NRlQAAAAAAAAAAABYAAANAAAoAAAAVlA4TDwAAAAvWEADEA8wINMxM/Mf8GDQtpEkl8EMf7b73yGI6D/RtI1c5noGACTppKrTAQAAuLJljf9HrvzIM8DgmSNBTk1GVgAAAAEAAAEAAFgAAA0AACgAAABWUDhMPgAAAC9YQAMQDzAg0zEz8x/wYNC2kSSHwQ5/tnv/IYjov9q0DZg1PW8AQI00cyQBAACe4Ka27xP84ld+hNdS63QPQU5NRloAAAABAAAAAABYAAANAAAoAAAAVlA4TEEAAAAvWEADEA8wINMxM/Mf8GDQtpEkl8GUP9vdvRdBRP/Vtm3DrO7JGQCQpEOrAAAAHuGF70j5B96mpfkN3g+YZjbcAABBTk1GogAAAAAAAAAAAFsAAA8AANAHAAJWUDhMigAAAC9bwAMQDzAg0zEz8x/wcFtbe9P8OoTXSQtoEDqvRWdTqWQBL5M9ilqVzj8ZRojov9q2bRgC2XrOAPRkqlTLXyDoxVTfX6MZPDRk/q8XBR4mZF41GgdIyHzbRrEjsDD1nxvLhpgYyuYm6RyzDfrmS1TjgaeBaNx4tOtNhn1/zd6lyWuyVMvO9sZTBQ==") /* dissolve.py */ 0 0 / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
 .hero p {
   margin: 20px 0 0;
   font-size: clamp(22px, 2.92vw, 42px);
@@ -63,6 +77,13 @@
 .actions .free { display:flex; align-items:center; gap:18px; margin:16px 0 0; font-size:14px; line-height:20px; color:#484a61; }
 .actions .free a { color:#252851; }
 .plane { position: absolute; width: 6.2%; left: 84.2%; top: 9.1%; }
+/* Round 9: the painting's moving layers sit on the still image. */
+.painting { position:absolute; inset:0; z-index:-1; overflow:hidden; isolation:isolate; pointer-events:none; }
+.painting i { position:absolute; display:block; inset:0; background:center / 100% 100% no-repeat; }
+.painting > div { position:absolute; inset:0; }
+.painting > div:not([data-ready]) { visibility:hidden; }
+.painting .phone { display:none; }
+.painting .panes { mix-blend-mode:plus-lighter; }
 .cast {
   position: absolute;
   left: 57%;
@@ -120,6 +141,19 @@
 @keyframes breathe {
   50% { transform: scale(.97); }
 }
+@keyframes clouds {
+  0%, 100% { transform:none; }
+  25% { transform:translateX(8px); }
+  75% { transform:translateX(-8px); }
+}
+@keyframes window-light {
+  0%, 100% { transform:none; }
+  50% { transform:translate(5px, 3px); }
+}
+@keyframes lift {
+  0%, 34%, 100% { transform:none; }
+  14% { transform:rotate(-1deg); }
+}
 @keyframes drift {
   0%, 100% { transform: translate(0,0) rotate(0); }
   50% { transform: translate(var(--drift,28px),-10px) rotate(2.5deg); }
@@ -131,9 +165,20 @@
   .glow svg { animation: float 6s ease-in-out infinite; }
   .glow::before { animation: breathe 6s ease-in-out infinite; }
   .plane { animation: drift 14s ease-in-out infinite; }
-  .start, .start svg { transition: transform 120ms ease-out; }
-  .start:hover svg { transform: translate(2px,-2px); }
-  .start:active { transform: scale(.98); }
+  .painting[data-awake] .clouds { animation: clouds 40s ease-in-out infinite; }
+  .painting[data-awake] .panes { animation: window-light 20s ease-in-out infinite; }
+  .painting[data-awake] .curl { animation: lift 8s ease-in-out infinite; }
+  /* Until the dissolve is done (Hero.tsx), the print stands in for the mark.
+     Without the head script (no JS) the plain mark shows. */
+  :global(#top[data-painting]:not([data-dissolved])) .hero h1 > svg { visibility: hidden; }
+  :global(#top[data-painting]:not([data-dissolved])) .hero h1 [data-print] { display: block; }
+  /* Press scales, release springs back; the arrow's circle nudges its way. */
+  .start { transition: transform 600ms var(--spring); }
+  .start:active { transform: scale(.97); transition: transform 100ms var(--ease-out); }
+  .start span { transition: transform 160ms var(--ease-out); }
+}
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .start:hover span { transform: translateY(2px); }
 }
 @media (min-width: 651px) and (max-width: 1410px) {
   .hero { min-height:clamp(664px,calc(34vw + 292px),760px); }
@@ -142,6 +187,7 @@
 @media (max-width: 650px) {
   .hero { height: 598px; }
   .hero picture { background-image: var(--portrait); }
+  .hero { background: linear-gradient(#a2bdef 6.25%, #b3c8f2 18.75%, #c7d1f0 31.25%, #e8d2c7 43.75%, #f1dcbc 56.25%, #e1d6c4 68.75%, #eae0d0 81.25%, #ece1cd 93.75%); }
   .hero h1 { margin-top: 42px; }
   .hero h1 svg { width: 250px; }
   .hero p { font-size: 23px; margin-top: 15px; max-width: 286px; text-wrap: balance; }
@@ -152,6 +198,8 @@
   .start span { width: 36px; height: 36px; }
   .start svg { width: 20px; }
   .plane { --drift:-10px; left:auto; right:7px; top:23%; width:42px; }
+  .painting .wide { display:none; }
+  .painting .phone { display:block; }
   .cast { height: 126px; left: 60%; bottom: 16%; }
   .cast .shadow { transform: matrix(.78, 0, -.7, -.16, 0, -1); }
 }

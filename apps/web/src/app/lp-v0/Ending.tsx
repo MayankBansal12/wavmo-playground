@@ -7,6 +7,8 @@ import player from "./player.module.css";
 import Image from "next/image";
 import { Character } from "./Character";
 import pool from "./pool.webp";
+import { Ambient } from "./Ambient";
+import { useGaze } from "./gaze";
 import styles from "./ending.module.css";
 import turn from "./turn.module.css";
 import moment from "./moment.module.css";
@@ -44,14 +46,17 @@ function Takeaway(){
 }
 
 function Pair() {
-  return <div className={styles.pair} aria-hidden="true">
+  const pair=useRef<HTMLDivElement>(null);
+  useGaze(pair);
+  return <div ref={pair} className={styles.pair} aria-hidden="true">
     <Character />
     <div><Image alt="" src={pool} unoptimized /><Character orb /></div>
   </div>;
 }
 export function Ending() {
   return <>
-    <section id="why" className={moment.moment}>
+    <section id="why" className={moment.moment} suppressHydrationWarning>
+      <Ambient band="note" />
       <h2>why we made this</h2>
       <div className={styles.note}>
         <p>I love writing, but I haven't been writing much lately. When I open editor online I found myself staring at the blank page and that made me want to write less.</p>
@@ -60,7 +65,8 @@ export function Ending() {
         <p>— Mayank</p>
       </div>
     </section>
-    <section id="your-turn" className={moment.moment}>
+    <section id="your-turn" className={moment.moment} suppressHydrationWarning>
+      <Ambient band="turn" />
       <h2>your turn</h2>
       <p>This page is a real editor. Write something, then take it with you.</p>
       <div className={turn.turn}><Pair /><Takeaway /></div>

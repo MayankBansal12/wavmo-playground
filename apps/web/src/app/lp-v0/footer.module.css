@@ -6,9 +6,28 @@
   height:580px;
   padding-top:130px;
   overflow:hidden;
+  isolation:isolate;
   background:url("./day-dusk.webp") center / 100% 100% no-repeat;
 }
-.footer > svg { width:min(360px,48%); margin-top:0; color:#fff1cc; }
+/* Round 9: the sky re-printed as an ordered dither (night.ts). Its alpha is
+   the sky's outline, so the sheet, the ground and the handwriting stay painted. */
+.sky {
+  display:none;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-2;
+  image-rendering:pixelated;
+}
+.sky:not([data-ready]) { visibility:hidden; }
+.mark { position:relative; width:min(360px,48%); margin-top:0; color:#fff1cc; }
+.mark svg { display:block; width:100%; }
+.mark > svg:last-child { position:relative; }
+/* Plates and the two halves of the key, for the misregistration (Footer.tsx). */
+.mark > svg:not(:last-child) { position:absolute; inset:0; height:100%; opacity:0; pointer-events:none; }
+.rest { clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 37.5%, 100% 37.5%, 100% 56.25%, 0 56.25%, 0 37.5%); }
+.slice { clip-path:inset(37.5% 0 43.75% 0); }
 .footer p { font:400 21px/28px "DM Sans",sans-serif; margin:16px 0 24px; letter-spacing:-.02em; color:#fff9e8; text-shadow:0 1px 4px #32163288; }
 .footer a[href] {
   display:inline-flex;
@@ -21,7 +40,20 @@
   background:var(--paper);
   border:1px solid var(--ink);
   box-shadow:var(--lift);
+  position:relative;
 }
+/* The pill's two plates, at half the wordmark's strength, behind it. */
+.footer a[href]::before, .footer a[href]::after {
+  content:"";
+  position:absolute;
+  inset:-1px;
+  z-index:-1;
+  border-radius:inherit;
+  opacity:0;
+  pointer-events:none;
+}
+.footer a[href]::before { background:radial-gradient(circle, #ffd77a 0 .8px, transparent 1.1px) 0 0 / 3px 3px, #f2a71b; }
+.footer a[href]::after { background:radial-gradient(circle, #a9dcff 0 .8px, transparent 1.1px) 0 0 / 3px 3px, #62b6ec; }
 .footer a span { display:grid; place-items:center; width:37px; height:37px; background:var(--ink); color:var(--paper); border-radius:50%; }
 .footer a svg { width:20px; }
 .pair {
@@ -45,12 +77,35 @@
   font:12px/18px var(--mono);
   text-align:center;
 }
+@keyframes warm-plate {
+  0% { transform:translate(-1.75px, .5px); opacity:1; }
+  33.33% { transform:translate(-1.05px, .3px); opacity:1; }
+  66.67% { transform:translate(-.45px, 0); opacity:1; }
+  100% { transform:none; opacity:0; }
+}
+@keyframes cool-plate {
+  0% { transform:translate(1.75px, -.5px); opacity:1; }
+  33.33% { transform:translate(1.05px, -.3px); opacity:1; }
+  66.67% { transform:translate(.45px, 0); opacity:1; }
+  100% { transform:none; opacity:0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .sky { display:block; }
+  .footer a[href] { transition:transform 600ms var(--spring); }
+  .footer a[href]:active { transform:scale(.97); transition:transform 100ms var(--ease-out); }
+  .footer a span { transition:transform 160ms var(--ease-out); }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  .footer a[href]:hover span { transform:translateY(2px); }
+  .footer a[href]:hover::before { animation:warm-plate 250ms steps(1, end); }
+  .footer a[href]:hover::after { animation:cool-plate 250ms steps(1, end); }
+}
 @media(max-width:650px) {
   .footer { height:538px; background-image:url("./day-dusk-phone.webp"); }
   .pair { right:calc(50% + 84px); gap:6px; }
   .pair svg { height:46px; }
   .pair svg+svg { height:23px; }
-  .footer > svg { width:205px; margin-top:26px; }
+  .mark { width:205px; margin-top:26px; }
   .footer p { font-size:clamp(14px,4.3vw,17px); line-height:22px; margin:12px 0 20px; }
   .footer a[href] { font-size:15px; padding:4px 4px 4px 14px; gap:11px; }
   .footer a span { width:30px; height:30px; }

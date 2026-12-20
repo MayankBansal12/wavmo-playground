@@ -24,7 +24,10 @@
 }
 .open svg { width:18px; }
 @media(prefers-reduced-motion:no-preference) {
-  .open:active { transform:scale(.98); }
+  .open { transition:transform 600ms var(--spring); }
+  .open:active { transform:scale(.97); transition:transform 100ms var(--ease-out); }
+  .open svg { transition:transform 160ms var(--ease-out); }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
   .open:hover svg { transform:translate(2px,-2px); }
-  .open, .open svg { transition: transform 120ms ease-out; }
 }

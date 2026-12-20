@@ -19,8 +19,11 @@ export function Character({ orb = false, hero = false }: { orb?: boolean; hero?:
         </filter>
       </defs>
       <path d={cut} filter={`url(#${id})`} fill={orb ? "var(--marigold)" : "var(--ink)"} />
-      <g fill={orb ? "var(--ink)" : "var(--paper)"}>
-        {[cx, cx + gap].map(x => <ellipse key={x} cx={x} cy={cy} rx={size} ry={size * 1.35} />)}
+      {/* The outer group looks toward the pointer (gaze.ts); the inner one blinks. */}
+      <g data-gaze>
+        <g data-eyes fill={orb ? "var(--ink)" : "var(--paper)"}>
+          {[cx, cx + gap].map(x => <ellipse key={x} cx={x} cy={cy} rx={size} ry={size * 1.35} />)}
+        </g>
       </g>
     </svg>
   );

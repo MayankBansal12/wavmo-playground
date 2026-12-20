@@ -241,6 +241,23 @@
   background:#fffdf9;
 }
 .try:hover { background:var(--ink-wash); }
+/* Round 9. Entering, the card's shadow grows from tight to resting, like a
+   page set down on the desk (the same --lift, on a layer that can scale). */
+@media(prefers-reduced-motion:no-preference) {
+  .player[data-enter] .card { box-shadow:none; }
+  .player[data-enter]::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:14px;
+    box-shadow:var(--lift);
+    transition:transform 520ms var(--enter) var(--stagger,0ms), opacity 520ms var(--enter) var(--stagger,0ms);
+  }
+  .player[data-enter=wait]::before { transform:translateY(-6px) scale(.95); opacity:.35; }
+  /* "try it" warms the orb that is about to hand the page over. */
+  .orb svg { transition:filter 200ms ease; }
+  .player:has(.try:hover:enabled) .orb svg { filter:drop-shadow(0 0 3px #ffc94d) saturate(1.1); }
+}
 .try:disabled { visibility:hidden; }
 @media(min-width:960px) {
   .player[data-id=lamp] :global(.prose) {
