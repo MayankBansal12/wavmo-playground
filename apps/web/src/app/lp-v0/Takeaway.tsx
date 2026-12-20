@@ -78,7 +78,7 @@ export default function Takeaway({early,focused}:{early:string;focused:boolean})
       const {createFile} = await import("@/editor/store");
       const id = await createFile(doc);
       sessionStorage.setItem("wavmo.current",id);
-      window.location.assign("/");
+      window.location.assign("/playground");
     } catch {
       setBusy(false);
       window.alert("Wavmo couldn't save this document. Check that browser storage is enabled and try again.");

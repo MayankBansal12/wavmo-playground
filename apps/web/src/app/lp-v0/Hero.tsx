@@ -4,7 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
 import desktopPreview from "./evening.json";
 import mobilePreview from "./evening-phone.json";
-import { goTo } from "./navigation";
 import { Demo } from "./Demo";
 import { Cast } from "./Cast";
 import { Arrow, Wordmark } from "./Wordmark";
@@ -106,10 +105,7 @@ export function Hero() {
       <p>an editor that makes you want to write</p>
       <p className={styles.detail}>words, maths, drawings and little models that run, on one page.</p>
       <div className={styles.actions}>
-        <a className={styles.start} href="#your-turn" onClick={event=>{
-          event.preventDefault();
-          goTo("your-turn");
-        }}>
+        <a className={styles.start} href="/playground">
           start writing <span><Arrow /></span>
         </a>
         <div className={styles.free}><span>free for individuals · assistant included</span><Demo/></div>

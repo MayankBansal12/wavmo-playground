@@ -1,6 +1,6 @@
 # Wavmo
 
-Wavmo opens directly into the last document in this tab. Begin typing, start a dated entry, draw inline or open the document library. Writing and file management work without the optional chat service.
+Choose **Start writing** on the landing page to open the [playground](http://localhost:3001/playground). It starts with the editable **Welcome to Wavmo** sample and resumes your last document on return. Begin typing, start a dated entry, draw inline or open the document library. Writing and file management work without the optional chat service.
 
 ## Run the editor
 
@@ -22,7 +22,7 @@ Use the grid button to open **All documents**. On a phone, the grid is in the to
 - The first line supplies the title until you rename the document. Clear the custom name to return to automatic titles.
 - **New document** leaves the current file intact. **Clear document** empties the current file after confirmation and keeps a copy in Version history.
 
-Open [Documents](http://localhost:3001/?workspace=documents) for the centered library or [write alongside the AI assistant](http://localhost:3001/?chat=open). Phones open the assistant over the document.
+Open [Documents](http://localhost:3001/playground?workspace=documents) for the centered library or [write alongside the AI assistant](http://localhost:3001/playground?chat=open). Phones open the assistant over the document.
 
 ## Writing
 

@@ -24,14 +24,32 @@ export async function save(key: string, value: unknown): Promise<void> {
   return done(tx);
 }
 
+export const WELCOME_REVISION = "welcome";
+
 // Read the document and its revision in one transaction. Older documents have
 // no revision until their first write with this version of the editor.
-export async function readDocument(id: string) {
-  const store = (await db).transaction("kv").objectStore("kv");
+export async function readDocument(id: string, initial?: JSONContent) {
+  const store = (await db).transaction("kv", initial ? "readwrite" : "readonly").objectStore("kv");
   const doc = store.get(docKey(id, "doc"));
   const version = store.get(docKey(id, "revision"));
+  // Seed once, even if two tabs arrive together. A file card without content
+  // is an existing blank document and must stay blank.
+  let seeded = false;
+  if (initial) {
+    const file = store.get("file:" + id);
+    file.onsuccess = () => {
+      if (file.result || doc.result || version.result) return;
+      store.add(initial, docKey(id, "doc"));
+      store.add(WELCOME_REVISION, docKey(id, "revision"));
+      store.add({ id, ...summarize(initial) }, "file:" + id);
+      seeded = true;
+    };
+  }
   return new Promise<{ doc: JSONContent | undefined; revision: string }>((resolve, reject) => {
-    store.transaction.oncomplete = () => resolve({ doc: doc.result, revision: version.result ?? "" });
+    store.transaction.oncomplete = () => resolve({
+      doc: seeded ? initial : doc.result,
+      revision: seeded ? WELCOME_REVISION : version.result ?? "",
+    });
     store.transaction.onabort = () => reject(store.transaction.error);
   });
 }

@@ -14,7 +14,7 @@ const create = async (p:Page) => {
 };
 
 test("new documents, switching without a save delay and recovery stay separate",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("Night crossing");
   await create(p);
@@ -46,7 +46,7 @@ test("new documents, switching without a save delay and recovery stay separate",
 });
 
 test("organize, duplicate, find and archive a document without losing it",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("Original manuscript");
   await button(p,"Rename document").click();
@@ -91,7 +91,7 @@ test("chat shares only explicitly attached text and keeps the writer in control"
     calls.push(route.request().postDataJSON());
     await route.fulfill({json:{finalDocument:"A different sentence."}});
   });
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("Private notes. Review this.");
   await p.keyboard.press("Shift+Control+ArrowLeft");
@@ -128,7 +128,7 @@ test("phone can browse, create, dismiss chat, and recover an unsent prompt",asyn
   const p=await browser.newPage({baseURL,hasTouch:true,isMobile:true,viewport:{width:360,height:650}});
   try {
     await p.route("**/api/chat",r=>r.fulfill({status:503}));
-    await p.goto("/");
+    await p.goto("/playground?start=blank");
     await expect(write(p)).toBeFocused();
     await p.keyboard.type("First entry");
     await button(p,"All documents").tap();
@@ -157,7 +157,7 @@ test("phone can browse, create, dismiss chat, and recover an unsent prompt",asyn
 });
 
 test("the library owns one centered header and the editor separates file actions from assistance",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("Winter light");
   await expect(p.getByRole("tab",{name:"View"})).toHaveCount(0);
@@ -180,7 +180,7 @@ test("the library owns one centered header and the editor separates file actions
 });
 
 test("the assistant can find a repeated word locally and keep the exact passage attached",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("I sat by the the window.");
   await button(p,"AI assistant").click();
@@ -195,7 +195,7 @@ test("the assistant can find a repeated word locally and keep the exact passage 
 });
 
 test("a drawing edit gets a single, restorable version including the original vectors",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Explore sample").click();
   const image=p.locator(".drawing-node img");
   const before=await image.getAttribute("src");
@@ -225,7 +225,7 @@ test("a drawing edit gets a single, restorable version including the original ve
 });
 
 test("LaTeX structures wrap a selection and survive reload while still editing",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("/math");
   await p.keyboard.press("Enter");
@@ -239,7 +239,7 @@ test("LaTeX structures wrap a selection and survive reload while still editing",
 });
 
 test("interactive preview and reload preserve an in-progress HTML source",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("/html");
   await p.keyboard.press("Enter");
@@ -256,7 +256,7 @@ test("interactive preview and reload preserve an in-progress HTML source",async 
 });
 
 test("line spacing changes only selected paragraphs and survives reopening",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Explore sample").click();
   const first=p.locator(".prose > p").first();
   await first.dblclick();
@@ -272,7 +272,7 @@ for (const touch of [false,true]) {
   test("title Enter preserves the selected manuscript on "+(touch?"touch":"desktop"),async ({browser,baseURL})=>{
     const p=await browser.newPage({baseURL,isMobile:touch,hasTouch:touch,viewport:{width:touch?375:1280,height:800}});
     try {
-      await p.goto("/");
+      await p.goto("/playground?start=blank");
       await expect(write(p)).toBeFocused();
       const sentence="A sentence that must survive.";
       await p.keyboard.type(sentence);
@@ -298,7 +298,7 @@ for (const touch of [false,true]) {
 }
 
 test("a dark document keeps its history and example in dark mode",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Page").click();
   await button(p,"Dark").click();
   await p.keyboard.press("Escape");
@@ -310,7 +310,7 @@ test("a dark document keeps its history and example in dark mode",async ({page:p
 });
 
 test("a deleted passage is recoverable even after reload",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   const cut="This paragraph should never get lost.";
   await p.keyboard.insertText("First line.");
@@ -328,7 +328,7 @@ test("a deleted passage is recoverable even after reload",async ({page:p})=>{
 });
 
 test("a passage can be attached directly, inspected and removed without sending",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("First thought. Second.");
   await p.keyboard.press("Control+Shift+ArrowLeft");
@@ -343,7 +343,7 @@ test("a passage can be attached directly, inspected and removed without sending"
 });
 
 test("Escape restores the file menu trigger after mouse and keyboard use",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   const file=button(p,"Wavmo");
   await file.focus();
   for (const key of ["click","Enter"]) {
@@ -357,7 +357,7 @@ test("Escape restores the file menu trigger after mouse and keyboard use",async 
 });
 
 test("the assistant shows one fixed passage until the writer switches it",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("August");
   await p.keyboard.press("Enter");
@@ -377,7 +377,7 @@ test("the assistant shows one fixed passage until the writer switches it",async 
 
 test("phone formatting keeps its assistant shortcut and long slash misses stay visible",async ({page:p})=>{
   await p.setViewportSize({width:375,height:750});
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("/unrecognizedcommandname");
   await expect(p.getByText("No matching blocks")).toBeInViewport({ratio:1});
@@ -389,7 +389,7 @@ test("phone formatting keeps its assistant shortcut and long slash misses stay v
 });
 
 test("a document that starts with a sketch has a real preview on the shelf",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Draw").click();
   const paper=p.locator(".drawing-paper");
   await expect(paper).toBeVisible();
@@ -410,7 +410,7 @@ test("a document that starts with a sketch has a real preview on the shelf",asyn
 });
 
 test("editing a formula never highlights the source tools as a passage",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Explore sample").click();
   await p.locator(".math-block").click();
   await expect(p.getByLabel("LaTeX source")).toBeFocused();
@@ -418,7 +418,7 @@ test("editing a formula never highlights the source tools as a passage",async ({
 });
 
 test("library search highlights late text and opens from Enter or arrow keys",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("A day in December");
   await p.keyboard.press("Enter");
@@ -441,7 +441,7 @@ test("library search highlights late text and opens from Enter or arrow keys",as
 
 test("library hits scroll into view and Find protects diagram labels and formulae",async ({page:p})=>{
   await p.setViewportSize({width:980,height:565});
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Explore sample").click();
   await expect(p.locator(".math-block")).toBeVisible();
   for(const label of ["Publish","golden ratio","varphi"]){
@@ -465,7 +465,7 @@ test("library hits scroll into view and Find protects diagram labels and formula
 });
 
 test("a drawing shortcut after deselection stays in the sketch",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Draw").click();
   const surface=p.locator(".drawing-paper");
   await expect(surface).toBeVisible();
@@ -489,7 +489,7 @@ test("a drawing shortcut after deselection stays in the sketch",async ({page:p})
 });
 
 test("search renders equations and explains what Replace all protected",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Explore sample").click();
   await write(p).focus();
   await p.keyboard.press("Control+End");
@@ -514,7 +514,7 @@ test("search renders equations and explains what Replace all protected",async ({
 });
 
 test("diagram search highlighting stays out of saved and exported drawings",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await button(p,"Explore sample").click();
   const image=p.locator(".drawing-node img");
   await expect(image).toBeVisible();
@@ -534,7 +534,7 @@ test("diagram search highlighting stays out of saved and exported drawings",asyn
 });
 
 test("replacing a word protects capitalisation and leaves longer words alone by default",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   const original="Stale value. Expected staleness. STALE and stale.";
   await p.keyboard.type(original);
@@ -559,7 +559,7 @@ test("replacing a word protects capitalisation and leaves longer words alone by 
 
 test("a narrow equation scrolls to the searched term",async ({page:p})=>{
   await p.setViewportSize({width:375,height:760});
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("/math");
   await p.keyboard.press("Enter");
@@ -585,7 +585,7 @@ test("a narrow equation scrolls to the searched term",async ({page:p})=>{
 });
 
 test("a technical passage keeps inline LaTeX when attached to the assistant", async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("Outside the selection.");
   await p.keyboard.press("Enter");
@@ -623,7 +623,7 @@ for (const phone of [true,false]) {
   test("closing the assistant continues after a technical passage on "+(phone?"phone":"desktop"),async({browser,baseURL})=>{
     const p=await browser.newPage({baseURL,hasTouch:phone,isMobile:phone,viewport:phone?{width:390,height:770}:{width:1220,height:780}});
     try {
-      await p.goto("/");
+      await p.goto("/playground?start=blank");
       await expect(write(p)).toBeFocused();
       await p.keyboard.type("An observation.");
       await p.keyboard.press("Enter");
@@ -657,7 +657,7 @@ for (const phone of [true,false]) {
 }
 
 test("outline and assistant count compounds once and separate words at a dash",async ({page:p})=>{
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.insertText("cross-validation state-of-the-art well‑known. Before—after.");
   await button(p,"Outline").click();
@@ -668,7 +668,7 @@ test("outline and assistant count compounds once and separate words at a dash",a
 
 test("opening the assistant holds a deep passage in view as lines wrap",async({page:p})=>{
   await p.setViewportSize({width:1280,height:800});
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.insertText(Array.from({length:70},(_,i)=>
     "Reading "+i+". "+"At noon the east-facing stone wall was still cool to the touch. ".repeat(4)).join("\n"));

@@ -1,8 +1,8 @@
 import type { JSONContent } from "@tiptap/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { WritingPosition } from "./Editor";
-import { blankDoc } from "./sample";
-import { docKey, load, readDocument, writeDocument } from "./store";
+import { blankDoc, sampleDoc } from "./sample";
+import { docKey, load, readDocument, WELCOME_REVISION, writeDocument } from "./store";
 
 type Checkpoint = { previous?: JSONContent; doc: JSONContent; base: string; next: string; key: string };
 
@@ -60,7 +60,9 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
   };
 
   const open = async () => {
-    const current = await readDocument(id);
+    const welcome = id === "main" && !getSession(UNSAVED) && !getSession(DRAFT)
+      && new URLSearchParams(location.search).get("start") !== "blank";
+    const current = await readDocument(id, welcome ? sampleDoc : undefined);
     revision.current = current.revision;
 
     const draft = getSession(DRAFT);
@@ -139,7 +141,10 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
         const saved = JSON.parse(getSession(POSITION) ?? "null");
         const current = getSession(DRAFT) ?? revision.current;
         if (current && saved?.revision === current && Number.isInteger(saved.head)) return saved;
-      } catch { /* A missing or unreadable bookmark just starts at the end. */ }
+      } catch { /* Fall back to the document's default position. */ }
+      if (revision.current === WELCOME_REVISION) {
+        return { head: 1, scroll: 0 };
+      }
     },
     async latest(prepare: (doc: JSONContent) => Promise<void>) {
       flush();

@@ -3,11 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 const shots = process.env.SHOTS_DIR;
 const shot = async (page: Page, name: string) => shots && page.screenshot({ path: `${shots}/${name}.png` });
 
-// Each Playwright context starts blank. Exercise the real sample shortcut
-// so drawing, math and recovery tests have a populated document.
 async function openSample(page: Page) {
-  await page.goto("/");
-  await page.getByRole("button", { name: "Explore sample" }).click();
+  await page.goto("/playground");
   await expect(page.locator(".prose h1")).toHaveText("Welcome to Wavmo");
 }
 
@@ -706,7 +703,7 @@ test("inline and expanded drawing share stroke styles, undo and redo", async ({ 
 
 test("two tabs keep both edits and offer a recoverable separate draft", async ({ page, context }) => {
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/playground");
   await expect(other.locator(".prose h1")).toBeVisible();
   await newLine(page);
   await page.keyboard.type("alpha");
@@ -802,7 +799,7 @@ test("drawing checkpoints preserve edits while the canvas stays open", async ({ 
 test("three writers can access both separate drafts after switching back to latest", async ({page,context}) => {
   const a = await context.newPage(), b = await context.newPage();
   for (const tab of [a,b]) {
-    await tab.goto("/");
+    await tab.goto("/playground");
     await expect(tab.locator(".prose h1")).toBeVisible();
   }
   await newLine(page);
@@ -883,7 +880,7 @@ test("narrow selection controls leave nearby lines visible at either end of the 
 
 test("separate draft excerpts identify edits when another writer changed an earlier heading", async ({page,context}) => {
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/playground");
   await expect(other.locator(".prose h1")).toBeVisible();
   await page.locator(".prose h1").click();
   await page.keyboard.press("End");
@@ -1004,7 +1001,7 @@ test("a touch tool change immediately after drawing accepts the first label", as
 
 test("formatting-only conflicts name the change and preserve both styles", async ({page,context}) => {
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/playground");
   await expect(other.locator(".prose h1")).toBeVisible();
   for (const [tab,shortcut] of [[page,"Control+b"],[other,"Control+i"]] as const) {
     await tab.bringToFront();
@@ -1039,7 +1036,7 @@ test("inspecting a diagram leaves the document unchanged until text is entered",
 
 test("opening the latest copy stays at the same paragraph without reloading", async ({page,context}) => {
   const second = await context.newPage();
-  await second.goto("/");
+  await second.goto("/playground");
   await expect(second.locator(".prose h1")).toBeVisible();
   for (const [tab, text] of [[page,"first"], [second,"other"]] as const) {
     await tab.bringToFront();
@@ -1071,7 +1068,7 @@ test("the first caption after a diagram respects pinned typography", async ({ pa
 
 test("Open latest follows a paragraph across insertions earlier in the document", async ({page,context}) => {
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/playground");
   await expect(other.locator(".prose h1")).toBeVisible();
   await page.bringToFront();
   await page.locator(".prose > p").first().click();

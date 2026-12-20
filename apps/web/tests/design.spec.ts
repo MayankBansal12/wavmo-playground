@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("trying a different writing surface never rewrites the editor or its preferences", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   const prose = page.locator(".prose");
   await expect(prose).toBeFocused();
   await page.keyboard.type("Keep this draft.");
@@ -61,7 +61,7 @@ test("the example index and document outline both keep drawing tools under the d
 for (const width of [1280, 375]) {
   test(`formatting keeps the selected passage anchored at ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height:760});
-    await page.goto("/");
+    await page.goto("/playground?start=blank");
     await page.getByRole("button", { name:"Explore sample" }).click();
     const sentence = page.locator(".prose > p").first();
     await sentence.dblclick();
@@ -85,7 +85,7 @@ for (const width of [1280, 375]) {
 
 test("the first available canvas accepts a stroke and keeps tools beside the drawing", async ({page}) => {
   await page.setViewportSize({width:390, height:844});
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   const paper = page.locator(".drawing-paper");
   await expect(paper).toBeVisible();
@@ -104,7 +104,7 @@ test("the first available canvas accepts a stroke and keeps tools beside the dra
 });
 
 test("drawing during a delayed canvas download preserves the entire gesture", async ({page}) => {
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   await expect(page.locator(".prose")).toBeFocused();
   let unblock!: () => void;
   const gate = new Promise<void>(resolve => { unblock = resolve; });
@@ -135,7 +135,7 @@ test("drawing during a delayed canvas download preserves the entire gesture", as
 
 test("finding words keeps the same line in place and clears the tray on a short phone", async ({page}) => {
   await page.setViewportSize({width:360,height:460});
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   await page.getByText("Explore sample").click();
   const line = page.locator(".prose h1").first();
   const y = (await line.boundingBox())!.y;
