@@ -3,6 +3,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import layers from "./layers.json";
 import { ambientAllowed, decodeAll, wakeWhileVisible } from "./motion";
+import { asset } from "./assets";
 import styles from "./ambient.module.css";
 
 // The painted bands breathe on their own layers, made by
@@ -18,7 +19,7 @@ export type Band = "late" | "pool" | "evening" | "note" | "turn";
 type Layer = { file?: string; box?: number[]; origin?: number[]; patch?: string; patchBox?: number[] };
 type Set = { leaf?: Layer; pool?: Layer };
 const all = layers as unknown as Record<string, Set>;
-const dir = "/lp-v0/layers/";
+const layer = (file?: string) => asset("layers/" + file);
 const pct = (n: number) => `${+(n * 100).toFixed(4)}%`;
 const place = ([x, y, w, h]: number[]): CSSProperties => ({ left: pct(x), top: pct(y), width: pct(w), height: pct(h) });
 
@@ -49,14 +50,14 @@ function Size({ band, size }: { band: Band; size: "wide" | "phone" }) {
   const { leaf, pool } = set;
   return <div className={styles[size]} data-size={size}>
     {leaf && <>
-      <i className={styles.patch} data-src={dir + leaf.patch} style={place(leaf.patchBox!)} />
-      <i className={styles.leaf} data-src={dir + leaf.file} style={{
+      <i className={styles.patch} data-src={layer(leaf.patch)} style={place(leaf.patchBox!)} />
+      <i className={styles.leaf} data-src={layer(leaf.file)} style={{
         ...place(leaf.box!),
         transformOrigin: `${pct(leaf.origin![0])} ${pct(leaf.origin![1])}`,
         "--sway": `${sway[band]}s`,
       } as CSSProperties} />
     </>}
-    {pool && <i className={styles.lamp} data-lamp data-src={dir + pool.file} />}
+    {pool && <i className={styles.lamp} data-lamp data-src={layer(pool.file)} />}
     {motes[band]?.[size].map(([x, y, rise, seconds, delay, px, alpha], i) =>
       <b key={i} className={styles.mote} style={{
         left: `${x}%`, top: `${y}%`, width: px, height: px,
@@ -127,15 +128,17 @@ export function Ambient({ band, lampOn = false }: { band: Band; lampOn?: boolean
       if (lampOn && !seen) for (const off of lamp) off.setAttribute("data-off", "");
       set.setAttribute("data-ready", "");
     }
-    // Load a screen and a half ahead; run only while on screen.
-    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: "150% 0px" });
+    // Once the page has loaded, load a screen ahead; run only while on screen.
+    const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) load(); }, { rootMargin: "100% 0px" });
     const sleep = wakeWhileVisible(section, node);
-    near.observe(section);
+    const watch = () => near.observe(section);
+    if (document.readyState === "complete") watch(); else window.addEventListener("load", watch, { once: true });
     const phone = matchMedia("(max-width: 650px)");
     const resize = () => { loaded = ""; load(); };
     phone.addEventListener("change", resize);
     return () => {
       near.disconnect(); sleep(); lampObserver.disconnect(); clearTimeout(timer);
+      window.removeEventListener("load", watch);
       phone.removeEventListener("change", resize);
     };
   }, [lampOn]);

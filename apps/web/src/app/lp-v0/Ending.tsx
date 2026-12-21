@@ -1,7 +1,9 @@
 "use client";
 
 import { Arrow } from "./Wordmark";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import type { Editor as Instance } from "@tiptap/react";
 import { Footer } from "./Footer";
 import player from "./player.module.css";
 import Image from "next/image";
@@ -9,39 +11,52 @@ import { Character } from "./Character";
 import pool from "./pool.webp";
 import { Ambient } from "./Ambient";
 import { useGaze } from "./gaze";
+import { soon } from "./soon";
 import styles from "./ending.module.css";
 import turn from "./turn.module.css";
 import moment from "./moment.module.css";
 
 function Takeaway(){
-  // Keep the server textarea mounted until we can pass its current value
-  // and focus to the editor, including text entered before hydration.
+  // The server's plain field stays mounted, live and focused, until the
+  // editor has taken over from it (Takeaway.tsx), including text entered
+  // before hydration. Until then the page's inline script keeps every key
+  // meant for the draft (pen.ts).
   const field=useRef<HTMLTextAreaElement>(null);
-  const [loaded,setLoaded]=useState<{
-    Editor:typeof import("./Takeaway").default;
-    text:string;
-    focused:boolean;
-  }>();
+  const instance=useRef<Instance|null>(null);
+  const [loaded,setLoaded]=useState<typeof import("./Takeaway")>();
+  const [live,setLive]=useState(false);
+  const takeOver=useCallback(()=>flushSync(()=>setLive(true)),[]);
   useEffect(()=>{
     const input=field.current!;
     const target=document.getElementById("your-turn")!;
-    const focus=()=>input.focus({preventScroll:true});
+    const focus=()=>{ if(input.isConnected)input.focus({preventScroll:true}); };
     target.addEventListener("take-pen",focus);
     let active=true;
-    import("./Takeaway").then(({default:Editor})=>{
-      if(active)setLoaded({Editor,text:input.value,focused:document.activeElement===input});
-    }).catch(()=>{ /* Keep the draft accessible if the chunk failed. */ });
+    // The editor loads after the page, once near or idle, or at once when
+    // someone starts writing in the plain field.
+    const start=()=>{
+      cancel();
+      input.removeEventListener("focus",start);
+      import("./Takeaway").then(module=>{
+        if(active)setLoaded(module);
+      }).catch(()=>{ /* Keep the draft accessible if the chunk failed. */ });
+    };
+    const cancel=soon(target,start);
+    input.addEventListener("focus",start);
+    if(document.activeElement===input||input.value)start();
     return ()=>{
       active=false;
+      cancel();
+      input.removeEventListener("focus",start);
       target.removeEventListener("take-pen",focus);
     };
   },[]);
-  if(loaded)return <loaded.Editor early={loaded.text} focused={loaded.focused}/>;
   return <>
     <div className={player.sheet}>
-      <textarea ref={field} className={turn.initial} aria-label="Your draft" placeholder="Start with anything…"/>
+      {!live && <textarea ref={field} className={turn.initial} aria-label="Your draft" placeholder="Start with anything…"/>}
+      {loaded && <loaded.Draft field={field} instance={instance} shown={live} takeOver={takeOver}/>}
     </div>
-    <button className={turn.open} disabled>open in wavmo <Arrow/></button>
+    {loaded && live ? <loaded.Open instance={instance}/> : <button className={turn.open} disabled>open in wavmo <Arrow/></button>}
   </>;
 }
 

@@ -159,9 +159,14 @@
   50% { transform: translate(var(--drift,28px),-10px) rotate(2.5deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .drop { animation: arrive 420ms 260ms cubic-bezier(.16,.7,.24,1) backwards; }
-  .glow { animation: arrive 420ms 380ms cubic-bezier(.16,.7,.24,1) backwards; }
-  .cast:not([data-ready]) > div { animation-play-state: paused; }
+  /* The cast rises after the wordmark's dissolve (750 ms from first paint)
+     on a first visit, and straight away once the session has seen it
+     (data-seen, set by page.tsx's head script before the first paint, never
+     later). Pure CSS, so a slow script never keeps the characters away. */
+  .drop { animation: arrive 420ms 1010ms cubic-bezier(.16,.7,.24,1) backwards; }
+  .glow { animation: arrive 420ms 1130ms cubic-bezier(.16,.7,.24,1) backwards; }
+  :global(#top[data-seen]) .drop { animation-delay: 260ms; }
+  :global(#top[data-seen]) .glow { animation-delay: 380ms; }
   .glow svg { animation: float 6s ease-in-out infinite; }
   .glow::before { animation: breathe 6s ease-in-out infinite; }
   .plane { animation: drift 14s ease-in-out infinite; }

@@ -7,6 +7,7 @@ import { Character } from "./Character";
 import { Opinion } from "./Opinion";
 import { draft, pages, type Moment } from "./recording";
 import { useTransport } from "./transport";
+import { soon } from "./soon";
 import styles from "./player.module.css";
 
 const WritingPage=memo(dynamic(()=>import("./WritingPage").catch(()=>()=>null),{ssr:false}));
@@ -81,6 +82,10 @@ export function Player({id,children}:{id:Moment;children:ReactNode}) {
   const [painted,setPainted]=useState(false);
   const {time,ready,onReady,resting}=useTransport(root,live || id!=="lamp" || painted,live);
   const [restored,setRestored]=useState<JSONContent>();
+  // The editor (and KaTeX) loads after the page, once near or idle; until
+  // then the resting HTML stands in. A restored draft needs it at once.
+  const [wanted,setWanted]=useState(false);
+  useEffect(()=>soon(root.current!,()=>setWanted(true)),[]);
   const key="wavmo.v4d."+id;
   const lamp=useRef<Window|null>(null);
   const save=useCallback((doc:JSONContent)=>{
@@ -161,8 +166,8 @@ export function Player({id,children}:{id:Moment;children:ReactNode}) {
       <div className={styles.sheet} style={effects}>
         {/* Keep the model under the sandbox when Chrome culls an offscreen iframe. */}
         <div data-rest hidden={!resting && (id!=="lamp" || live)} aria-hidden={!resting}>{children}</div>
-        <WritingPage key={restored?"restored":"original"} doc={pages[id]} live={live} ready={onReady}
-          interactive={live || (id==="lamp" && !resting)} restored={restored} save={save}/>
+        {(wanted || live) && <WritingPage key={restored?"restored":"original"} doc={pages[id]} live={live} ready={onReady}
+          interactive={live || (id==="lamp" && !resting)} restored={restored} save={save}/>}
         {id==="equation" && formula.temporary>0 && <code aria-hidden className={styles.source}>{"$$ "+pages.equation.content![2].attrs!.latex+" $$"}</code>}
         {id==="opinion" && revision.temporary>0 && <div aria-hidden className={styles.draft}>{draft}</div>}
       </div>

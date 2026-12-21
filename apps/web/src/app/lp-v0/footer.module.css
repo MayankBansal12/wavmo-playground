@@ -7,7 +7,23 @@
   padding-top:130px;
   overflow:hidden;
   isolation:isolate;
-  background:url("./day-dusk.webp") center / 100% 100% no-repeat;
+  /* Its average colour and a 32 × 12 preview (assets/paint/footer-preview.mjs)
+     from the first frame, so the pale lettering always sits on dark. */
+  background:url("data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACQAwCdASogAAwAPrVIn0mnJCKhMAgA4BaJYgCo9GlWrLyyua6AAP79WxDBANDVf82bcW8vPzUw0T/BkzOEuf1cJDT4wlLYsu0zvCuI4VjFPXajHCkabHCxbkw4nFQSLP7WeCljV3Y1ooXNi8mV+tqcBNuRY/O0AAA=") center / 100% 100% no-repeat, #534259;
+}
+/* The painting, fetched once the page has loaded and the footer is about a
+   screen away, then faded in once decoded (page.tsx), as in the bands. */
+.footer::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  background:center / 100% 100% no-repeat;
+}
+.footer[data-near]::before, :global(#top:not([data-painting])) .footer::before { background-image:url("./day-dusk.webp"); }
+@media(prefers-reduced-motion:no-preference) {
+  .footer::before { transition:opacity 300ms ease; }
+  :global(#top[data-painting]) .footer:not([data-painted])::before { opacity:0; }
 }
 /* Round 9: the sky re-printed as an ordered dither (night.ts). Its alpha is
    the sky's outline, so the sheet, the ground and the handwriting stay painted. */
@@ -100,8 +116,24 @@
   .footer a[href]:hover::before { animation:warm-plate 250ms steps(1, end); }
   .footer a[href]:hover::after { animation:cool-plate 250ms steps(1, end); }
 }
+/* Never stretched (round 10). Between phone and 1440 the painting keeps its
+   1440 × 580 size, centred and cropped at the sides; the sky's canvas takes
+   the same box, and the pair keeps its offset from the centre. Above 1440 the
+   footer keeps the painting's proportions, so it scales evenly, and the pair
+   is placed and sized in proportion. At 1440 neither applies. */
+@media(min-width:651px) and (max-width:1439px) {
+  .footer, .footer::before { background-size:auto 100%; }
+  .sky { left:50%; width:1440px; margin-left:-720px; }
+}
+@media(min-width:1441px) {
+  .footer { container-type:inline-size; height:auto; aspect-ratio:1440 / 580; padding-top:9.028%; }
+  .pair { right:calc(50% + 9.861cqw); gap:.833cqw; }
+  .pair svg { height:4.722cqw; }
+  .pair svg+svg { height:2.431cqw; margin-bottom:.625cqw; }
+}
 @media(max-width:650px) {
-  .footer { height:538px; background-image:url("./day-dusk-phone.webp"); }
+  .footer { height:538px; background-color:#5e4c5b; background-image:url("data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoMACAAPrVInkmnJCKhMAgA4BaJagCdMoR4GIGvixTpuOWiITBFJAD+/FinpZfthX2vxqDW7lr1PZZafZnHmMFuRT82Sa7j2w3vPG4aJglkRX4fZ4x133lVBs4eZeII4Yn/XtnSMzVxvgxAtmoeKq0lCbCwdv6+CrNTRrhxSJzr3XAA"); }
+  .footer[data-near]::before, :global(#top:not([data-painting])) .footer::before { background-image:url("./day-dusk-phone.webp"); }
   .pair { right:calc(50% + 84px); gap:6px; }
   .pair svg { height:46px; }
   .pair svg+svg { height:23px; }
