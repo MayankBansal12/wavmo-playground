@@ -142,6 +142,7 @@ test("phone can browse, create, dismiss chat, and recover an unsent prompt",asyn
     await p.setViewportSize({width:360,height:360});
     await expect(button(p,"Send message")).toBeInViewport({ratio:.99});
     await button(p,"Send message").tap();
+    await button(p,"Send without text").tap();
     await expect(p.locator(".desk-chat").getByRole("alert")).toContainText("prompt");
     await p.keyboard.press("Escape");
     await expect(write(p)).toBeFocused();
@@ -185,8 +186,11 @@ test("the assistant can find a repeated word locally and keep the exact passage 
   await p.keyboard.type("I sat by the the window.");
   await button(p,"AI assistant").click();
   await p.getByRole("button",{name:/Repeated word/}).click();
-  await expect(p.locator(".context-paper h2")).toContainText("the the");
+  await expect(button(p,"Attach selection")).toBeVisible();
+  expect(await p.evaluate(()=>getSelection()?.toString())).toBe("the the");
+  await p.route("**/api/chat",route=>route.fulfill({json:{kind:"answer",text:"No change needed."}}));
   await button(p,"Tighten this passage").click();
+  await expect(p.locator(".reply")).toHaveText("No change needed.");
   await expect(p.locator(".chat-compose blockquote")).toHaveText("the the");
   await button(p,"Close assistant").click();
   await p.reload();
@@ -663,7 +667,8 @@ test("outline and assistant count compounds once and separate words at a dash",a
   await button(p,"Outline").click();
   await expect(p.locator(".word-count")).toHaveText("5 words");
   await button(p,"AI assistant").click();
-  await expect(p.locator(".context-paper small")).toContainText("5 words");
+  await button(p,"Attach document").click();
+  await expect(p.locator(".attached-paper summary")).toContainText("5 words");
 });
 
 test("opening the assistant holds a deep passage in view as lines wrap",async({page:p})=>{

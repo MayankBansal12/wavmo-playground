@@ -23,6 +23,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
   const pending = useRef<JSONContent | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const revision = useRef("");
+  const pendingRevision = useRef("");
   const key = useRef("");
   const baseline = useRef<JSONContent | undefined>(undefined);
   const writing = useRef<Checkpoint | null>(null);
@@ -93,7 +94,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
     clearTimeout(timer.current);
     const doc = pending.current;
     if (!doc) return;
-    return { doc, base: revision.current, next: crypto.randomUUID(), key: key.current };
+    return { doc, base: revision.current, next: pendingRevision.current, key: key.current };
   };
 
   const flush = () => {
@@ -129,6 +130,8 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
 
   return {
     open, conflict, saving, recovered,
+    // The assistant pins its source before a debounced save reaches disk.
+    version: () => pending.current ? pendingRevision.current : revision.current,
     async leave() {
       checkpoint();
       await activeWrite.current;
@@ -165,6 +168,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
     },
     later(doc: JSONContent) {
       setSaving(true);
+      pendingRevision.current = crypto.randomUUID();
       pending.current = doc;
       clearTimeout(timer.current);
       timer.current = setTimeout(flush, 300);

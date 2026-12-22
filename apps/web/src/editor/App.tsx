@@ -353,6 +353,7 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
   };
   const focusChat = useRef(false);
   const menuFromWriting = useRef(false);
+  const reviewSlot = useRef<HTMLDivElement>(null);
   const [ask,setAsk] = useState(0);
   // Opening the assistant narrows the writing column. Remember the visible
   // end of the passage before the line breaks change, in either direction.
@@ -525,12 +526,13 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
         <button onClick={openLatest}>Open latest</button>
       </div>}
       {error && <div className="save-error">{error}</div>}
+      <div ref={reviewSlot} className="review-slot"/>
       <Editor jump={jump} ask={askSelection} key={switchCount} resumeAt={resumeAt} instance={instance} pinned={pinned && !focus && !library} initial={doc}
         onChange={onChange} active={!library} showSample={() => replaceDoc(sampleDoc)}
         outline={outline && !focus} closeOutline={closeOutline} search={search} closeSearch={closeSearch} find={find} focus={focus} />
       </div>
-      {!centered && !library && chat && <Chat ask={ask} fileId={fileId} title={title} instance={instance} doc={doc}
-        close={toggleChat} library={library} focusInput={focusChat.current} />}
+      {!centered && !library && chat && <Chat key={switchCount} version={saver.version} reviewSlot={reviewSlot} ask={ask} fileId={fileId} title={title} instance={instance} doc={doc}
+        close={toggleChat} library={library} focusInput={focusChat.current} notify={setNotice} />}
     </div>
   );
 }

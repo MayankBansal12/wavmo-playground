@@ -24,6 +24,7 @@ import { safeUrl } from "./render";
 import { Outline, OutlineReturn, WordCount } from "./Outline";
 import { Find, FindHighlights, revealMatch } from "./Find";
 import "./writing.css";
+import { SuggestionPreview } from "./Review";
 import { Starters } from "./Starters";
 import { insertDrawing, SlashCommand, SlashMenu } from "./slash";
 
@@ -51,6 +52,7 @@ export const extensions = [
   Drawing,
   HtmlBlock,
   SlashCommand,
+  SuggestionPreview,
   FindHighlights,
   OutlineReturn,
   LinkShortcuts,

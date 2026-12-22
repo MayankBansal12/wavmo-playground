@@ -276,3 +276,31 @@ export async function saveVersion(id:string, doc:JSONContent, index:number, kind
   };
   return done(tx);
 }
+
+// Check and write in one IndexedDB transaction. A stale tab can keep typing
+// into a separate conversation, but cannot replace newer turns or preferences.
+export async function saveChat(key:string,base:string|undefined,next:import("./conversation").Thread) {
+  const tx=(await db).transaction("kv","readwrite");
+  const store=tx.objectStore("kv");
+  const read=store.get(key);
+  let conflict=false;
+  read.onsuccess=()=>{
+    const current=read.result as import("./conversation").Thread|undefined;
+    if(!current || current.revision===base) {
+      // Another tab may have appended a recovery conversation since load.
+      const known=new Set([next.id,...(next.archive??[]).map(c=>c.id)]);
+      const added=current?.archive?.filter(c=>!known.has(c.id))??[];
+      const archive=[...added,...(next.archive??[]).map(item=>
+        current?.archive?.find(c=>c.id===item.id && c.recovery)??item)];
+      store.put({...next,archive},key);
+      return;
+    }
+    conflict=true;
+    const prior=current.archive?.find(c=>base && c.recovery===base);
+    const copy={id:prior?.id??crypto.randomUUID(),turns:next.turns,draft:next.draft,
+      skipDocument:next.skipDocument,starter:next.starter,context:next.context,reference:next.reference,recovery:next.revision};
+    store.put({...current,archive:[copy,...(current.archive??[]).filter(c=>c!==prior)]},key);
+  };
+  await done(tx);
+  return conflict;
+}

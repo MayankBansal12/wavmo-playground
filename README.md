@@ -58,7 +58,27 @@ The Next.js entry point lives in `apps/web/src/app`. The workspace, editor, draw
 
 ## Optional agent server
 
-**AI assistant** opens a conversation for the current file. Its messages and unsent prompt are stored in the browser. Opening the panel does not contact the server. Opening the assistant with text selected attaches that passage to a fresh prompt. **Ask about selection** attaches it directly. The quote stays fixed until you remove it or choose **Use new selection**. Choose **Attach document** to include the whole draft. Suggestions can attach context too. Only pressing Send or Enter submits the prompt, session ID and any attached text. Responses stay in the panel. They never replace the draft.
+**AI assistant** opens the current file’s conversation. Messages, drafts and saved suggestions live in this browser. Opening the panel does not contact the server. Use **Conversations and preferences** to start a fresh chat, return to an earlier one or set writing preferences for this document.
+
+- On a nonempty page, the first typed request without context asks whether to include the document. **Send without text** keeps it out of that conversation until you attach it. **Attach document** follows the current draft as you edit. Inspect the attachment by clicking its label, or remove it with ×.
+- **Ask about selection** pins just the passage. Try “Give me three alternatives” on a selected sentence, then **Use this** to preview one in place. **Reference another document** adds a read-only snapshot of its saved text (up to 40,000 characters).
+- Sending or regenerating includes the prompt, conversation ID, preferences, attached text and editable spans, and up to six recent turns with the same context. These can include accepted and rejected edits. After accepting a new draft, earlier planning messages from the same chat without any attachment can follow the new passage. Older history drops out first if the request is too large. Refining also includes the pending suggestion. Starting another chat clears the conversation context and keeps the file’s preferences.
+- Questions and brainstorming get answers in chat. Reviews can include quotes that jump to the exact passage. Proofreading proposes minimal corrections. For a rewrite, try **Tighten this passage** or **Tighten this draft**.
+- On a blank page, choose a starter and type your topic. Switching starters leaves your input alone. **Sketch an outline** and **Talk through an idea** stay in chat. **Write a first draft** opens a formatted preview on the page. On an existing document, quick actions such as **Proofread** run immediately on the attached passage or draft.
+- A first draft previews on a blank page or at the end of existing writing. **Continue writing at cursor** attaches up to 1,200 characters before and 300 after the cursor in a paragraph. Accepting new writing pins just the inserted text for follow-ups. Editing the document yourself clears this automatic attachment.
+- **Shorter**, **More natural** and **Try again** send a refinement immediately. You can also type a follow-up. Use **Preview this version** to switch suggestions before accepting. On phones, **Refine** opens chat over the review.
+- Review shows additions in green and strikes through the words they replace. A short explanation stays in chat when available. Use the history icon to see the original and switch back. A blank page has no original to compare.
+- Click a change to select it, or use the arrows. On phones, tap a highlight or the change count to open individual controls. The checkmark applies one change and the cross rejects it. **Undo decision** restores a decision during review. **Accept all** applies the remaining changes in one undoable edit. **Discard all** dismisses the remaining suggestions and keeps anything already accepted. With focus in the review bar, Ctrl/Command+Enter accepts and Escape discards.
+- Each suggestion keeps a read-only comparison under **View changes**. **Review again** reopens unapplied edits when the source matches, including after undo restores the original. Newer writing stays protected. **Resume review** restores only undecided edits. Reviewing a detached source stays local until you explicitly reattach it. If another tab has already saved a newer conversation, your copy is saved separately in Conversations.
+- **Visualize this passage** adds an editable Mermaid diagram below the selection. Accept it and click the drawing to edit shapes in Excalidraw. While reviewing, try **Simplify diagram**.
+- Ask for structured writing with inline or display equations, code examples, headings, lists, checklists, quotes and dividers. Try “Turn this passage into a checklist” or “Make this a centered heading and highlight June in mint.” Review a structured suggestion as a unit and undo it in one step.
+- Ordinary edits protect rich blocks. The assistant can revise an isolated equation, code block or generated diagram. Manually changed drawings remain protected.
+
+Draft previews flag missed word limits such as **under 100 words**. If you ask the assistant not to invent details, the preview reminds you to check the draft against your source. The assistant cannot browse the web or independently verify current facts.
+
+Ask for feedback only to keep a response read-only, or ask for an explanation alongside a rewrite. Changing paragraph structure or deleting whole spans still requires manual editing.
+
+The editor and server use a shared 96 KiB UTF-8 request budget, including space for span IDs, and a 16,000-character prompt limit. Proposed output is limited to 40,000 bytes and 8,192 model tokens. A shorter passage can help with long or heavily formatted documents. Invalid and oversized inputs are rejected before charging quota.
 
 The panel uses `POST /api/chat` on the existing server in `apps/server`. Next.js proxies requests to `INTERNAL_API_URL` (default `http://127.0.0.1:8000`). Set `NEXT_PUBLIC_API_URL` for a separate public endpoint. When chat is unavailable, the prompt stays editable.
 
@@ -73,7 +93,6 @@ Server variables:
 ```env
 OPENCODE_API_KEY=your_opencode_go_api_key
 OPENCODE_API_BASE_URL=https://opencode.ai/zen/go/v1
-OPENCODE_MODEL=minimax-m3
 PORT=8000
 CORS_ORIGIN=http://localhost:3001
 
@@ -84,10 +103,9 @@ RATE_LIMIT_WINDOW_SECONDS=86400
 RATE_LIMIT_BYPASS_DEFAULT_LIMIT=200
 ```
 
-`OPENCODE_MODEL` selects the model for all LLM tasks (default: `minimax-m3`).
-Restart the server after changing it. The previous per-task `OPENCODE_MODEL_*`
-variables are no longer used; replace them with this single setting. Failed
-requests retry once using the same model.
+All writing tasks use **DeepSeek V4.1 Flash** through OpenCode Go (`deepseek-v4.1-flash`). Each valid model request makes one call. There is no fallback model or environment override. See [How the writing assistant works](docs/writing-assistant.md) for the request, memory and review logic.
+
+The server limits the permitted response types using the active cursor, pending suggestion, editable spans and the request. Explicit questions and feedback stay in chat. A first draft or a new section gets a prose preview, and the server supplies the destination for a single-span correction. For an insertion between two pieces of text, the server verifies both sides and extracts only the new words. Ambiguous prompts can still rely on the model to choose among permitted actions. Invalid proposals are rejected without a second model call. The editor requests a newline-delimited JSON stream. Answers and feedback can appear as they arrive. Suggestions appear only after validation. Clients can still request a single JSON response. A failed request leaves the prompt available for manual retry. Run `bun test` in `apps/server` for provider fixture tests.
 
 Run `pnpm run dev:server` to start the optional backend with Bun.
 
@@ -106,7 +124,7 @@ Run `pnpm run dev:server` to start the optional backend with Bun.
 
 - **Frontend**: Next.js, React, TypeScript, Tailwind CSS
 - **Backend**: Bun.js, Fastify
-- **Orchestration**: LangGraph for workflow management
+- **Assistant**: DeepSeek V4.1 Flash on OpenCode Go with validated responses
 - **Code Quality**: Biome for linting and formatting
 
 ## Contributing

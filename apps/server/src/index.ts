@@ -6,10 +6,10 @@ import type { Redis } from "ioredis";
 import { getClientIp } from "./lib/clientIp";
 import { getRedis } from "./lib/redis";
 import { buildRateLimit, peekRateLimit } from "./middleware/rateLimit";
-import { runWritingWorkflow } from "./network";
+import { chatRequest, fitsRequest, runWritingWorkflow } from "./network";
 
 const baseCorsConfig = {
-	origin: process.env.CORS_ORIGIN || "",
+	origin: process.env.CORS_ORIGIN || false,
 	methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
 	allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
 	credentials: true,
@@ -36,12 +36,6 @@ const rateLimitOptions = {
 };
 
 const rateLimit = buildRateLimit(rateLimitOptions);
-
-const normalizeSessionId = (value: unknown): string | undefined => {
-	if (typeof value !== "string") return undefined;
-	const trimmed = value.trim();
-	return /^[a-zA-Z0-9_-]{8,128}$/.test(trimmed) ? trimmed : undefined;
-};
 
 fastify.get("/api/chat/quota", async (request, reply) => {
 	let redis: Redis;
@@ -80,207 +74,130 @@ fastify.get("/api/chat/quota", async (request, reply) => {
 	}
 });
 
-fastify.post("/api/chat", { preHandler: rateLimit }, async (request, reply) => {
-	try {
-		const { userPrompt, currentDocument, sessionId } = request.body as {
-			userPrompt: string;
-			currentDocument?: string;
-			sessionId?: string;
-		};
-		if (!userPrompt) {
-			return reply.status(400).send({
-				error: "userPrompt is required",
-			});
-		}
-
-		const agentResponse = await runWritingWorkflow(
-			userPrompt,
-			currentDocument,
-			{
-				sessionId: normalizeSessionId(sessionId),
-			},
-		);
-		if (!agentResponse) {
-			return reply.status(500).send({
-				error: "",
-			});
-		}
-
-		return agentResponse;
-	} catch (error) {
-		fastify.log.error(error);
-		return reply.status(500).send({
-			error: "Internal server error",
-			message: error instanceof Error ? error.message : "Unknown error",
+// Validate before charging quota or opening a stream.
+fastify.post("/api/chat", async (request, reply) => {
+	const input = chatRequest.safeParse(request.body);
+	if (!input.success)
+		return reply.status(400).send({ error: "Invalid assistant request" });
+	if (!fitsRequest(input.data))
+		return reply.status(413).send({ error: "Select a shorter passage." });
+	await rateLimit(request, reply);
+	if (reply.sent) return;
+	const controller = new AbortController();
+	reply.raw.once("close", () => controller.abort());
+	if (request.headers.accept === "application/x-ndjson") {
+		for (const [name, value] of Object.entries(reply.getHeaders()))
+			if (value !== undefined) reply.raw.setHeader(name, value);
+		reply.hijack();
+		reply.raw.writeHead(200, {
+			"content-type": "application/x-ndjson; charset=utf-8",
+			"cache-control": "no-store",
+			"x-accel-buffering": "no",
 		});
+		reply.raw.flushHeaders();
+		const send = (event: unknown) => {
+			if (!controller.signal.aborted)
+				reply.raw.write(JSON.stringify(event) + "\n");
+		};
+		try {
+			const result = await runWritingWorkflow(
+				input.data,
+				controller.signal,
+				send,
+			);
+			send({ result });
+		} catch {
+			send({ error: true });
+		} finally {
+			reply.raw.end();
+		}
+		return;
+	}
+	try {
+		const result = await runWritingWorkflow(input.data, controller.signal);
+		if (input.data.editable === undefined)
+			return {
+				...result,
+				finalDocument:
+					"changes" in result ? result.changes[0]?.text : result.text,
+			};
+		return result;
+	} catch {
+		// Provider bodies and validation errors can contain private writing.
+		request.log.warn("Assistant request failed");
+		return reply
+			.status(502)
+			.send({ error: "Assistant could not complete this request" });
 	}
 });
 
-const streamQueue = new Map<
-	string,
-	{
-		userPrompt: string;
-		currentDocument?: string;
-		sessionId?: string;
-	}
->();
-
+// Older clients expect a single final event with the plain-text draft.
+const streamQueue = new Map<string, ReturnType<typeof chatRequest.parse>>();
 fastify.post(
 	"/api/chat/stream/init",
-	{ preHandler: rateLimit },
-	async (request, reply) => {
-		const { userPrompt, currentDocument, sessionId } = request.body as {
-			userPrompt: string;
-			currentDocument?: string;
-			sessionId?: string;
-		};
-		if (!userPrompt) {
-			return reply.status(400).send({ error: "userPrompt is required" });
-		}
 
+	async (request, reply) => {
+		const input = chatRequest.omit({ editable: true }).safeParse(request.body);
+		if (!input.success)
+			return reply.status(400).send({ error: "Invalid assistant request" });
+		if (!fitsRequest(input.data))
+			return reply.status(413).send({ error: "Select a shorter passage." });
+		await rateLimit(request, reply);
+		if (reply.sent) return;
 		const streamId = randomUUID();
-		streamQueue.set(streamId, {
-			userPrompt,
-			currentDocument,
-			sessionId: normalizeSessionId(sessionId),
-		});
-		fastify.log.info(
-			{
-				route: "/api/chat/stream/init",
-				streamId,
-				promptLength: userPrompt.length,
-				hasCurrentDocument: Boolean(currentDocument),
-				queueSize: streamQueue.size,
-			},
-			"chat stream initialized",
-		);
-		return reply.send({ streamId });
+		streamQueue.set(streamId, input.data);
+		setTimeout(() => streamQueue.delete(streamId), 60000).unref();
+		return { streamId };
 	},
 );
 
 fastify.get("/api/chat/stream", async (request, reply) => {
 	const { streamId } = request.query as { streamId?: string };
-	if (!streamId) {
-		return reply.status(400).send({ error: "streamId is required" });
-	}
-
-	const queued = streamQueue.get(streamId);
-	if (!queued) {
-		fastify.log.warn(
-			{ route: "/api/chat/stream", streamId, queueSize: streamQueue.size },
-			"chat stream requested with missing streamId",
-		);
+	const queued = streamId && streamQueue.get(streamId);
+	if (!streamId || !queued)
 		return reply.status(404).send({ error: "streamId not found" });
-	}
 	streamQueue.delete(streamId);
-	const startedAt = Date.now();
-	fastify.log.info(
-		{
-			route: "/api/chat/stream",
-			streamId,
-			queueSize: streamQueue.size,
-			promptLength: queued.userPrompt.length,
-			hasCurrentDocument: Boolean(queued.currentDocument),
-		},
-		"chat stream execution started",
-	);
-
-	const corsOrigin = process.env.CORS_ORIGIN || "http://localhost:3001";
-
+	reply.hijack();
 	reply.raw.writeHead(200, {
 		"Content-Type": "text/event-stream",
 		"Cache-Control": "no-cache",
-		Connection: "keep-alive",
-		"Access-Control-Allow-Origin": corsOrigin,
+		"Access-Control-Allow-Origin":
+			process.env.CORS_ORIGIN || "http://localhost:3001",
 		"Access-Control-Allow-Credentials": "true",
-		Vary: "Origin",
 		"X-Accel-Buffering": "no",
 	});
-	if (typeof reply.raw.flushHeaders === "function") {
-		reply.raw.flushHeaders();
+	reply.raw.flushHeaders();
+	const controller = new AbortController();
+	reply.raw.once("close", () => controller.abort());
+	function send(event: string, data: unknown) {
+		reply.raw.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 	}
-	reply.raw.write("\n");
-	fastify.log.info(
-		{ route: "/api/chat/stream", streamId },
-		"sse connection opened and headers flushed",
-	);
-
-	let connectionClosed = false;
-	const handleClientClose = () => {
-		if (connectionClosed) return;
-		connectionClosed = true;
-		fastify.log.info(
-			{
-				route: "/api/chat/stream",
-				streamId,
-				durationMs: Date.now() - startedAt,
-			},
-			"client closed sse connection",
-		);
-	};
-	request.raw.on("close", handleClientClose);
-	request.raw.on("aborted", handleClientClose);
-
-	const sendEvent = (event: string, data: unknown) => {
-		fastify.log.info(
-			{
-				route: "/api/chat/stream",
-				streamId,
-				event,
-			},
-			"sse event streamed to client",
-		);
-		reply.raw.write(`event: ${event}\n`);
-		reply.raw.write(`data: ${JSON.stringify(data)}\n\n`);
-	};
-
 	try {
-		fastify.log.info(
-			{ route: "/api/chat/stream", streamId },
-			"streaming workflow execution starting",
-		);
-		await runWritingWorkflow(
-			queued.userPrompt,
-			queued.currentDocument,
-			{
-				streamId,
-				sessionId: queued.sessionId,
-				log: fastify.log,
-			},
-			(event) => {
-				sendEvent(event.event, event.data);
-			},
-		);
-		fastify.log.info(
-			{
-				route: "/api/chat/stream",
-				streamId,
-				durationMs: Date.now() - startedAt,
-			},
-			"streaming workflow completed",
-		);
-		reply.raw.write("event: done\n");
-		reply.raw.write("data: {}\n\n");
-		fastify.log.info(
-			{ route: "/api/chat/stream", streamId },
-			"sse done event sent",
-		);
-		reply.raw.end();
-	} catch (error) {
-		fastify.log.error(
-			{
-				route: "/api/chat/stream",
-				streamId,
-				durationMs: Date.now() - startedAt,
-				error,
-			},
-			"chat stream failed",
-		);
-		sendEvent("agent_error", {
-			message: error instanceof Error ? error.message : "Unknown error",
+		const result = await runWritingWorkflow(queued, controller.signal);
+		const state =
+			result.kind === "answer" || result.kind === "review"
+				? {
+						plan: { mode: "review" },
+						review: {
+							issues: [],
+							missing_elements: [],
+							tone_mismatches: [],
+							structural_problems: [],
+							suggested_improvements: [result.text],
+						},
+					}
+				: {
+						finalDocument:
+							"changes" in result ? result.changes[0]?.text : result.text,
+					};
+		send("final", { ...result, state });
+		send("done", {});
+	} catch {
+		send("agent_error", {
+			message: "Assistant could not complete this request",
 		});
-		reply.raw.end();
 	}
+	reply.raw.end();
 });
 
 fastify.get("/health", async () => {
