@@ -41,9 +41,33 @@
 .bar input::-moz-range-thumb { width:11px; height:11px; background:var(--marigold); border:0; border-radius:50%; }
 /* The source cuts include their own title strip. Frame just the app. */
 .film { aspect-ratio:1280/780; overflow:hidden; border-radius:0 0 14px 14px; }
-.film video { width:100%; display:block; aspect-ratio:1280/852; transform:translateY(-8.451%); cursor:pointer; }
+.film { position:relative; }
+/* Behind the poster: its average colour and a 32 × 21 preview
+   (assets/paint/poster-preview.mjs), so the panel is never empty. */
+.film video { width:100%; display:block; aspect-ratio:1280/852; transform:translateY(-8.451%); cursor:pointer;
+  background:url("data:image/webp;base64,UklGRtQAAABXRUJQVlA4IMgAAAAwBQCdASogABUAPp1EnUolo6KhqAqosBOJZwDLOiADsALY0ZEpGOVs5yeAUVCyr+5pcAD+ijXov43lhZrdDa2ARKA+XA2VlrYP9apY2xOjfp/PsZM0+6WgO9yNYavx5ySRRSYQ5TFcoPjuw5u/oVFYUiIHAyy2DXlmSkfwudyA0m5PuQK+33Pshz44uJApi643Wd0/z3G4ZwWAHQvlT9R9T9t/L/CftEPacOxGUSbZPyuKgQ9Tc+wYY/PolnxiqX9o6u31l1XgAA==") center / 100% 100% no-repeat, #63646f; }
+/* Buffering: a ring over the film until it plays. */
+.film[data-waiting]::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:46px;
+  height:46px;
+  margin:-23px 0 0 -23px;
+  border-radius:50%;
+  border:3px solid #fbf6ea55;
+  border-top-color:var(--marigold);
+  pointer-events:none;
+}
+@keyframes spin { to { transform:rotate(1turn); } }
+@media(prefers-reduced-motion:no-preference) {
+  .film[data-waiting]::after { animation:spin 900ms linear infinite; }
+}
 .modal[data-phone=true] { width:min(100vw - 16px,(100dvh - 192px)*1.2); max-width:100vw; }
 .modal[data-phone=true] .film { aspect-ratio:1080/900; }
-.modal[data-phone=true] video { aspect-ratio:1; transform:translateY(-16.667%); }
+.modal[data-phone=true] video { aspect-ratio:1; transform:translateY(-16.667%);
+  background-color:#4b4b57;
+  background-image:url("data:image/webp;base64,UklGRvAAAABXRUJQVlA4IOQAAABQBQCdASoYABgAPp1Em0qlo6IhqAqosBOJZQDCoP9DtJSy+6No91BBI4phJ5f3W9sPlqAA/vatq4aTOqQd1OODGVwcOdxhR3Wf3cvX5xUrEiJNyV6DAr2ruIgyTH//PI6uHbJdDgk2KpKhj8Bs6A4Grxg/iiDogIhKgHMSTOc+hHoT/8WrK5uXDXD09VS2TVdHIRtwUXQaGzUARUGhRh29B49qsabCDRGgrDQgyM4uiB7uL60GCP8hlO1NyBhb1xqg0BjVs8EOFWKH9LUrp0yZ1kT+uli8q08IpEfw/8pUhHasAAA="); }
 .modal[data-phone=true] .bar { min-height:88px; padding-inline:12px; font-size:16px; line-height:21px; }
 :global(body):has(.modal[open]) { overflow:hidden; }

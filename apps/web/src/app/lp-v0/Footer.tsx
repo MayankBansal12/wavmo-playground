@@ -7,6 +7,7 @@ import layers from "./layers.json";
 import mark from "./wordmark.json";
 import { ambientAllowed, motionAllowed } from "./motion";
 import { makeSky } from "./night";
+import { asset } from "./assets";
 import styles from "./footer.module.css";
 
 const sky = layers as unknown as Record<string, { sky: { file: string; mask: string } }>;
@@ -39,7 +40,7 @@ function NightSky() {
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       near.disconnect();
-      makeSky(node, "/lp-v0/layers/" + sky["dusk-" + size].sky.file, "/lp-v0/layers/" + sky["dusk-" + size].sky.mask).then(s => {
+      makeSky(node, asset("layers/" + sky["dusk-" + size].sky.file), asset("layers/" + sky["dusk-" + size].sky.mask)).then(s => {
         if (!active) return;
         s.draw(performance.now());
         node.setAttribute("data-ready", "");

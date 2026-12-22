@@ -1,21 +1,25 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, type CSSProperties } from "react";
+import { preload } from "react-dom";
 import desktopPreview from "./evening.json";
 import mobilePreview from "./evening-phone.json";
 import { Demo } from "./Demo";
 import { Cast } from "./Cast";
 import { Arrow, Wordmark } from "./Wordmark";
 import wide from "./evening.webp";
+import wide1440 from "./evening-1440.webp";
+import wide2160 from "./evening-2160.webp";
 import phone from "./evening-phone.webp";
+import phone390 from "./evening-phone-390.webp";
 import layers from "./layers.json";
-import { ambientAllowed, decodeAll, dissolveDone, wakeWhileVisible } from "./motion";
+import { ambientAllowed, decodeAll, dissolveDone, motionAllowed, wakeWhileVisible } from "./motion";
+import { asset } from "./assets";
 import styles from "./hero.module.css";
 
 type Layer = { file?: string; box?: number[]; origin?: number[]; add?: string };
 const sets = layers as unknown as Record<string, Record<"base"|"clouds"|"panes"|"curl", Layer>>;
-const dir = "/lp-v0/layers/";
+const layer = (file?: string) => asset("layers/" + file);
 const pct = (n: number) => `${+(n * 100).toFixed(4)}%`;
 const place = ([x, y, w, h]: number[]): CSSProperties => ({ left: pct(x), top: pct(y), width: pct(w), height: pct(h) });
 
@@ -28,11 +32,14 @@ function Painting() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = root.current!;
-    if (!ambientAllowed()) return;
-    let active = true;
+    if (!motionAllowed()) return;
+    let active = true, sleep = () => {};
     const start = () => {
+      // The GPU probe (a WebGL context) waits for load too, out of hydration.
+      if (!active || !ambientAllowed()) return;
+      sleep = wakeWhileVisible(node.parentElement!, node);
       const set = Array.from(node.querySelectorAll<HTMLElement>("[data-size]")).find(n => getComputedStyle(n).display !== "none");
-      if (!set || !active) return;
+      if (!set) return;
       const parts = Array.from(set.querySelectorAll<HTMLElement>("[data-src]"));
       decodeAll(parts.map(n => n.dataset.src!)).then(() => {
         if (!active) return;
@@ -40,20 +47,20 @@ function Painting() {
         set.setAttribute("data-ready", "");
       }, () => {});
     };
-    const later = () => window.setTimeout(start, 400);
+    let timer = 0;
+    const later = () => { timer = window.setTimeout(start, 400); };
     if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
-    const sleep = wakeWhileVisible(node.parentElement!, node);
-    return () => { active = false; sleep(); window.removeEventListener("load", later); };
+    return () => { active = false; sleep(); clearTimeout(timer); window.removeEventListener("load", later); };
   }, []);
   return <div ref={root} className={styles.painting} data-motion="ambient" aria-hidden="true">
     {(["wide", "phone"] as const).map(size => {
       const { base, clouds, panes, curl } = sets["hero-" + size];
       return <div key={size} className={styles[size]} data-size={size}>
-        <i data-src={dir + base.file} />
-        <i className={styles.clouds} data-src={dir + clouds.file} style={place(clouds.box!)} />
+        <i data-src={layer(base.file)} />
+        <i className={styles.clouds} data-src={layer(clouds.file)} style={place(clouds.box!)} />
         {/* Window light only ever adds, so one plus-lighter layer carries it. */}
-        <i className={styles.panes} data-src={dir + panes.add} />
-        <i className={styles.curl} data-src={dir + curl.file} style={{
+        <i className={styles.panes} data-src={layer(panes.add)} />
+        <i className={styles.curl} data-src={layer(curl.file)} style={{
           ...place(curl.box!), transformOrigin: `${pct(curl.origin![0])} ${pct(curl.origin![1])}`,
         }} />
       </div>;
@@ -88,16 +95,26 @@ function Plane() {
   );
 }
 
+// The painting at the width it is drawn (it fills the hero, 100vw), from
+// assets/paint/hero-sizes.mjs; the originals serve 2× screens.
+const wideSet = `${wide1440.src} 1440w, ${wide2160.src} 2160w, ${wide.src} 2880w`;
+const phoneSet = `${phone390.src} 390w, ${phone.src} 780w`;
+const phoneMedia = "(max-width: 650px)";
+
 export function Hero() {
   useDissolve();
+  // In the head, so the painting starts with the stylesheets.
+  preload(wide.src, { as: "image", imageSrcSet: wideSet, imageSizes: "100vw", fetchPriority: "high", media: "(min-width: 651px)" });
+  preload(phone.src, { as: "image", imageSrcSet: phoneSet, imageSizes: "100vw", fetchPriority: "high", media: phoneMedia });
   return (
     <section className={styles.hero} aria-labelledby="name">
       <picture style={{
         "--landscape": `url("${desktopPreview.preview}")`,
         "--portrait": `url("${mobilePreview.preview}")`,
       } as CSSProperties}>
-        <source media="(max-width: 650px)" srcSet={phone.src} />
-        <Image src={wide} alt="" unoptimized loading="eager" fetchPriority="high" />
+        <source media={phoneMedia} srcSet={phoneSet} sizes="100vw" />
+        <img src={wide.src} srcSet={wideSet} sizes="100vw" width={wide.width} height={wide.height} alt=""
+          loading="eager" fetchPriority="high" decoding="async" style={{ color: "transparent" }} />
       </picture>
       <Painting />
       <Plane />

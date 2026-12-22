@@ -173,11 +173,14 @@
   border-left:2px solid var(--ink);
   display:grid;
 }
+/* The orb travels between the lines on transform, so the film never moves
+   layout. It is laid out on the second line, where every film rests, so the
+   resting card rasterises exactly as it did with top:var(--target). */
 .marks .orb {
   position:absolute;
   left:calc(var(--orb-x) - 8px);
-  top:var(--target);
-  transform:translateY(-50%);
+  top:var(--second);
+  transform:translateY(calc(var(--target) - var(--second) - 50%));
   display:grid;
 }
 /* End the halo just inside the paper, including in the narrow phone gutter. */

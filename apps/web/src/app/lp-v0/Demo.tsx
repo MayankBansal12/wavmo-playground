@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Pause, Play, X } from "lucide-react";
+import { films, startFilm } from "./film";
 import styles from "./demo.module.css";
 
 const cues: [number,string][] = [
@@ -22,6 +23,17 @@ export function Demo() {
   const [playing,setPlaying]=useState(false);
   const [duration,setDuration]=useState(59);
   const [elapsed,setElapsed]=useState(0);
+  // Asked to play but no frame moving yet: show the buffering ring.
+  const [waiting,setWaiting]=useState(false);
+  const link=useRef<HTMLAnchorElement>(null);
+  // Until now the page's early handler (pen.ts) opened the film. From here
+  // on this does, and picks up wherever that left it.
+  useEffect(()=>{
+    link.current!.dataset.live="true";
+    const player=video.current!;
+    if(player.readyState>=1)setDuration(player.duration);
+    if(!player.paused){setPlaying(true);setWaiting(player.readyState<3);}
+  },[]);
   function toggle() {
     const player=video.current!;
     if(player.paused)player.play().catch(()=>{});
@@ -29,18 +41,14 @@ export function Demo() {
   }
 
   return <>
-    <a className={styles.link} href="/lp-v0/demo.mp4" aria-haspopup="dialog" onClick={event=>{
+    <a ref={link} className={styles.link} href={films.wide} aria-haspopup="dialog" onClick={event=>{
       event.preventDefault();
       const player=video.current!;
       const phone=matchMedia("(max-width: 650px)").matches;
-      const src=phone?"/lp-v0/demo-phone.mp4":"/lp-v0/demo.mp4";
-      if(player.getAttribute("src")!==src){
-        player.poster=phone?"/lp-v0/poster-phone.jpg":"/lp-v0/poster.jpg";
-        player.src=src;
-      }
       modal.current!.dataset.phone=String(phone);
       modal.current!.showModal();
-      player.play().catch(()=>{});
+      setWaiting(player.readyState<3);
+      startFilm(player,films,phone).catch(()=>setWaiting(false));
     }}>▸ watch the 1-minute demo</a>
     <dialog ref={modal} aria-label="Watch Wavmo in action" className={styles.modal}
       onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}
@@ -59,9 +67,11 @@ export function Demo() {
             setElapsed(value);
           }}/>
       </div>
-      <div className={styles.film}>
-        <video ref={video} muted playsInline preload="none" onClick={toggle} onPlaying={()=>setPlaying(true)}
-          onPause={()=>setPlaying(false)} onLoadedMetadata={event=>setDuration(event.currentTarget.duration)}
+      <div className={styles.film} data-waiting={waiting||undefined}>
+        <video ref={video} muted playsInline preload="metadata" onClick={toggle}
+          onPlaying={()=>{setPlaying(true);setWaiting(false);}}
+          onWaiting={()=>setWaiting(true)} onStalled={event=>{if(!event.currentTarget.paused)setWaiting(true);}}
+          onPause={()=>{setPlaying(false);setWaiting(false);}} onLoadedMetadata={event=>setDuration(event.currentTarget.duration)}
           onTimeUpdate={event=>setElapsed(event.currentTarget.currentTime)}
           aria-label="Writing in Wavmo, with captions"/>
       </div>

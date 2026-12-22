@@ -28,9 +28,11 @@
 .spill[data-on] { display:block; }
 .grain {
   inset:-64px;
-  background:url("/lp-v0/layers/grain.png") 0 0 / 128px 128px;
+  background:0 0 / 128px 128px;
   opacity:.03;
 }
+/* Fetched only where the layers run, and only once the band is on screen. */
+.ambient[data-awake] .grain { background-image:url("/lp-v0/layers/grain.7d5aa5e40d.png"); }
 @keyframes sway {
   0%, 100% { transform:none; }
   30% { transform:translateY(2px) rotate(.6deg); }
