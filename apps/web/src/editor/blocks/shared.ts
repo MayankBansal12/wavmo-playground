@@ -2,7 +2,7 @@ import type { Editor, Range } from "@tiptap/core";
 import { closeHistory, isHistoryTransaction } from "@tiptap/pm/history";
 import { GapCursor } from "@tiptap/pm/gapcursor";
 import type { EditorView } from "@tiptap/pm/view";
-import { Plugin, PluginKey, TextSelection, NodeSelection } from "@tiptap/pm/state";
+import { Plugin, PluginKey, TextSelection, NodeSelection, type Transaction } from "@tiptap/pm/state";
 import { useEffect, useState } from "react";
 
 // ProseMirror needs a text selection to store formatting before typing.
@@ -129,6 +129,14 @@ export function useDebounced<T>(value: T, ms = 300) {
   return debounced;
 }
 
+// Attribute changes don't shift positions. Build one undispatched transaction
+// per checkpoint so every active block contributes to the same snapshot.
+export function checkpointAttrs(event: Event, editor: Editor, pos: number, attrs: Record<string, unknown>) {
+  const detail = (event as CustomEvent<{ tr?: Transaction }>).detail;
+  const tr = detail.tr ??= editor.state.tr;
+  tr.setNodeMarkup(pos, undefined, { ...tr.doc.nodeAt(pos)?.attrs, ...attrs });
+}
+
 // Capture an unblurred source edit on reload without adding undo steps
 // for each keystroke or changing the editor's selection.
 export function useSourceBackup(editor:Editor, getPos:()=>number|undefined, key:"html"|"latex", value:string|null) {
@@ -139,8 +147,7 @@ export function useSourceBackup(editor:Editor, getPos:()=>number|undefined, key:
       if (editor.isDestroyed || pos==null) return;
       const node=editor.state.doc.nodeAt(pos);
       if(!node || node.attrs[key]===value.trim()) return;
-      const tr=editor.state.tr.setNodeMarkup(pos,undefined,{...node.attrs,[key]:value.trim()});
-      (event as CustomEvent).detail.current=tr.doc.toJSON();
+      checkpointAttrs(event, editor, pos, { [key]: value.trim() });
     };
     window.addEventListener("wavmo:checkpoint",save);
     return ()=>window.removeEventListener("wavmo:checkpoint",save);
