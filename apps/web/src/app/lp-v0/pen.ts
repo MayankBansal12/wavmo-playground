@@ -50,13 +50,13 @@ function pen(key: string) {
   keep.observe(document.body, { childList: true });
 
   const P: Pen = {
-    text: null, head: 0, held: [], armed: false, live: false, composing: false,
+    text: null, head: 0, held: [], armed: false, live: false, composing: false, starter: undefined,
     take() { const keys = P.held; P.held = []; P.live = true; observer.disconnect(); return keys; },
   };
   window.__pen = P;
   try {
     const saved = JSON.parse(localStorage.getItem(key) || "null");
-    if (saved && typeof saved.text === "string") { P.text = saved.text; P.head = Math.min(saved.head ?? saved.text.length, saved.text.length); }
+    if (saved && typeof saved.text === "string") { P.text = saved.text; P.head = Math.min(saved.head ?? saved.text.length, saved.text.length); P.starter = saved.starter; }
   } catch {}
 
   const turn = () => document.getElementById("your-turn");
@@ -67,6 +67,19 @@ function pen(key: string) {
     P.text = f.value;
     P.head = f.selectionEnd;
     try { localStorage.setItem(key, JSON.stringify({ text: f.value, head: f.selectionEnd })); } catch {}
+  };
+  // The three ways to start (round 11). The section carries the current one
+  // (data-starter) and whether the page holds the visitor's own words
+  // (data-written), when the choices step back. Takeaway.tsx keeps both once
+  // the editor is in charge.
+  const mark = () => {
+    const section = turn();
+    if (!section) return;
+    const f = plain();
+    if (P.starter) section.dataset.starter = P.starter;
+    else delete section.dataset.starter;
+    section.toggleAttribute("data-written", !P.starter && !!f?.value);
+    for (const b of Array.from(section.querySelectorAll("[data-start]"))) b.setAttribute("aria-pressed", String(b.getAttribute("data-start") === P.starter));
   };
   const type = (f: HTMLTextAreaElement, keys: string[]) => {
     for (const k of keys) {
@@ -96,6 +109,7 @@ function pen(key: string) {
       f.value = P.text;
       f.setSelectionRange(P.head, P.head);
     }
+    mark();
     deliver();
   };
   const observer = new MutationObserver(fill);
@@ -113,6 +127,23 @@ function pen(key: string) {
     if (P.live) section.dispatchEvent(new Event("take-pen"));
     else { f!.focus({ preventScroll: true }); deliver(); }
   };
+  // A choice before the editor is in charge is kept, and the editor opens
+  // with it (Takeaway.tsx); afterwards the editor makes it. Never over the
+  // visitor's own words: then the choices have stepped back.
+  addEventListener("click", (e: MouseEvent) => {
+    const choice = (e.target as Element).closest?.("[data-start]");
+    if (!choice) return;
+    e.preventDefault();
+    const name = choice.getAttribute("data-start")!, section = turn();
+    if (P.live) { section?.dispatchEvent(new CustomEvent("starter", { detail: name })); return; }
+    if (section?.hasAttribute("data-written")) return;
+    P.starter = P.starter === name ? undefined : name;
+    // A starter restored as plain text gives way to the new choice.
+    const f = plain();
+    if (f?.value) { f.value = ""; save(f); }
+    mark();
+    section?.dispatchEvent(new Event("starter-pending"));
+  }, true);
   addEventListener("click", (e: MouseEvent) => {
     const link = (e.target as Element).closest?.('a[href="#your-turn"]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
@@ -130,7 +161,13 @@ function pen(key: string) {
     const t = e.target as Element;
     if (!inside(t) && !t.closest?.('a[href="#your-turn"]')) P.armed = false;
   }, true);
-  addEventListener("input", e => { if (!P.live && e.target === plain()) save(e.target as HTMLTextAreaElement); }, true);
+  addEventListener("input", e => {
+    if (P.live || e.target !== plain()) return;
+    save(e.target as HTMLTextAreaElement);
+    // Their own words (an edit to a restored starter too): the choices step back.
+    P.starter = undefined;
+    mark();
+  }, true);
   addEventListener("compositionstart", () => { P.composing = true; }, true);
   addEventListener("compositionend", () => { P.composing = false; }, true);
   addEventListener("keydown", (e: KeyboardEvent) => {

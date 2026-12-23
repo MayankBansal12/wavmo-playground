@@ -27,7 +27,9 @@
 }
 .page a { color: inherit; text-decoration: none; }
 .page.page :focus-visible { outline:2px solid var(--ink); outline-offset:2px; border-radius:6px; }
-.page a[href="#your-turn"] svg { rotate:135deg; }
+/* "start writing" above the draft points down to it; the footer's own
+   rule turns its arrow up (round 11). */
+.page header a[href="#your-turn"] svg, .page main a[href="#your-turn"] svg { rotate:135deg; }
 .page.page :global(.prose:focus-visible) { outline:none; }
 .page :global(.app:has(.prose:focus)) { box-shadow:inset 0 0 0 1px var(--ink-wash); border-radius:14px; }
 .page[data-keyboard] :global(.app:has(.prose:focus-visible)) { outline:2px solid var(--ink); outline-offset:-4px; border-radius:6px; }

@@ -1,5 +1,31 @@
-.turn { position:relative; max-width:760px; margin:106px auto 0; min-height:380px; }
-.turn > div:has(> :global(.app)) { height:304px; }
+/* Round 11. Three ways to start: quiet words in the intro's own voice. They
+   step back (keeping their room) once the page holds the visitor's words,
+   and need the page's script, so without it they are not shown. */
+.starters { color:#fff6dfb8; }
+.starters button {
+  position:relative;
+  padding:0;
+  border:0;
+  background:none;
+  font:inherit;
+  color:#fff6df;
+  cursor:pointer;
+  text-decoration:underline dotted 1.5px;
+  text-decoration-color:#fff6df8c;
+  text-underline-offset:5px;
+}
+/* A 44 px tall target around each phrase. */
+.starters button::after { content:""; position:absolute; inset:-9px -3px; }
+.starters button[aria-pressed=true] { text-decoration-style:solid; text-decoration-color:#ffd77a; }
+@media(hover:hover) and (pointer:fine) {
+  .starters button:hover { text-decoration-style:solid; }
+}
+:global(#your-turn[data-written]) .starters { visibility:hidden; }
+:global(#top:not([data-painting])) .starters { display:none; }
+.turn { position:relative; max-width:760px; margin:106px auto 0; min-height:436px; }
+/* Round 11: 360 px (was 304), so the / menu shows the four blocks this
+   page has promised and the ordinary ones after them without scrolling. */
+.turn .page { height:360px; }
 .turn > div:first-child { z-index:1; }
 .turn :global(.prose p.is-empty:only-child)::before {
   content:"Start with anything…";
