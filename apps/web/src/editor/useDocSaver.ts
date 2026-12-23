@@ -1,10 +1,12 @@
+import type { Transaction } from "@tiptap/pm/state";
 import type { JSONContent } from "@tiptap/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { WritingPosition } from "./Editor";
 import { blankDoc } from "./sample";
 import { docKey, load, readDocument, writeDocument } from "./store";
 
-type Checkpoint = { previous?: JSONContent; doc: JSONContent; base: string; next: string; key: string };
+type Change = { previous?: JSONContent; doc: JSONContent; next: string; key: string };
+type Checkpoint = Change & { base: string; predecessors?: string[] };
 
 function getSession(key: string) {
   try { return sessionStorage.getItem(key); } catch { return null; }
@@ -25,38 +27,45 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
   const revision = useRef("");
   const key = useRef("");
   const baseline = useRef<JSONContent | undefined>(undefined);
-  const writing = useRef<Checkpoint | null>(null);
+  const queue = useRef<Change[]>([]);
+  const failed = useRef<Change | null>(null);
   const activeWrite = useRef<Promise<void> | undefined>(undefined);
   const [saving, setSaving] = useState(false);
   const [recovered, setRecovered] = useState(false);
   const [conflict, setConflict] = useState(false);
 
-  const commit = async (change: Checkpoint) => {
-    pending.current = null;
-    writing.current = change;
-    revision.current = change.next;
-    setSaving(true);
-    try {
-      if (await writeDocument(id, change.doc, change.base, change.next, change.key, change.previous, baseline.current)) {
-        setSession(DRAFT, change.key);
-        setConflict(true);
-      } else {
-        baseline.current = change.doc;
+  // Choose the base only after the preceding transaction has settled. An
+  // aborted write leaves the last committed revision available for retry.
+  const commit = async () => {
+    while (queue.current.length) {
+      const change = queue.current[0];
+      try {
+        const conflict = await writeDocument(id, change.doc, revision.current, change.next, change.key, change.previous, baseline.current);
+        if (conflict) {
+          setSession(DRAFT, change.key);
+          setConflict(true);
+        } else {
+          baseline.current = change.doc;
+        }
+        revision.current = conflict ? change.key : change.next;
+        failed.current = null;
+        if (queue.current.length === 1) setSession(UNSAVED);
+        onError(null);
+      } catch (e) {
+        failed.current = change;
+        onError("Couldn't save your changes. " + String(e));
       }
-      if (writing.current === change) {
-        writing.current = null;
-        setSession(UNSAVED);
-        if (!pending.current) setSaving(false);
-      }
-      onError(null);
-    } catch (e) {
-      onError("Couldn't save your changes. " + String(e));
+      queue.current.shift();
     }
+    activeWrite.current = undefined;
+    if (!failed.current && !pending.current) setSaving(false);
   };
 
-  const write = (change: Checkpoint) => {
-    activeWrite.current = commit(change);
-    return activeWrite.current;
+  const write = (change: Change) => {
+    pending.current = null;
+    queue.current.push(change);
+    setSaving(true);
+    return activeWrite.current ??= commit();
   };
 
   const open = async () => {
@@ -70,6 +79,9 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
       checkpoint = JSON.parse(getSession(UNSAVED) ?? "null");
     } catch { /* Use the stored document if a last-second backup is unreadable. */ }
     if (checkpoint?.doc) {
+      // An earlier write from this tab may have committed after pagehide.
+      // Never adopt an unrelated revision read from another tab.
+      if (!checkpoint.predecessors?.includes(current.revision)) revision.current = checkpoint.base;
       key.current = checkpoint.key;
       await write(checkpoint);
       setRecovered(true);
@@ -90,8 +102,8 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
   const pendingChange = () => {
     clearTimeout(timer.current);
     const doc = pending.current;
-    if (!doc) return;
-    return { doc, base: revision.current, next: crypto.randomUUID(), key: key.current };
+    if (!doc) return queue.current.length ? undefined : failed.current;
+    return { doc, next: crypto.randomUUID(), key: key.current };
   };
 
   const flush = () => {
@@ -101,12 +113,17 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
 
   const checkpoint = () => {
     // Let an active canvas supply its vectors before the async SVG is ready.
-    window.dispatchEvent(new CustomEvent("wavmo:checkpoint", { detail: pending }));
+    const detail: { tr?: Transaction } = {};
+    window.dispatchEvent(new CustomEvent("wavmo:checkpoint", { detail }));
+    if (detail.tr) pending.current = detail.tr.doc.toJSON();
     // Firefox can interrupt pagehide. Keep pending intact until the backup
     // is recorded so visibilitychange can retry if needed.
     const change = pendingChange();
-    const backup = change ?? writing.current;
-    if (backup) setSession(UNSAVED, JSON.stringify(backup));
+    const backup = change ?? queue.current.at(-1);
+    if (backup) {
+      const predecessors = queue.current.filter(item => item !== backup).map(item => item.next);
+      setSession(UNSAVED, JSON.stringify({ ...backup, base: revision.current, predecessors }));
+    }
     const caret = position();
     const version = getSession(DRAFT) ?? backup?.next ?? revision.current;
     setSession(POSITION, caret && JSON.stringify({ ...caret, revision: version }));
@@ -132,7 +149,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
       await activeWrite.current;
       // Never discard a failed write or a late canvas export on navigation.
       if (pending.current) await flush();
-      if (pending.current || writing.current) throw new Error("Your changes haven’t finished saving. Please try again.");
+      if (pending.current || failed.current || queue.current.length) throw new Error("Your changes haven’t finished saving. Please try again.");
     },
     resume(): WritingPosition | undefined {
       try {
@@ -144,12 +161,12 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
     async latest(prepare: (doc: JSONContent) => Promise<void>) {
       flush();
       await activeWrite.current;
-      if (writing.current || pending.current) return;
+      if (queue.current.length || failed.current || pending.current) return;
       const current = await readDocument(id);
       if (!current.doc) return;
       await prepare(current.doc);
       // Leave this tab on its draft if it received input during the read.
-      if (writing.current || pending.current) return;
+      if (queue.current.length || failed.current || pending.current) return;
       setSession(DRAFT);
       key.current = "draft-" + crypto.randomUUID();
       revision.current = current.revision;
@@ -166,7 +183,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
     },
     replace(doc: JSONContent, previous?: JSONContent) {
       clearTimeout(timer.current);
-      void write({ doc, previous, base: revision.current, next: crypto.randomUUID(), key: key.current });
+      void write({ doc, previous, next: crypto.randomUUID(), key: key.current });
     },
   };
 }
