@@ -78,7 +78,7 @@ export async function insertImages(editor: Editor, files: File[], pos?: number) 
     editor.off("transaction", track);
   }
   if (!content.length || editor.isDestroyed || replaced) return;
-  if (moved) {
+  if (moved || pos !== undefined) {
     const nodes = content.map((item) => editor.schema.nodeFromJSON(item));
     const tr = closeHistory(editor.state.tr);
     tr.replaceRange(anchor, anchor, new Slice(Fragment.fromArray(nodes), 0, 0));
@@ -86,7 +86,7 @@ export async function insertImages(editor: Editor, files: File[], pos?: number) 
     return;
   }
   const { from, to } = editor.state.selection;
-  insertBlock(editor, pos === undefined ? { from, to } : { from: pos, to: pos }, content);
+  insertBlock(editor, { from, to }, content);
   const { selection } = editor.state;
   if (selection instanceof NodeSelection) exitAfter(editor, selection.from);
   else if (selection.from > 0 && editor.state.doc.nodeAt(selection.from - 1)?.type.name === "image")
@@ -203,7 +203,8 @@ export const ImageBlock = Image.extend({
           handleDrop: (view, event) => {
             const files = images(event.dataTransfer?.files);
             if (!files.length) return false;
-            insertImages(editor, files, view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos);
+            const drop = view.posAtCoords({ left: event.clientX, top: event.clientY });
+            if (drop) insertImages(editor, files, drop.pos);
             return true;
           },
         },
