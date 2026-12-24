@@ -1,0 +1,145 @@
+.footer {
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  height:580px;
+  padding-top:130px;
+  overflow:hidden;
+  isolation:isolate;
+  /* Its average colour and a 32 × 12 preview (assets/paint/footer-preview.mjs)
+     from the first frame, so the pale lettering always sits on dark. */
+  background:url("data:image/webp;base64,UklGRoQAAABXRUJQVlA4IHgAAACQAwCdASogAAwAPrVIn0mnJCKhMAgA4BaJYgCo9GlWrLyyua6AAP79WxDBANDVf82bcW8vPzUw0T/BkzOEuf1cJDT4wlLYsu0zvCuI4VjFPXajHCkabHCxbkw4nFQSLP7WeCljV3Y1ooXNi8mV+tqcBNuRY/O0AAA=") center / 100% 100% no-repeat, #534259;
+}
+/* The painting, fetched once the page has loaded and the footer is about a
+   screen away, then faded in once decoded (page.tsx), as in the bands. */
+.footer::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  background:center / 100% 100% no-repeat;
+}
+.footer[data-near]::before, :global(#top:not([data-painting])) .footer::before { background-image:url("./day-dusk.webp"); }
+@media(prefers-reduced-motion:no-preference) {
+  .footer::before { transition:opacity 300ms ease; }
+  :global(#top[data-painting]) .footer:not([data-painted])::before { opacity:0; }
+}
+/* Round 9: the sky re-printed as an ordered dither (night.ts). Its alpha is
+   the sky's outline, so the sheet, the ground and the handwriting stay painted. */
+.sky {
+  display:none;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:-2;
+  image-rendering:pixelated;
+}
+.sky:not([data-ready]) { visibility:hidden; }
+.mark { position:relative; width:min(360px,48%); margin-top:0; color:#fff1cc; }
+.mark svg { display:block; width:100%; }
+.mark > svg:last-child { position:relative; }
+/* Plates and the two halves of the key, for the misregistration (Footer.tsx). */
+.mark > svg:not(:last-child) { position:absolute; inset:0; height:100%; opacity:0; pointer-events:none; }
+.rest { clip-path:polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, 0 37.5%, 100% 37.5%, 100% 56.25%, 0 56.25%, 0 37.5%); }
+.slice { clip-path:inset(37.5% 0 43.75% 0); }
+.footer p { font:400 21px/28px "DM Sans",sans-serif; margin:16px 0 24px; letter-spacing:-.02em; color:#fff9e8; text-shadow:0 1px 4px #32163288; }
+.footer a[href] {
+  display:inline-flex;
+  padding:5px 5px 5px 21px;
+  gap:18px;
+  align-items:center;
+  border-radius:999px;
+  color:var(--body);
+  font:500 18px/1 "DM Sans",sans-serif;
+  background:var(--paper);
+  border:1px solid var(--ink);
+  box-shadow:var(--lift);
+  position:relative;
+}
+/* The pill's two plates, at half the wordmark's strength, behind it. */
+.footer a[href]::before, .footer a[href]::after {
+  content:"";
+  position:absolute;
+  inset:-1px;
+  z-index:-1;
+  border-radius:inherit;
+  opacity:0;
+  pointer-events:none;
+}
+.footer a[href]::before { background:radial-gradient(circle, #ffd77a 0 .8px, transparent 1.1px) 0 0 / 3px 3px, #f2a71b; }
+.footer a[href]::after { background:radial-gradient(circle, #a9dcff 0 .8px, transparent 1.1px) 0 0 / 3px 3px, #62b6ec; }
+.footer a span { display:grid; place-items:center; width:37px; height:37px; background:var(--ink); color:var(--paper); border-radius:50%; }
+.footer a svg { width:20px; }
+.pair {
+  position:absolute;
+  bottom:14%;
+  right:calc(50% + 142px);
+  display:flex;
+  align-items:flex-end;
+  gap:12px;
+}
+.pair svg { height:68px; width:auto; }
+.pair svg+svg {
+  height:35px;
+  margin-bottom:9px;
+  filter:drop-shadow(0 0 8px #ffec88) drop-shadow(0 0 24px #ffb532);
+}
+.footer small {
+  position:absolute;
+  bottom:14px;
+  color:#fff9e8;
+  font:12px/18px var(--mono);
+  text-align:center;
+}
+@keyframes warm-plate {
+  0% { transform:translate(-1.75px, .5px); opacity:1; }
+  33.33% { transform:translate(-1.05px, .3px); opacity:1; }
+  66.67% { transform:translate(-.45px, 0); opacity:1; }
+  100% { transform:none; opacity:0; }
+}
+@keyframes cool-plate {
+  0% { transform:translate(1.75px, -.5px); opacity:1; }
+  33.33% { transform:translate(1.05px, -.3px); opacity:1; }
+  66.67% { transform:translate(.45px, 0); opacity:1; }
+  100% { transform:none; opacity:0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .sky { display:block; }
+  .footer a[href] { transition:transform 600ms var(--spring); }
+  .footer a[href]:active { transform:scale(.97); transition:transform 100ms var(--ease-out); }
+  .footer a span { transition:transform 160ms var(--ease-out); }
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine) {
+  .footer a[href]:hover span { transform:translateY(-2px); }
+  .footer a[href]:hover::before { animation:warm-plate 250ms steps(1, end); }
+  .footer a[href]:hover::after { animation:cool-plate 250ms steps(1, end); }
+}
+/* Never stretched (round 10). Between phone and 1440 the painting keeps its
+   1440 × 580 size, centred and cropped at the sides; the sky's canvas takes
+   the same box, and the pair keeps its offset from the centre. Above 1440 the
+   footer keeps the painting's proportions, so it scales evenly, and the pair
+   is placed and sized in proportion. At 1440 neither applies. */
+@media(min-width:651px) and (max-width:1439px) {
+  .footer, .footer::before { background-size:auto 100%; }
+  .sky { left:50%; width:1440px; margin-left:-720px; }
+}
+@media(min-width:1441px) {
+  .footer { container-type:inline-size; height:auto; aspect-ratio:1440 / 580; padding-top:9.028%; }
+  .pair { right:calc(50% + 9.861cqw); gap:.833cqw; }
+  .pair svg { height:4.722cqw; }
+  .pair svg+svg { height:2.431cqw; margin-bottom:.625cqw; }
+}
+@media(max-width:650px) {
+  .footer { height:538px; background-color:#5e4c5b; background-image:url("data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoMACAAPrVInkmnJCKhMAgA4BaJagCdMoR4GIGvixTpuOWiITBFJAD+/FinpZfthX2vxqDW7lr1PZZafZnHmMFuRT82Sa7j2w3vPG4aJglkRX4fZ4x133lVBs4eZeII4Yn/XtnSMzVxvgxAtmoeKq0lCbCwdv6+CrNTRrhxSJzr3XAA"); }
+  .footer[data-near]::before, :global(#top:not([data-painting])) .footer::before { background-image:url("./day-dusk-phone.webp"); }
+  .pair { right:calc(50% + 84px); gap:6px; }
+  .pair svg { height:46px; }
+  .pair svg+svg { height:23px; }
+  .mark { width:205px; margin-top:26px; }
+  .footer p { font-size:clamp(14px,4.3vw,17px); line-height:22px; margin:12px 0 20px; }
+  .footer a[href] { font-size:15px; padding:4px 4px 4px 14px; gap:11px; }
+  .footer a span { width:30px; height:30px; }
+  .footer small { font-size:clamp(9px,2.84vw,12px); letter-spacing:-.03em; }
+}

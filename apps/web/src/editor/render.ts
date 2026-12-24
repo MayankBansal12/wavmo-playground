@@ -2,7 +2,7 @@
 // This HTML is the contract every view styles: see VIEW_CONTRACT in views.ts.
 import type { JSONContent } from "@tiptap/react";
 import katex from "katex";
-import { textStyle, leading } from "./typography";
+import { textStyle, leading, highlights } from "./typography";
 import { pictureLayout, pictureOffset, readCrop } from "./blocks/imageGeometry";
 import { lowlight } from "./lowlight";
 
@@ -85,6 +85,15 @@ function renderNode(node: JSONContent): string {
       const level = Math.min(3, Math.max(1, Number(a.level) || 1));
       const text = level === 2 ? `<span class="heading-text">${inner()}</span>` : inner();
       return `<h${level}${align}>${text}</h${level}>`;
+    }
+    case "table": return '<div class="table-wrap"><table data-borders="'+(a.borders==="none"?"none":a.borders==="rows"?"rows":"all")+'"'+(a.striped?' data-striped="true"':'')+'><tbody>'+inner()+'</tbody></table></div>';
+    case "tableRow": return "<tr>"+inner()+"</tr>";
+    case "tableHeader": case "tableCell": {
+      const tag=node.type==="tableHeader"?"th":"td";
+      const span=["colspan","rowspan"].map(k=>Number.isInteger(a[k]) && a[k]>1?' '+k+'="'+Math.min(1000,a[k])+'"':"").join("");
+      const shade=Object.hasOwn(highlights,a.shade)?highlights[a.shade as keyof typeof highlights]:undefined;
+      const style=(shade?"background:"+shade+";":"")+(["left","right","center"].includes(a.align)?"text-align:"+a.align:"");
+      return "<"+tag+span+(style?' style="'+style+'"':"")+">"+inner()+"</"+tag+">";
     }
     case "bulletList":
       return `<ul>${inner()}</ul>`;

@@ -1,0 +1,321 @@
+.player {
+  position:relative;
+  max-width:760px;
+  margin:36px auto 0;
+  scroll-margin-top:72px;
+  --indent:36px;
+  --first:184px;
+  --second:256px;
+  --pad:36px;
+  --top:32px;
+  --sketch-h:196px;
+  --lamp-h:342px;
+}
+.card,.sheet {
+  color:var(--body);
+  position:relative;
+  background:#fffdf9;
+  border:1px solid #3928191a;
+  border-radius:14px;
+  box-shadow:var(--lift);
+}
+.card { overflow:clip; isolation:isolate; }
+.sheet { height:304px; overflow:hidden; }
+.card .sheet { border:none; background:none; box-shadow:none; }
+.player[data-resting=true] .sheet > :global(.app) { visibility:hidden; }
+.player[data-live=false] .sheet { pointer-events:none; }
+.player [data-rest] { position:absolute; inset:0; }
+.player [data-rest][aria-hidden=true] { clip-path:inset(1px); }
+.player[data-id=lamp] { max-width:1100px; --first:247px; --second:203px; }
+.player[data-id=lamp] .sheet { height:430px; }
+.player[data-id=equation] .sheet { height:336px; }
+.player[data-id=opinion] { --first:46px; --second:136px; }
+.player[data-id=opinion] .card {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 286px;
+  padding:0 20px 62px 0;
+}
+.player[data-id=opinion] .sheet { height:268px; }
+/* Round 11: live, the decision takes the place of "try it", and the page
+   the room below it, so the card keeps its height. */
+.player[data-id=opinion][data-live=true] .card { padding-bottom:20px; }
+.player[data-id=opinion][data-live=true] .sheet { height:310px; }
+.sheet :global(.app) {
+  --text:var(--body);
+  --bg:transparent;
+  --accent:var(--ink);
+  --writing-font:"Lora",serif;
+  --writing-size:18px;
+  --writing-spacing:29px;
+  --writing-width:none;
+  --radius:12px;
+}
+.sheet :global(.writing-area) { display:flex; flex:1; min-height:0; }
+.sheet :global(.write-pane) { min-width:0; }
+.sheet :global(.editor-surface) { padding:0; }
+.sheet :global(.app .editor) { padding:var(--top,40px) var(--pad,48px) 10px var(--indent,48px); max-width:none; }
+.sheet :global(.starter-slot),
+.sheet :global(.editor:not(:focus-within) .slash-menu),
+.player[data-live=false] :global(.source-tools),
+.player[data-live=false] :global(.block-edit),
+.player[data-live=false] :global(.html-label),
+.player[data-live=false] :global(.drawing-actions),
+.player[data-live=false] :global(.drawing-grip),
+.player[data-live=false] :global(.block-hint),
+.player[data-live=false] :global(.prose > p:last-child:has(br:only-child)):not(:only-child) { display:none; }
+.player[data-live=false] :global(.is-selected) { outline:none; }
+.player[data-live=false] :global(.prose) { pointer-events:none; }
+
+.sheet :global(.prose h3) { margin:0; font:600 22px/29px Lora,serif; letter-spacing:-.02em; }
+.sheet :global(.prose > * + *) { margin-top:12px; }
+.sheet :global(.prose > p + .node-drawing) { margin-top:18px; }
+.sheet :global(.drawing-node:not(:has(.drawing-stage))) { min-height:0; height:var(--sketch-h); }
+.sheet :global(.drawing-node > img) { width:100%; max-height:var(--sketch-h); object-fit:contain; object-position:center; }
+.sheet :global(.drawing-actions) { top:auto; bottom:calc(100% + 1px); }
+.sheet :global(.prose > .node-drawing + .node-htmlBlock) { margin-top:20px; }
+.sheet :global(.html-node:not(.is-editing)),.player[data-id=lamp] :global(.html-node:not(.is-editing) iframe) { min-height:var(--lamp-h); }
+.player[data-id=lamp] :global(.html-node iframe) { pointer-events:auto; }
+.sheet :global(.html-node .block-edit) { top:-31px; right:0; }
+.player[data-id=lamp] :global(.prose > h3 + p) { min-height:58px; }
+.player[data-id=equation] :global(.prose .math-render) {
+  font-size:21px;
+  padding-block:8px;
+  min-height:84px;
+  display:grid;
+  align-items:center;
+}
+.source {
+  position:absolute;
+  top:var(--first);
+  left:50%;
+  transform:translate(-50%,-50%);
+  opacity:var(--source);
+  white-space:nowrap;
+  font:clamp(12px,3.2vw,16px)/1.4 var(--mono);
+  color:var(--ink);
+}
+.player[data-live=false] .sheet :global(.math-render) {
+  opacity:var(--render);
+  transform:scale(calc(.84 + .16 * var(--render)));
+}
+.player[data-id=equation] :global(.prose li label) { position:relative; }
+.player[data-id=equation] :global(.prose li input) { opacity:var(--check); }
+.player[data-id=equation] :global(.prose li label)::after {
+  content:"[ ]";
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  opacity:var(--brackets);
+  white-space:pre;
+  color:var(--ink);
+  font:14px/1 var(--mono);
+}
+.sheet :global(.app .math-editor textarea) { border-radius:12px; background:var(--paper); border:1px solid #47362624; }
+.player[data-id=opinion] .sheet :global(.app) {
+  --writing-size:16px;
+  --writing-spacing:26px;
+  color:var(--ink);
+}
+.player[data-id=opinion] :global(.prose) { color:var(--ink); }
+.sheet u {
+  color:var(--body);
+  text-decoration:underline rgb(242 167 27 / 40%) 1.5px;
+  text-decoration-skip-ink:none;
+  text-underline-offset:4px;
+}
+.draft {
+  position:absolute;
+  inset:var(--top) var(--pad) auto var(--indent);
+  font:16px/26px Lora,serif;
+  opacity:var(--draft);
+}
+.player[data-id=opinion] .sheet :global(.prose) { opacity:var(--accepted); }
+.marks {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:flex-end;
+  gap:14px;
+  padding:0 28px 25px;
+  pointer-events:none;
+  --writer:#2b2f8f;
+  --assistant:#8a5a00;
+  --chip:rgb(251 246 234 / 70%);
+  font:12px/18px var(--mono);
+  --orb-x:12px;
+  --target:calc(var(--first) + (var(--second) - var(--first))*var(--line-position));
+}
+.notes {
+  display:flex;
+  align-items:flex-end;
+  flex-direction:column;
+  gap:4px;
+  white-space:nowrap;
+}
+.notes span {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 8px;
+  color:var(--writer);
+  border-radius:6px;
+  background:var(--chip);
+}
+.notes span[data-orb=true] { color:var(--assistant); }
+.notes svg { height:12px; width:auto; }
+@media(max-width:1099px) {
+  .notes { display:contents; }
+  .notes span[data-current=false] { display:none; }
+}
+.pen {
+  position:absolute;
+  top:var(--second);
+  left:var(--pen-x);
+  transform:translateY(-50%);
+  padding-left:5px;
+  border-left:2px solid var(--ink);
+  display:grid;
+}
+/* The orb travels between the lines on transform, so the film never moves
+   layout. It is laid out on the second line, where every film rests, so the
+   resting card rasterises exactly as it did with top:var(--target). */
+.marks .orb {
+  position:absolute;
+  left:calc(var(--orb-x) - 8px);
+  top:var(--second);
+  transform:translateY(calc(var(--target) - var(--second) - 50%));
+  display:grid;
+}
+/* End the halo just inside the paper, including in the narrow phone gutter. */
+.orb::before {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  top:-9px;
+  left:calc(9px - var(--orb-x));
+  width:34px;
+  height:34px;
+  background:radial-gradient(closest-side,#ffb928c4,#ffb92855 52%,transparent);
+  opacity:var(--light);
+}
+.orb svg { width:16px; height:16px; }
+.light {
+  position:absolute;
+  inset:1px;
+  border-radius:13px;
+  background:radial-gradient(ellipse var(--pool,27% 55px) at var(--pool-x,27%) calc(var(--target) - 1px),#ffbc323e,transparent);
+  opacity:var(--light);
+}
+.player[data-id=lamp] .light { --pool:25.5% 120px; --pool-x:71.5%; }
+.player[data-id=equation] .light { --pool-x:calc(27% + 24%*(1 - var(--line-position))); }
+@media(min-width:1100px) {
+  .marks { --orb-x:18px; }
+  /* Only the opinion notes in the outer margin sit on dark paper. */
+  .player[data-id=opinion] .notes {
+    --writer:#c9cbf3;
+    --assistant:#ffd77a;
+    --chip:rgb(15 18 36 / 70%);
+  }
+  .player[data-id=opinion] .notes [data-orb=false] svg { --ink:var(--writer); --paper:#1d2033; }
+  .notes {
+    position:absolute;
+    right:calc(100% + 18px);
+    top:var(--first);
+    transform:translateY(-50%);
+  }
+  .notes[data-line="2"] { top:var(--second); }
+  .player[data-id=lamp] { margin-top:64px; }
+  .player[data-id=lamp] .notes {
+    top:auto;
+    bottom:calc(100% + 9px);
+    transform:none;
+    right:auto;
+    left:calc(var(--indent) + 1px);
+  }
+  .player[data-id=lamp] .notes[data-line="2"] { left:calc(41.6667% + 25px); }
+}
+.reink { position:absolute; left:var(--indent); top:149px; width:calc((100% - 104px)*5/12); height:var(--sketch-h); }
+.player .try {
+  position:absolute;
+  bottom:16px;
+  right:20px;
+  border-radius:999px;
+  color:var(--ink);
+  font:500 15px/20px "DM Sans",sans-serif;
+  padding:6px 18px;
+  border:1px solid var(--ink);
+  background:#fffdf9;
+}
+.try:hover { background:var(--ink-wash); }
+/* Round 9. Entering, the card's shadow grows from tight to resting, like a
+   page set down on the desk (the same --lift, on a layer that can scale). */
+@media(prefers-reduced-motion:no-preference) {
+  .player[data-enter] .card { box-shadow:none; }
+  .player[data-enter]::before {
+    content:"";
+    position:absolute;
+    inset:0;
+    border-radius:14px;
+    box-shadow:var(--lift);
+    transition:transform 520ms var(--enter) var(--stagger,0ms), opacity 520ms var(--enter) var(--stagger,0ms);
+  }
+  .player[data-enter=wait]::before { transform:translateY(-6px) scale(.95); opacity:.35; }
+  /* "try it" warms the orb that is about to hand the page over. */
+  .orb svg { transition:filter 200ms ease; }
+  .player:has(.try:hover:enabled) .orb svg { filter:drop-shadow(0 0 3px #ffc94d) saturate(1.1); }
+}
+.try:disabled { visibility:hidden; }
+@media(min-width:960px) {
+  .player[data-id=lamp] :global(.prose) {
+    display:grid;
+    grid-template-columns:minmax(0,5fr) minmax(0,7fr);
+    column-gap:32px;
+    grid-auto-rows:max-content;
+  }
+  .player[data-id=lamp] :global(.prose > *) { grid-column:1; }
+  .player[data-id=lamp] :global(.prose > .node-drawing + .node-htmlBlock) { grid-column:2; grid-row:1/5; margin-top:0; }
+}
+@media(max-width:959px) {
+  .player[data-id=lamp] { max-width:760px; --sketch-h:min(242px,(100vw - 114px)*.47); }
+  .player[data-id=lamp] .sheet { height:calc(242px + var(--sketch-h) + var(--lamp-h)); }
+  .reink { width:calc(100% - var(--pad) - var(--indent)); }
+  .player[data-id=lamp] .light { --pool:50% 120px; --pool-x:50%; }
+}
+@media(max-width:770px) {
+  .player {
+    --indent:28px; --pad:16px; --top:22px;
+    margin-top:28px;
+  }
+  .sheet :global(.app .editor) { padding:var(--top,24px) var(--pad,20px) 10px var(--indent,20px); }
+  .sheet :global(.app .block-edit),.sheet :global(.app .drawing-actions),.sheet :global(.html-label) { display:none; }
+  .marks { --orb-x:16px; }
+  .player[data-id=lamp] .orb::before {
+    inset:-5px;
+    width:auto;
+    height:auto;
+  }
+  /* 16 px to the centre + 13 px halo radius + 12 px clear of the model. */
+  .player[data-id=lamp] {
+    --model-inset:12px;
+    --sketch-h:min(242px,(100vw - 86px)*.47);
+    --lamp-h:calc(171px + min(198px,(100vw - 86px)*.479));
+  }
+  .player[data-id=lamp] :global(.prose > .node-htmlBlock) { margin-left:var(--model-inset); }
+  .player[data-id=lamp] .sheet { height:calc(228px + var(--sketch-h) + var(--lamp-h)); }
+  .reink { top:139px; }
+  .player[data-id=equation] .sheet { height:382px; }
+  .player[data-id=opinion] .card { grid-template-columns:minmax(0,1fr); padding:0 0 66px; }
+  .player[data-id=opinion] .sheet { height:248px; }
+  /* A fixed page while live (round 11): deciding never resizes the card. */
+  .player[data-id=opinion][data-live=true] .sheet { height:262px; }
+  .player[data-id=opinion][data-live=true] :global(.app .editor) { padding-bottom:20px; }
+  .player[data-id=opinion] .light { width:100%; }
+  .player .try { right:16px; }
+}
+@media(max-width:375px) {
+  .player[data-id=lamp] .sheet { height:calc(264px + var(--sketch-h) + var(--lamp-h)); }
+  .player[data-id=equation] .sheet { height:442px; }
+  .player[data-id=opinion] .sheet { height:318px; }
+  .player[data-id=opinion][data-live=true] .sheet { height:300px; }
+}
