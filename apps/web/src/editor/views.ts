@@ -39,6 +39,7 @@ export const VIEW_CONTRACT = `<article class="doc"> contains, in document order:
 h1, h2, h3, p, ul, ol, li, blockquote, hr, br
 ul.tasks > li.task (li.task.done when checked; starts with a disabled <input type="checkbox">)
 pre[data-language] > code, with highlight.js token spans (.hljs-keyword, .hljs-string, .hljs-comment, .hljs-number, .hljs-title, .hljs-built_in, ...)
+div.table-wrap > table > tbody > tr > th or td
 figure.image > img
 figure.drawing > img (an SVG sketch with a transparent background, dark strokes)
 span.math (inline) and div.math (display), each containing MathML <math>
@@ -71,6 +72,13 @@ body{margin:0}
 .doc figure{margin:1.5em 0;text-align:center}
 .doc .drawing img{max-height:76vh}
 .doc li p{margin:0}
+.doc .table-wrap{overflow:auto;margin:1em 0}
+.doc table{border-collapse:collapse;width:100%;font-size:.9em}
+.doc :is(th,td){text-align:start;vertical-align:top;padding:.55em .75em;border:1px solid color-mix(in srgb,currentColor 20%,transparent);min-width:5em}
+.doc :is(th,td) p{margin:0}
+.doc th,.doc table[data-striped] tr:nth-child(odd) td{background:color-mix(in srgb,currentColor 6%,transparent)}
+.doc table[data-borders=rows] :is(th,td){border-inline:0}
+.doc table[data-borders=none] :is(th,td){border-color:transparent}
 .doc ul,.doc ol{padding-left:1.35em}
 .doc figure.embed iframe{display:block;width:100%;height:160px;border:0}
 .doc div.math{overflow-x:auto;margin:1em 0}

@@ -8,14 +8,34 @@
   --ink-wash: #e7e8f8;
   --marigold: #f2a71b;
   --marigold-wash: #fdf1d4;
+  /* Round 9 motion tokens */
+  --enter:cubic-bezier(.2,.7,.2,1);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --spring:linear(0, .0505, .1672, .3109, .4568, .5904, .7048, .7974, .8692, .9223, .9599, .9851, 1.0009, 1.0098, 1.0141, 1.0152, 1.0144, 1.0126, 1.0105, 1.0082, 1.0062, 1.0045, 1.0031, 1.002, 1);
   min-height: 100svh;
-  background: var(--paper);
+  /* If the browser paints before the hero and the first band are parsed,
+     the page already shows their tones (the hero's gradient as in
+     hero.module.css, then the lamp band's colour), never bare paper. Both
+     are covered completely once laid out. --hero matches the hero's height. */
+  --hero: clamp(664px, 52.778vw, 880px);
+  background:
+    linear-gradient(#9dbaee 6.25%, #aec5f0 18.75%, #c2cfed 31.25%, #d7d6e4 43.75%, #eed8c3 56.25%, #e8d4bc 68.75%, #e2dad2 81.25%, #eee4d2 93.75%) 0 0 / 100% var(--hero) no-repeat,
+    linear-gradient(#f3e0bd, #f3e0bd) 0 var(--hero) / 100% 100svh no-repeat,
+    var(--paper);
   color: var(--body);
   font: 400 17px/28px "DM Sans", sans-serif;
 }
 .page a { color: inherit; text-decoration: none; }
 .page.page :focus-visible { outline:2px solid var(--ink); outline-offset:2px; border-radius:6px; }
-.page a[href="#your-turn"] svg { rotate:135deg; }
 .page.page :global(.prose:focus-visible) { outline:none; }
 .page :global(.app:has(.prose:focus)) { box-shadow:inset 0 0 0 1px var(--ink-wash); border-radius:14px; }
 .page[data-keyboard] :global(.app:has(.prose:focus-visible)) { outline:2px solid var(--ink); outline-offset:-4px; border-radius:6px; }
+@media (prefers-reduced-motion:no-preference) {
+  .page :global([data-gaze]) { transition:transform 320ms var(--ease-out); }
+}
+@media (min-width:651px) and (max-width:1410px) {
+  .page { --hero: max(clamp(664px, 52.778vw, 880px), clamp(664px, calc(34vw + 292px), 760px)); }
+}
+@media (max-width:650px) {
+  .page { --hero: 598px; }
+}

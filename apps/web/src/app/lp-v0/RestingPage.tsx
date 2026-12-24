@@ -1,4 +1,7 @@
 import katex from "katex";
+// Only the rules this static maths uses (lp-v0/assets/katex/critical.py), so the
+// formula is styled at first paint; the editor brings the full sheet.
+import "./katex-rest.css";
 import { drawing } from "./model";
 import { pages, type Moment } from "./recording";
 import styles from "./rest.module.css";

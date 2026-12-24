@@ -1,4 +1,4 @@
-import { Pilcrow, Heading1, Heading2, Heading3, List, ListOrdered, ListChecks, Quote, Code2, Sigma, PenTool, Image, FileCode2, Minus } from "lucide-react";
+import { Table2, Pilcrow, Heading1, Heading2, Heading3, List, ListOrdered, ListChecks, Quote, Code2, Sigma, PenTool, Image, FileCode2, Minus } from "lucide-react";
 import { Extension, type Editor, type Range } from "@tiptap/core";
 import { PluginKey } from "@tiptap/pm/state";
 import Suggestion, { exitSuggestion, type SuggestionProps } from "@tiptap/suggestion";
@@ -22,6 +22,7 @@ export const ITEMS: Item[] = [
   { title: "Bullet list", hint: "-", keywords: ["ul", "bullets", "unordered"], run: (e, r) => e.chain().focus().deleteRange(r).toggleBulletList().run() },
   { title: "Numbered list", hint: "1.", keywords: ["ol", "ordered", "numbers"], run: (e, r) => e.chain().focus().deleteRange(r).toggleOrderedList().run() },
   { title: "To-do list", hint: "[ ]", keywords: ["todo", "task", "checkbox", "check"], run: (e, r) => e.chain().focus().deleteRange(r).toggleTaskList().run() },
+  { title: "Table", hint: "", keywords: ["grid","spreadsheet","csv"], run: (e,r) => e.chain().focus().deleteRange(r).insertTable({rows:3,cols:3,withHeaderRow:true}).run() },
   { title: "Quote", hint: ">", keywords: ["blockquote", "quote"], run: (e, r) => e.chain().focus().deleteRange(r).toggleBlockquote().run() },
   { title: "Code", hint: "```", keywords: ["codeblock", "snippet", "pre"], run: (e, r) => e.chain().focus().deleteRange(r).setCodeBlock().run() },
   { title: "Math", hint: "$$", keywords: ["formula", "equation", "latex", "tex"], run: block("mathBlock") },
@@ -31,9 +32,15 @@ export const ITEMS: Item[] = [
   { title: "Divider", hint: "---", keywords: ["hr", "line", "separator", "rule"], run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
 ];
 
-export function filterItems(query: string) {
+// `first` lifts those titles to the top of the unfiltered menu, in that order
+// (the landing page leads with the blocks it has just shown). Empty keeps the
+// app's own order.
+export function filterItems(query: string, first: string[] = []) {
   const q = query.toLowerCase().trim();
-  if (!q) return ITEMS;
+  if (!q) return first.length ? [
+    ...first.flatMap(title => ITEMS.filter(item => item.title === title)),
+    ...ITEMS.filter(item => !first.includes(item.title)),
+  ] : ITEMS;
   const score = (item: Item) => {
     const title = item.title.toLowerCase();
     if (item.keywords.includes(q) || title === q) return 0;
@@ -63,8 +70,11 @@ function fromProps(props: SuggestionProps<Item>, index = 0): MenuState {
 
 const slashKey = new PluginKey("slash");
 
-export const SlashCommand = Extension.create({
+export const SlashCommand = Extension.create<{ first: string[] }>({
   name: "slashCommand",
+  addOptions() {
+    return { first: [] };
+  },
   onBlur() {
     exitSuggestion(this.editor.view, slashKey);
   },
@@ -74,8 +84,8 @@ export const SlashCommand = Extension.create({
         editor: this.editor,
         pluginKey: slashKey,
         char: "/",
-        items: ({ query }) => filterItems(query),
-        allow: ({ editor }) => !editor.isActive("codeBlock"),
+        items: ({ query }) => filterItems(query, this.options.first),
+        allow: ({ editor }) => !editor.isActive("codeBlock") && !editor.isActive("table"),
         command: ({ editor, range, props }) => props.run(editor, range),
         render: () => ({
           onStart: (props) => setMenu(fromProps(props)),
@@ -113,7 +123,7 @@ export const SlashCommand = Extension.create({
 const icons: Record<string, typeof Pilcrow> = {
   Text: Pilcrow, "Heading 1": Heading1, "Heading 2": Heading2, "Heading 3": Heading3, "Bullet list": List,
   "Numbered list": ListOrdered, "To-do list": ListChecks, Quote, Code: Code2, Math: Sigma,
-  Drawing: PenTool, Image, HTML: FileCode2, Divider: Minus,
+  Table: Table2, Drawing: PenTool, Image, HTML: FileCode2, Divider: Minus,
 };
 
 export function SlashMenu() {

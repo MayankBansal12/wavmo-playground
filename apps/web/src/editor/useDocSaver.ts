@@ -2,8 +2,8 @@ import type { Transaction } from "@tiptap/pm/state";
 import type { JSONContent } from "@tiptap/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { WritingPosition } from "./Editor";
-import { blankDoc } from "./sample";
-import { docKey, load, readDocument, writeDocument } from "./store";
+import { blankDoc, sampleDoc } from "./sample";
+import { docKey, load, readDocument, WELCOME_REVISION, writeDocument } from "./store";
 
 type Change = { previous?: JSONContent; doc: JSONContent; next: string; key: string };
 type Checkpoint = Change & { base: string; predecessors?: string[] };
@@ -25,6 +25,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
   const pending = useRef<JSONContent | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const revision = useRef("");
+  const pendingRevision = useRef("");
   const key = useRef("");
   const baseline = useRef<JSONContent | undefined>(undefined);
   const queue = useRef<Change[]>([]);
@@ -69,7 +70,9 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
   };
 
   const open = async () => {
-    const current = await readDocument(id);
+    const welcome = id === "main" && !getSession(UNSAVED) && !getSession(DRAFT)
+      && new URLSearchParams(location.search).get("start") !== "blank";
+    const current = await readDocument(id, welcome ? sampleDoc : undefined);
     revision.current = current.revision;
 
     const draft = getSession(DRAFT);
@@ -103,7 +106,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
     clearTimeout(timer.current);
     const doc = pending.current;
     if (!doc) return queue.current.length ? undefined : failed.current;
-    return { doc, next: crypto.randomUUID(), key: key.current };
+    return { doc, next: pendingRevision.current, key: key.current };
   };
 
   const flush = () => {
@@ -115,7 +118,10 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
     // Let an active canvas supply its vectors before the async SVG is ready.
     const detail: { tr?: Transaction } = {};
     window.dispatchEvent(new CustomEvent("wavmo:checkpoint", { detail }));
-    if (detail.tr) pending.current = detail.tr.doc.toJSON();
+    if (detail.tr) {
+      pending.current = detail.tr.doc.toJSON();
+      pendingRevision.current = crypto.randomUUID();
+    }
     // Firefox can interrupt pagehide. Keep pending intact until the backup
     // is recorded so visibilitychange can retry if needed.
     const change = pendingChange();
@@ -144,6 +150,9 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
 
   return {
     open, conflict, saving, recovered,
+    // The assistant pins its source before a debounced save reaches disk.
+    version: () => pending.current ? pendingRevision.current :
+      queue.current.at(-1)?.next ?? failed.current?.next ?? revision.current,
     async leave() {
       checkpoint();
       await activeWrite.current;
@@ -156,7 +165,10 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
         const saved = JSON.parse(getSession(POSITION) ?? "null");
         const current = getSession(DRAFT) ?? revision.current;
         if (current && saved?.revision === current && Number.isInteger(saved.head)) return saved;
-      } catch { /* A missing or unreadable bookmark just starts at the end. */ }
+      } catch { /* Fall back to the document's default position. */ }
+      if (revision.current === WELCOME_REVISION) {
+        return { head: 1, scroll: 0 };
+      }
     },
     async latest(prepare: (doc: JSONContent) => Promise<void>) {
       flush();
@@ -177,6 +189,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
     },
     later(doc: JSONContent) {
       setSaving(true);
+      pendingRevision.current = crypto.randomUUID();
       pending.current = doc;
       clearTimeout(timer.current);
       timer.current = setTimeout(flush, 300);

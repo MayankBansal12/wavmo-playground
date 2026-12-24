@@ -1,7 +1,7 @@
-import { fontFaces } from "@/editor/fonts";
+import { monoFace } from "./mono-face";
 
-// The editor's sandbox cannot inherit font faces from its parent.
-const mono = fontFaces.split("@font-face").find(face => face.startsWith('{font-family:"IBM Plex Mono"'));
+// The editor's sandbox cannot inherit font faces from its parent, so the
+// model carries its own Plex Mono (Latin-1, made by assets/fonts/build.py).
 
 const styles = `* { box-sizing: border-box; }
 body { background: #1d2033; color: #f4f1ec; font: 13px/20px "IBM Plex Mono", monospace; padding: 20px 0 10px; margin: 0; }
@@ -59,7 +59,7 @@ const controls = (position: number, lux = "") => `<label><span>Lamp</span>
 
 export const model = `
 <style>
-@font-face${mono}
+@font-face${monoFace}
 ${styles}
 </style>
 ${drawing}

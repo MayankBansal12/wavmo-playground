@@ -5,7 +5,7 @@ test("the workspace opens ready for writing and keeps the first sentence", async
   page.on("request", req => {
     if (new URL(req.url()).pathname.startsWith("/api/")) apiCalls.push(req.url());
   });
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   const editor = page.locator(".prose");
   await expect(editor).toBeFocused();
   await expect(editor).toHaveText("");
@@ -21,7 +21,7 @@ test("the workspace opens ready for writing and keeps the first sentence", async
 });
 
 test("journal is a blank-page starter only and its old commands stay literal", async ({page}) => {
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   await expect(page.locator(".prose")).toBeFocused();
   await page.keyboard.type("/");
   const menu = page.getByRole("listbox");
@@ -36,7 +36,7 @@ test("journal is a blank-page starter only and its old commands stay literal", a
 });
 
 test("a new journal entry is dated and ready for the first sentence", async ({page}) => {
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   await page.getByRole("button",{name:"Journal entry"}).click();
   await page.keyboard.type("An ordinary morning.");
   await expect(page.locator(".prose h2")).toHaveText(await page.evaluate(() => new Date().toLocaleDateString(undefined, {dateStyle:"full"})));
@@ -44,7 +44,7 @@ test("a new journal entry is dated and ready for the first sentence", async ({pa
 });
 
 test("Draw starts inline, then Escape returns to an empty page", async ({page}) => {
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   await page.getByRole("button",{name:"Draw",exact:true}).click();
   await expect(page.getByTitle("Pen",{exact:true})).toBeVisible();
   await page.keyboard.press("Escape");
