@@ -24,14 +24,32 @@ export async function save(key: string, value: unknown): Promise<void> {
   return done(tx);
 }
 
+export const WELCOME_REVISION = "welcome";
+
 // Read the document and its revision in one transaction. Older documents have
 // no revision until their first write with this version of the editor.
-export async function readDocument(id: string) {
-  const store = (await db).transaction("kv").objectStore("kv");
+export async function readDocument(id: string, initial?: JSONContent) {
+  const store = (await db).transaction("kv", initial ? "readwrite" : "readonly").objectStore("kv");
   const doc = store.get(docKey(id, "doc"));
   const version = store.get(docKey(id, "revision"));
+  // Seed once, even if two tabs arrive together. A file card without content
+  // is an existing blank document and must stay blank.
+  let seeded = false;
+  if (initial) {
+    const file = store.get("file:" + id);
+    file.onsuccess = () => {
+      if (file.result || doc.result || version.result) return;
+      store.add(initial, docKey(id, "doc"));
+      store.add(WELCOME_REVISION, docKey(id, "revision"));
+      store.add({ id, ...summarize(initial) }, "file:" + id);
+      seeded = true;
+    };
+  }
   return new Promise<{ doc: JSONContent | undefined; revision: string }>((resolve, reject) => {
-    store.transaction.oncomplete = () => resolve({ doc: doc.result, revision: version.result ?? "" });
+    store.transaction.oncomplete = () => resolve({
+      doc: seeded ? initial : doc.result,
+      revision: seeded ? WELCOME_REVISION : version.result ?? "",
+    });
     store.transaction.onabort = () => reject(store.transaction.error);
   });
 }
@@ -160,6 +178,7 @@ export function summarize(doc:JSONContent) {
   const math:string[]=[];
   for (const block of doc.content ?? []) {
     const text = collectText(block,math).trim();
+    if(!parts.length && block.type==="table") parts.push("Table");
     if(!parts.length && block.type==="mathBlock" && text) parts.push("Equation");
     if (text) parts.push(text.slice(0,300));
     if (parts.join(" ").length >= 300) break;
@@ -257,4 +276,32 @@ export async function saveVersion(id:string, doc:JSONContent, index:number, kind
     }),key);
   };
   return done(tx);
+}
+
+// Check and write in one IndexedDB transaction. A stale tab can keep typing
+// into a separate conversation, but cannot replace newer turns or preferences.
+export async function saveChat(key:string,base:string|undefined,next:import("./conversation").Thread) {
+  const tx=(await db).transaction("kv","readwrite");
+  const store=tx.objectStore("kv");
+  const read=store.get(key);
+  let conflict=false;
+  read.onsuccess=()=>{
+    const current=read.result as import("./conversation").Thread|undefined;
+    if(!current || current.revision===base) {
+      // Another tab may have appended a recovery conversation since load.
+      const known=new Set([next.id,...(next.archive??[]).map(c=>c.id)]);
+      const added=current?.archive?.filter(c=>!known.has(c.id))??[];
+      const archive=[...added,...(next.archive??[]).map(item=>
+        current?.archive?.find(c=>c.id===item.id && c.recovery)??item)];
+      store.put({...next,archive},key);
+      return;
+    }
+    conflict=true;
+    const prior=current.archive?.find(c=>base && c.recovery===base);
+    const copy={id:prior?.id??crypto.randomUUID(),turns:next.turns,draft:next.draft,
+      skipDocument:next.skipDocument,starter:next.starter,context:next.context,reference:next.reference,recovery:next.revision};
+    store.put({...current,archive:[copy,...(current.archive??[]).filter(c=>c!==prior)]},key);
+  };
+  await done(tx);
+  return conflict;
 }

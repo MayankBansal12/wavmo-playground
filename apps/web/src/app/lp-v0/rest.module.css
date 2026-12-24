@@ -2,20 +2,21 @@
   padding:var(--top) var(--pad) 0 var(--indent);
   font:18px/29px Lora,serif;
 }
-.page h2 { margin:0; font:600 25px/32px Lora,serif; letter-spacing:-.025em; }
+.page h3 { margin:0; font:600 22px/29px Lora,serif; letter-spacing:-.025em; }
 .page p,.opinion p { margin:0; }
 .page p { margin-top:10px; }
 .page:has(.formula) p,.opinion p+p { margin-top:14px; }
-.opinion { color:var(--ink); }
-.opinion u { color:var(--body); text-decoration-color:#f2a71b66; text-underline-offset:4px; text-decoration-thickness:2px; }
+.opinion { color:var(--ink); font:16px/26px Lora,serif; }
 .sketch,.model,.formula,.task {
   position:absolute;
   left:var(--indent);
   right:var(--pad);
 }
-.sketch { top:var(--sketch-y); height:var(--sketch-h); }
-.sketch svg { width:100%; max-width:520px; height:auto; display:block; margin:auto; }
-.model { top:var(--lamp-y); height:var(--lamp-h); padding-top:20px; background:#1d2033; border-radius:12px; font:13px/20px var(--mono); color:#c7c5c2; }
+.sketch { top:calc(var(--top) + 117px); height:var(--sketch-h); }
+.sketch svg { width:100%; height:100%; display:block; margin:auto; }
+[aria-hidden=true] > .page { visibility:hidden; pointer-events:none; }
+[aria-hidden=true] > .page .model { visibility:visible; inset-inline:calc(var(--indent) + 1px) calc(var(--pad) + 1px); }
+.model { margin-left:var(--model-inset,0px); top:calc(var(--top) + 137px + var(--sketch-h)); height:var(--lamp-h); padding-top:20px; background:#1d2033; border-radius:12px; font:13px/20px var(--mono); color:#c7c5c2; }
 .lamp svg { display:block; width:90%; height:auto; max-height:198px; margin:auto; }
 .meter { margin:12px 6% 0; padding-top:16px; height:82px; border-top:1px solid #50526a; display:flex; gap:18px; align-items:center; }
 .meter i { flex:1; position:relative; height:3px; background:var(--marigold); }
@@ -23,12 +24,19 @@
 .meter span { font-size:14px; text-align:right; }
 .meter small { display:block; font:12px/18px var(--mono); }
 .meter strong { color:#ffd77a; font:38px/44px var(--mono); }
-.formula { top:var(--math-y); font-size:21px; }
+.formula { top:148px; font-size:21px; }
 .formula :global(.katex-display) { margin:0; }
-.task { top:var(--task-y); display:flex; gap:10px; align-items:center; }
+.task { top:238px; display:flex; gap:10px; align-items:center; }
 .task::before { content:""; width:16px; height:16px; border:1px solid #aaa; border-radius:4px; }
-@media(max-width:770px) {
-  .page h2 { font-size:21px; line-height:27px; }
+@media(min-width:960px) {
+  .page:has(.model) p,.sketch { width:calc((100% - 104px)*5/12); }
+  .page:has(.model) p { width:calc((100% - 32px)*5/12); }
+  .model { left:calc(41.6667% + 24.667px); top:var(--top); }
+  [aria-hidden=true] > .page .model { inset-inline-start:calc(41.6667% + 25.667px); }
+}
+@media(max-width:530px) {
+  .formula { top:202px; }
+  .task { top:292px; }
 }
 @media(max-width:532px) {
   .meter { display:grid; grid-template-columns:1fr auto; height:114px; gap:0; padding-top:12px; }

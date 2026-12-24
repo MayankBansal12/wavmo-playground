@@ -38,6 +38,8 @@ export function plainText(node: JSONContent, math?:string[]): string {
   const children = node.content ?? [];
   switch (node.type) {
     case "text": return node.text ?? "";
+    case "tableRow": return children.map(childText).join("\t");
+    case "table": case "tableCell": case "tableHeader": return children.map(childText).join("\n");
     case "hardBreak": return "\n";
     case "horizontalRule": return "---";
     case "mathInline": return "$" + attrs.latex + "$";

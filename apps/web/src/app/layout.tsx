@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { fontFaces } from "@/editor/fonts";
+import "./fonts.css";
 import "@/editor/styles.css";
 
 export const metadata: Metadata = {
@@ -19,7 +19,6 @@ export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en">
       <head>
-        <style dangerouslySetInnerHTML={{ __html: fontFaces }} />
         <style>{".prose::highlight(wavmo-passage) { background-color:color-mix(in srgb,var(--accent) 22%, transparent); }"}</style>
       </head>
       <body>

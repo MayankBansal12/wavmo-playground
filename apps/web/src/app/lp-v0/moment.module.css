@@ -1,26 +1,66 @@
 .moment {
-  margin: 160px auto 0;
-  width: min(760px, 100% - 40px);
-  scroll-margin-top: 40px;
+  /* A stacking context, so the ambient layer (z-index −1) sits over the
+     painting and under everything else. */
+  position:relative;
+  isolation:isolate;
+  padding:68px 20px;
+  background:center / 100% 100% no-repeat;
+  scroll-margin-top:12px;
 }
-.moment > h2, .moment > p {
-  max-width: 640px;
-  margin: 0 auto;
+/* The painting sits on ::before over a 32 × 12 preview in its own tones (and
+   its average colour, which paints even before the preview decodes), so the
+   band never shows white. The painting is only fetched once the page has
+   loaded and the band is about a screen away (data-near), and fades in once
+   decoded (see page.tsx). Without JavaScript the head script never marks the
+   page as painting, and every band shows its painting straight away. */
+.moment::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:center / 100% 100% no-repeat;
 }
+.moment[id="lamp"] { background-color:#f3e0bd; background-image:url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADwAwCdASogAAwAPm0skkWkIqGYBABABsSgCdACHhiNWyKRXBtlfZNkAP78HIHb05/NF9YzYxFKoY6h+IunvZY7YMt2Drj1QSILshtXnETMRc8PYf636eD5kkwikVEQAAA="); }
+.moment[id="lamp"][data-near]::before, :global(#top:not([data-painting])) .moment[id="lamp"]::before { background-image:url("./day-late.webp"); }
+.moment[id="equation"] { background-color:#dbb47d; background-image:url("data:image/webp;base64,UklGRooAAABXRUJQVlA4IH4AAABwBACdASogAAwAPm0qkUWkIqGYBABABsS1AE6ZQjwdYDi/wHjYRfkxz+FCQAD+9gkCxGzF8MQBzvE5cDQe2B/6yh9pAgIk4pSnT64z8EjvOgyhEbzFMfwx3pDpPLzRVx8BflZWy6CA9FcMVCRff/SfpMtqOdfg/ZUdd//0AAA="); }
+.moment[id="equation"][data-near]::before, :global(#top:not([data-painting])) .moment[id="equation"]::before { background-image:url("./day-pool.webp"); }
+.moment[id="opinion"] { background-color:#565888; background-image:url("data:image/webp;base64,UklGRmYAAABXRUJQVlA4IFoAAACwAwCdASogAAwAPm0skkWkIqGYBABABsSgCdACHf/g/hwU2Xbe6AD+7n1WZc36gjw6ud/ih5zH6ICeIo7h0geJ9m/W+8wwGA9SUBZfahDhRtPFgovIM50AAAA="); }
+.moment[id="opinion"][data-near]::before, :global(#top:not([data-painting])) .moment[id="opinion"]::before { background-image:url("./day-evening.webp"); }
+.moment[id="why"] { background-color:#5c486c; background-image:url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAADQAwCdASogAAwAPm0skkWkIqGYBABABsSgCdMoADTqGYy+5JaCf1IA/uvZKS07fuTzTt0Z+KDi7FLGCl481cYF5nIN8jN4Ec1+7wv+7q4wHCI+Lh0Wly6sXU5oNWxoAAA="); }
+.moment[id="why"][data-near]::before, :global(#top:not([data-painting])) .moment[id="why"]::before { background-image:url("./day-note.webp"); }
+.moment[id="your-turn"] { background-color:#4e3f3f; background-image:url("data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAQAwCdASogAAwAAUAmJZgCdMoJYBhf4HogMDWVCGWDSyAA/v5JPuuMcaBoUnMEIkkkQJFPeSvWDKFC5qTozNr/EyvUXO8Z3IegEimcE/xxxC+t73WZkpwckFNfQIDQ2vEbdcRHaYltC7Gd4o/RlJTbfmZx1AAA"); }
+.moment[id="your-turn"][data-near]::before, :global(#top:not([data-painting])) .moment[id="your-turn"]::before { background-image:url("./day-turn.webp"); }
+.moment[id="your-turn"] { scroll-margin-top:28px; }
+.moment:is([id="opinion"],[id="why"],[id="your-turn"]) { color:#fff6df; }
+.moment > h2, .moment > p { max-width:640px; margin:0 auto; }
 .moment > h2 {
-  font: 300 34px/40px "DM Sans", sans-serif;
-  letter-spacing: -.01em;
-  margin-bottom: 28px;
+  font:400 44px/48px "DM Sans",sans-serif;
+  letter-spacing:-.02em;
+  margin-bottom:22px;
+  text-wrap:balance;
 }
-.moment > p + p { margin-top: 16px; }
-.moment > .caption {
-  margin-top: 24px;
-  color: var(--muted);
-  font: italic 14px/22px "DM Sans", sans-serif;
+.moment > p + p { margin-top:14px; }
+/* Round 9 entrances (Entrances.tsx): heading, body, card; 60 ms apart. */
+@media(prefers-reduced-motion:no-preference) {
+  .moment > [data-enter=wait] { opacity:0; transform:translateY(12px); }
+  .moment > [data-enter=go] {
+    transition:opacity 520ms var(--enter) var(--stagger,0ms), transform 520ms var(--enter) var(--stagger,0ms);
+  }
+  /* Until its painting has decoded, a band shows only its preview. */
+  .moment::before, .moment > [data-ambient] { transition:opacity 300ms ease; }
+  :global(#top[data-painting]) .moment:not([data-painted])::before,
+  :global(#top[data-painting]) .moment:not([data-painted]) > [data-ambient] { opacity:0; }
 }
-.moment[id="your-turn"] { scroll-margin-top:96px; }
-@media (max-width: 650px) {
-  .moment { margin-top:112px; }
-  .moment > h2 { font-size: 26px; line-height: 32px; }
-  .moment[id="lamp"] > h2 { text-wrap:balance; }
+@media(max-width:650px) {
+  .moment > h2 { font-size:30px; line-height:34px; }
+  .moment[id="lamp"] { background-image:url("data:image/webp;base64,UklGRmoAAABXRUJQVlA4IF4AAACQAwCdASoMACAALk02m02hJCQkBABMSxgE6ZQARI1qQJhak+AAAP77iH/r2cCj79Oxv6pT9Ct9WspewT9s28c88IyyyntKC5a/yjfbjvnl9qNIjEP2nipjmoOrQAAA"); }
+  .moment[id="lamp"][data-near]::before, :global(#top:not([data-painting])) .moment[id="lamp"]::before { background-image:url("./day-late-phone.webp"); }
+  .moment[id="equation"] { background-image:url("data:image/webp;base64,UklGRnYAAABXRUJQVlA4IGoAAADQBACdASoMACAAPm0uk0YkIqGhMAgAgA2JbACdMoR8r5LJgARa0gP9SD89+ttNNAD+/SrawFoaR0hlMd/+QX3n8+5MseqQzr/baCdk3xG+UZg7c5QX5YN26C8oTvPg+TXfTmKAlysoDgAA"); }
+  .moment[id="equation"][data-near]::before, :global(#top:not([data-painting])) .moment[id="equation"]::before { background-image:url("./day-pool-phone.webp"); }
+  .moment[id="opinion"] { background-image:url("data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoMACAAPm0qkUWkIqGYBABABsSgCdMoADTqwTpywt8EqIVnQAD+7nJduMg9bX6iX62809KW3y2ZSCV4sD+9XVE9+XqTPRiDakZe3OICUx5c71I6Ht1hMhQkAAA="); }
+  .moment[id="opinion"][data-near]::before, :global(#top:not([data-painting])) .moment[id="opinion"]::before { background-image:url("./day-evening-phone.webp"); }
+  .moment[id="why"] { background-image:url("data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAACQAwCdASoMACAAPm0uk0WyIqGYBAEgBsSgCdMoAE8PMV8ZKOcAAP7urf+u4W6dvLEMi7Y827SeuTZMw2V6Nz3cIvgxGBi+JgWYNn+3AvB4YTgnddSAAA=="); }
+  .moment[id="why"][data-near]::before, :global(#top:not([data-painting])) .moment[id="why"]::before { background-image:url("./day-note-phone.webp"); }
+  .moment[id="your-turn"] { background-image:url("data:image/webp;base64,UklGRoYAAABXRUJQVlA4IHoAAAAwBACdASoMACAAPm0skkWkIqGYBABABsSgCdMoAKRrdCyXDZ0wv9KRFAAA/v9wNgotodXFG/M3faeW4IrRqfiJHkfD/S1v7/o/ysS4rbIzI4D5zOi9blLv2+dY1C+Cdbaljf8Wc7LHWxCtFeGizabWRGymT73ajCAAAA=="); }
+  .moment[id="your-turn"][data-near]::before, :global(#top:not([data-painting])) .moment[id="your-turn"]::before { background-image:url("./day-turn-phone.webp"); }
 }

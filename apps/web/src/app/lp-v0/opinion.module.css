@@ -1,26 +1,50 @@
 .panel {
-  background: var(--marigold-wash);
-  border-radius: 12px;
-  border-left: 3px solid var(--marigold);
-  padding:14px;
-  height:244px;
-  color: var(--ink);
-  font: 14px/19px "DM Sans",sans-serif;
+  margin-top:20px;
+  background:#fbf5e6;
+  border-radius:12px;
+  border:1px solid #edb441a8;
+  padding:18px;
+  color:var(--ink);
+  font:16px/23px "DM Sans",sans-serif;
 }
-.panel div {
-  display: flex;
-  gap: 7px;
-  align-items: center;
-  font: 11px/16px var(--mono);
+.panel div { display:flex; gap:7px; align-items:center; font:12px/18px var(--mono); }
+.panel p { margin:5px 0 16px; }
+.panel div:nth-of-type(2), .panel p:nth-of-type(2) { color:#775116; }
+.panel p:nth-of-type(2) { margin-bottom:0; }
+/* Round 11: the decision, once the page is live. One fixed-height row, so
+   the card keeps its height whichever way they decide. */
+.panel .decide {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  height:36px;
+  margin-top:16px;
+  font:15px/20px "DM Sans",sans-serif;
+  color:var(--ink);
 }
-.panel p { opacity:var(--paper-fade); margin: 5px 0 12px; min-height: 19px; }
-.panel div:nth-of-type(2), .panel p:last-child { color: #795100; }
-.panel p:last-child {
-  opacity: calc(var(--show) * var(--paper-fade));
-  transform: translateY(calc((1 - var(--show))*8px));
-  margin-bottom: 0;
+.decide button {
+  height:36px;
+  padding:0 16px;
+  border:1px solid var(--ink);
+  border-radius:999px;
+  font:500 15px/20px "DM Sans",sans-serif;
+  cursor:pointer;
 }
-@media (max-width:770px) {
-  .panel { padding:16px; height:210px; margin-inline:16px; }
-  .panel p { margin: 6px 0 12px; min-height: 21px; }
+.decide .use { background:var(--ink); color:#fffdf9; }
+.decide .keep { background:#fffdf9; color:var(--ink); }
+.decide .undo {
+  padding:0 4px;
+  border-color:transparent;
+  background:none;
+  color:var(--ink);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+@media(hover:hover) and (pointer:fine) {
+  .decide .use:hover { background:#3a3e9c; }
+  .decide .keep:hover { background:var(--ink-wash); }
+}
+@media(max-width:770px) {
+  .panel { margin:0 16px; padding:16px; }
+  .panel .decide, .decide button { height:44px; }
 }

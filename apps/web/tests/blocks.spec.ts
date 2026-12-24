@@ -48,7 +48,7 @@ async function drag(p: Page, handle: Locator, dx: number, dy = 0) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/playground?start=blank");
   await expect(prose(page)).toBeFocused();
 });
 
@@ -324,7 +324,7 @@ test("touch resizing and square crop leave the preceding sentence accessible", a
     isMobile: true,
     viewport: { width: 375, height: 720 },
   });
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(prose(p)).toBeFocused();
   await p.keyboard.type("This line should always stay readable above the photograph.");
   await p.keyboard.press("Enter");
@@ -657,7 +657,7 @@ test("touch height drag commits once and exports the visible frame", async ({ br
     isMobile: true,
     viewport: { width: 375, height: 720 },
   });
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(prose(p)).toBeFocused();
   await insert(p);
   await image(p).tap();

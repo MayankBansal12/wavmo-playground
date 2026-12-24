@@ -1,0 +1,9 @@
+{
+  "maxRequestBytes": 98304,
+  "maxVisuals": 4,
+  "maxVisualBytes": 512000,
+  "maxPromptChars": 16000,
+  "maxSpans": 5000,
+  "maxResponseBytes": 40000,
+  "maxOutputTokens": 8192
+}

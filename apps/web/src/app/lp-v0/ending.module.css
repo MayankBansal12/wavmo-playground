@@ -1,16 +1,11 @@
 .note {
-  position:relative;
   max-width:640px;
-  margin:100px auto 0;
-  padding:40px;
-  background:#fffdf7;
-  border:1px solid var(--paper-2);
-  border-radius:14px;
-  font:18px/30px "DM Sans",sans-serif;
+  margin:30px auto 0;
+  font:19px/32px Lora,serif;
 }
 .note p { margin:0; }
 .note p+p { margin-top:18px; }
-.note p:last-child { font:22px/32px Kalam,cursive; margin-top:24px; }
+.note p:last-child { font:26px/36px Kalam,cursive; margin-top:24px; }
 .pair {
   --size:72px;
   position:absolute;
@@ -22,7 +17,8 @@
   justify-content:space-between;
   pointer-events:none;
 }
-.pair > svg { height:var(--size); width:auto; }
+.pair > svg { height:var(--size); width:auto; overflow:visible; }
+.pair > svg > path { stroke:#fff6df; stroke-width:4.375px; vector-effect:none; stroke-linejoin:round; }
 .pair div { position:relative; padding-bottom:calc(var(--size)*.125); }
 .pair div svg { display:block; width:auto; height:calc(var(--size)*.5); filter:drop-shadow(0 0 9px #ffd77a99); }
 .pair img {
@@ -34,6 +30,6 @@
   height:auto;
 }
 @media (max-width:600px) {
-  .note { padding:30px 22px; }
+  .note { font:17px/29px Lora,serif; }
   .pair { left:20px; right:20px; }
 }
