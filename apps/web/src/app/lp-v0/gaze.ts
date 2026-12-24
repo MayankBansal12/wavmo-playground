@@ -2,7 +2,7 @@ import { useEffect, type RefObject } from "react";
 import { motionAllowed } from "./motion";
 
 // Eyes follow the pointer, at most 1.5 screen px, only with a fine pointer and
-// only while the characters are on screen. Blinks run on the inner group.
+// only while Ink is on screen. Blinks run on the inner group.
 export function useGaze(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const node = root.current;

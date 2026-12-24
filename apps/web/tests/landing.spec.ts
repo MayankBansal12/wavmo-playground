@@ -4,28 +4,33 @@ for (const width of [1280, 390]) {
   test(`Start writing opens the editable sample and resumes edits at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
+    await expect(page.locator("h1").getByRole("img", { name: "inkwrite" })).toBeVisible();
+    const hero = page.locator('section[aria-labelledby="name"]');
+    await expect(hero.locator("[data-eyes]")).toHaveCount(1);
     const start = page.getByRole("main").getByRole("link", { name: "start writing" });
     await expect(page.locator('a[href="/playground"]')).toHaveCount(3);
     await start.click();
     await expect(page).toHaveURL(/\/playground$/);
     const title = page.locator(".prose h1");
-    await expect(title).toHaveText("Welcome to Wavmo", { timeout: 20000 });
+    await expect(title).toHaveText("Welcome to Inkwrite", { timeout: 20000 });
+    await expect(page.getByRole("button", { name: "Inkwrite", exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ask Ink" }).locator(".ink-mascot")).toBeVisible();
     await expect(title).toBeInViewport();
     await title.click();
     await page.keyboard.press("End");
     await page.keyboard.type(" today");
-    await expect(title).toHaveText("Welcome to Wavmo today");
+    await expect(title).toHaveText("Welcome to Inkwrite today");
     await page.goto("/");
     await start.click();
-    await expect(title).toHaveText("Welcome to Wavmo today");
+    await expect(title).toHaveText("Welcome to Inkwrite today");
   });
 }
 
-test("Open in Wavmo keeps the landing page draft", async ({ page }) => {
+test("Open in Inkwrite keeps the landing page draft", async ({ page }) => {
   await page.goto("/");
   const draft = page.locator("#your-turn .prose");
   await draft.fill("A note from the landing page", {timeout: 20000});
-  await page.getByRole("button", {name:"open in wavmo"}).click();
+  await page.getByRole("button", {name:"open in inkwrite"}).click();
   await expect(page).toHaveURL(/\/playground$/);
   await expect(page.locator(".prose")).toHaveText("A note from the landing page");
 });
@@ -45,9 +50,9 @@ async function writeInLandingDraft(page: Page, text: string) {
   await expect(page.locator("#your-turn .prose")).toHaveText(text);
 }
 
-test("write in the landing draft, then open in wavmo: same words, same look", async ({ page }) => {
+test("write in the landing draft, then open in inkwrite: same words, same look", async ({ page }) => {
   await writeInLandingDraft(page, "Travel light, write often.");
-  await page.getByRole("button", { name: /open in wavmo/ }).click();
+  await page.getByRole("button", { name: /open in inkwrite/ }).click();
   await page.waitForURL("**/playground");
   const editor = page.locator(".prose");
   await expect(editor).toHaveText("Travel light, write often.");
@@ -61,7 +66,7 @@ test("an appearance someone already chose is never changed", async ({ page }) =>
   await page.goto("/lp-v0");
   await page.evaluate(value => localStorage.setItem("wavmo.appearance", value), chosen);
   await writeInLandingDraft(page, "Mine.");
-  await page.getByRole("button", { name: /open in wavmo/ }).click();
+  await page.getByRole("button", { name: /open in inkwrite/ }).click();
   await page.waitForURL("**/playground");
   await expect(page.locator(".prose")).toHaveText("Mine.");
   expect(await page.evaluate(() => localStorage.getItem("wavmo.appearance"))).toBe(chosen);
@@ -80,7 +85,7 @@ test("a second opinion: use this, undo, keep mine, and a reload keeps the decisi
 
   await card.getByRole("button", { name: "use this" }).click();
   await expect(paragraph).toHaveText(answer);
-  await expect(card.getByRole("status")).toContainText("Used wavmo's version.");
+  await expect(card.getByRole("status")).toContainText("Used Ink's version.");
   expect(await card.evaluate(node => node.getBoundingClientRect().height)).toBe(height);
 
   await card.getByRole("button", { name: "undo" }).click();
@@ -98,7 +103,7 @@ test("a second opinion: use this, undo, keep mine, and a reload keeps the decisi
   await page.reload();
   await card.scrollIntoViewIfNeeded();
   await expect(card.locator(".prose p").first()).toHaveText(answer);
-  await expect(card.getByRole("status")).toContainText("Used wavmo's version.");
+  await expect(card.getByRole("status")).toContainText("Used Ink's version.");
 });
 
 test("use this keeps edits for undo, and never writes over the visitor's own words", async ({ page }) => {
@@ -164,7 +169,8 @@ test("three ways to start switch, toggle off, and step back for the visitor's wo
 test("the public homepage shares a working social preview", async ({ page, request }) => {
   await page.goto("/");
   const image = await page.locator('meta[property="og:image"]').getAttribute("content");
-  expect(image).toMatch(/^https:\/\//);
+  await expect(page.locator('meta[property="og:site_name"]')).toHaveAttribute("content", "inkwrite");
+  expect(image).toBe("https://inkwrite.page/lp-v0/opengraph-image.jpg");
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", image!);
   const asset = await request.get(new URL(image!).pathname);
   expect(asset.ok()).toBe(true);

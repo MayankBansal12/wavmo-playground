@@ -5,7 +5,7 @@ test("trying a different writing surface never rewrites the editor or its prefer
   const prose = page.locator(".prose");
   await expect(prose).toBeFocused();
   await page.keyboard.type("Keep this draft.");
-  await page.getByRole("button", { name: "AI assistant", exact: true }).click();
+  await page.getByRole("button", { name: "Ask Ink", exact: true }).click();
   await page.getByLabel("Message", { exact: true }).fill("Keep this unsent question.");
   await page.reload();
   await expect(prose).toHaveText("Keep this draft.");
@@ -25,12 +25,12 @@ test("trying a different writing surface never rewrites the editor or its prefer
   await expect(prose.locator("h1")).toHaveText("A room with an echo revisited");
   await page.getByRole("button", { name: "Reset example" }).click();
   await expect(prose.locator("h1")).toHaveText("A room with an echo");
-  await page.getByTitle("Return to Wavmo").click();
+  await page.getByTitle("Return to Inkwrite").click();
   await page.getByRole("main").getByRole("link", { name: "start writing" }).click();
   await expect(page).toHaveURL(/\/playground$/);
   await expect(page.locator(".app")).toHaveAttribute("data-theme", "Light");
   await expect(prose).toHaveText("Keep this draft.");
-  await page.getByRole("button", { name: "AI assistant", exact: true }).click();
+  await page.getByRole("button", { name: "Ask Ink", exact: true }).click();
   await expect(page.getByLabel("Message", { exact: true })).toHaveValue("Keep this unsent question.");
 });
 

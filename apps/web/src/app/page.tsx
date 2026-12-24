@@ -7,11 +7,10 @@ const image = {
   url: "/lp-v0/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Wavmo — an editor that makes you want to write",
+  alt: "Inkwrite — an editor that makes you want to write",
 };
 export const metadata: Metadata = {
   ...landing,
-  metadataBase: new URL("https://" + (process.env.VERCEL_PROJECT_PRODUCTION_URL || "docs.mayank.fyi")),
   openGraph: { ...landing.openGraph, images: [image] },
   twitter: { ...landing.twitter, images: [image] },
 };

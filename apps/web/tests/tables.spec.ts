@@ -33,7 +33,7 @@ async function ask(p:Page,text="Update table") {
   await message(p).fill(text);await message(p).press("Enter");
 }
 async function open(p:Page) {
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attach(p,"Attach document");
 }
 async function json(p:Page) {
@@ -67,7 +67,7 @@ test("plain prose and ragged data stay prose",async({page:p})=>{
 test("create, preview, format, calculate and restore the original table in one undo",async({page:p})=>{
   const calls=await setup(p,[create,change(set(3,2,"6"),{action:"style",column:2,align:"right"},
     {action:"layout",striped:true,borders:"rows"},{action:"highest",column:2},{action:"summary",method:"sum",columns:[2,3]})]);
-  await btn(p,"AI assistant").click();await ask(p,"New table");
+  await btn(p,"Ask Ink").click();await ask(p,"New table");
   await expect(p.locator(".ai-draft table")).toHaveCount(1);
   expect((await json(p)).content?.[0].type).toBe("paragraph");
   await btn(p,"Accept").click();
@@ -158,7 +158,7 @@ test("click, apply, undo and reject independent cell changes without resurrectin
 });
 test("a chat table becomes editable through Add to document, with no extra request",async({page:p})=>{
   const calls=await setup(p,[{kind:"answer",text:"Plan\n\n|Task|Hours|\n|---|---:|\n|**Design**|2|\n|QA|1|"}]);
-  await btn(p,"AI assistant").click();await ask(p,"Show the plan in chat");
+  await btn(p,"Ask Ink").click();await ask(p,"Show the plan in chat");
   await expect(p.locator(".assistant-prose table")).toHaveCount(1);
   await btn(p,"Add to document").click();await btn(p,"Accept").click();
   await expect(table(p).locator("strong")).toHaveText("Design");
@@ -189,7 +189,7 @@ test("phone review scrolls a wide table horizontally within the page",async({pag
   await p.setViewportSize({width:390,height:844});
   const wide=Array.from({length:2},(_,r)=>Array.from({length:8},(_,c)=>r?String(c):"Task "+c));
   await setup(p,[proposal({op:"insert",after:"end",blocks:[{type:"table",rows:wide}]})]);
-  await btn(p,"AI assistant").click();await ask(p);
+  await btn(p,"Ask Ink").click();await ask(p);
   const wrap=p.locator(".ai-draft .tableWrapper");
   await expect(wrap).toBeVisible();
   expect(await wrap.evaluate(el=>el.scrollWidth>el.clientWidth && el.clientWidth<=390)).toBe(true);
@@ -271,7 +271,7 @@ test("HTML download preserves native cells, alignment, highlights and escaped va
   await paste(p,"Product\tCount\n<rare>\t12\nB\t2");
   await open(p);await ask(p);
   await btn(p,"Accept").click();
-  await p.getByRole("button",{name:"Wavmo"}).click();
+  await p.getByRole("button",{name:"Inkwrite"}).click();
   const download=p.waitForEvent("download");
   await p.getByRole("menuitem",{name:"Download HTML"}).click();
   const {readFile}=await import("node:fs/promises");

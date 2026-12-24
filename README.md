@@ -1,6 +1,6 @@
-# Wavmo
+# Inkwrite
 
-Choose **Start writing** on the landing page to open the [playground](http://localhost:3001/playground). It starts with the editable **Welcome to Wavmo** sample and resumes your last document on return. Begin typing, start a dated entry, draw inline or open the document library. Writing and file management work without the optional chat service.
+Choose **Start writing** on the landing page to open the [playground](http://localhost:3001/playground). It starts with the editable **Welcome to Inkwrite** sample and resumes your last document on return. Begin typing, start a dated entry, draw inline or open the document library. Writing and file management work without the optional chat service.
 
 ## Run the editor
 
@@ -11,7 +11,7 @@ pnpm install --frozen-lockfile
 pnpm run dev:web
 ```
 
-Open [Wavmo](http://localhost:3001). The web package prepares the local drawing fonts and embedded export fonts on installation. No API key is needed.
+Open [Inkwrite](http://localhost:3001). The web package prepares the local drawing fonts and embedded export fonts on installation. No API key is needed.
 
 ## Documents
 
@@ -22,7 +22,7 @@ Use the grid button to open **All documents**. On a phone, the grid is in the to
 - The first line supplies the title until you rename the document. Clear the custom name to return to automatic titles.
 - **New document** leaves the current file intact. **Clear document** empties the current file after confirmation and keeps a copy in Version history.
 
-Open [Documents](http://localhost:3001/playground?workspace=documents) for the centered library or [write alongside the AI assistant](http://localhost:3001/playground?chat=open). Phones open the assistant over the document.
+Open [Documents](http://localhost:3001/playground?workspace=documents) for the centered library or [write alongside Ink](http://localhost:3001/playground?chat=open). Phones open the assistant over the document.
 
 ## Writing
 
@@ -34,11 +34,11 @@ Open [Documents](http://localhost:3001/playground?workspace=documents) for the c
 - **Outline** navigates headings and moves sections, including their nested content. **Back to passage** returns to your earlier selection.
 - Ctrl/Command+F opens search and replacement. Search includes diagram labels and formula source. Replace edits prose and code, leaving drawings and equations intact. When a word also occurs inside longer words, choose **Include** to replace those matches too. **Keep case** preserves sentence capitals and all-caps terms for lowercase replacements in prose. Ctrl/Command+Shift+Period toggles Focus mode.
 - Click the title to rename it. Enter or clicking away saves the name and Escape leaves it unchanged.
-- **Print / Save as PDF** in the Wavmo menu and Ctrl/Command+P print the document without chat or unaccepted changes. Interactive blocks print as placeholders.
-- In the Wavmo menu, **Download HTML** saves a standalone file. **Version history** keeps up to 20 writing checkpoints and copies from before the last 12 drawing edit sessions. Each includes the editable diagrams. Writing checkpoints are taken during substantial edits and before larger cuts. Restoring a copy affects the entire document.
+- **Print / Save as PDF** in the Inkwrite menu and Ctrl/Command+P print the document without chat or unaccepted changes. Interactive blocks print as placeholders.
+- In the Inkwrite menu, **Download HTML** saves a standalone file. **Version history** keeps up to 20 writing checkpoints and copies from before the last 12 drawing edit sessions. Each includes the editable diagrams. Writing checkpoints are taken during substantial edits and before larger cuts. Restoring a copy affects the entire document.
 - Use the color menu to set spacing on selected paragraphs. **Page** sets defaults across documents in this browser.
 
-The editor stores each document as structured Tiptap JSON in IndexedDB. Each file has its own save revision, local history, recovery drafts and per-tab reading position. The Wavmo menu shows save status and version history. Data is local to this browser and site. Clearing site data removes it. The old Markdown playground data and chat history are separate.
+The editor stores each document as structured Tiptap JSON in IndexedDB. Each file has its own save revision, local history, recovery drafts and per-tab reading position. The Inkwrite menu shows save status and version history. Data is local to this browser and site. Clearing site data removes it. The old Markdown playground data and chat history are separate.
 
 ## Verify the web app
 
@@ -61,7 +61,7 @@ The Next.js entry point lives in `apps/web/src/app`. The workspace, editor, draw
 
 ## Optional agent server
 
-**AI assistant** opens the current file’s conversation. Messages, drafts and saved suggestions live in this browser. Opening the panel does not contact the server. Use **Conversations and preferences** to start a fresh chat, return to an earlier one or set writing preferences for this document.
+**Ask Ink** opens the current file’s conversation. Messages, drafts and saved suggestions live in this browser. Opening the panel does not contact the server. Use **Conversations and preferences** to start a fresh chat, return to an earlier one or set writing preferences for this document.
 
 - On a nonempty page, the first typed request without context asks whether to include the document. **Send without text** keeps it out of that conversation until you attach it. **Attach → Attach document** follows the current draft as you edit. Inspect the attachment by clicking its label, or remove it with ×.
 - Attached writing includes previews of its drawings and local photos. To share a screenshot separately, open **Attach** or paste an image into the message. Select the thumbnail to preview it. Remove it with × to stop sharing it on follow-ups.
@@ -83,7 +83,7 @@ Draft previews flag missed word limits such as **under 100 words**. If you ask t
 
 Ask for feedback only to keep a response read-only, or ask for an explanation alongside a rewrite. A request to remove a whole block is limited to plain unmarked paragraphs or headings.
 
-The editor and server use a shared 96 KiB UTF-8 text budget, including space for span IDs, and a 16,000-character prompt limit. Proposed output is limited to 40,000 bytes and 8,192 model tokens. A shorter passage can help with long or heavily formatted documents. The server rejects invalid and oversized requests before calling the model. A request can also include up to four JPEG previews of up to 512,000 encoded bytes each. Wavmo imposes no per-IP message cap. Provider usage limits still apply. Protect the API and its web proxy with access controls before public deployment.
+The editor and server use a shared 96 KiB UTF-8 text budget, including space for span IDs, and a 16,000-character prompt limit. Proposed output is limited to 40,000 bytes and 8,192 model tokens. A shorter passage can help with long or heavily formatted documents. The server rejects invalid and oversized requests before calling the model. A request can also include up to four JPEG previews of up to 512,000 encoded bytes each. Inkwrite imposes no per-IP message cap. Provider usage limits still apply. Protect the API and its web proxy with access controls before public deployment.
 
 The panel uses `POST /api/chat` on the existing server in `apps/server`. Next.js proxies requests to `INTERNAL_API_URL` (default `http://127.0.0.1:8000`). Set `NEXT_PUBLIC_API_URL` for a separate public endpoint. When chat is unavailable, the prompt stays editable.
 

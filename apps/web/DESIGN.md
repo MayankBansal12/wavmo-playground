@@ -1,4 +1,4 @@
-# Wavmo · A writing surface and its tools
+# Inkwrite · A writing surface and its tools
 
 The first line is the most important control. A person arriving at a blank page can type immediately. A returning writer can pick up a sentence. Everything else should help the writer get back to that line.
 
@@ -6,7 +6,7 @@ Try the real editor at `/` and the isolated examples at `/design`. The playgroun
 
 ## What I learned from Skiper UI
 
-These observations cover the public site and interactive demos in desktop Chrome and phone-sized touch emulation. Sizes are measurements at a 1360 × 846 desktop viewport. They describe the reference. Wavmo has its own implementation, artwork, fonts and dimensions.
+These observations cover the public site and interactive demos in desktop Chrome and phone-sized touch emulation. Sizes are measurements at a 1360 × 846 desktop viewport. They describe the reference. Inkwrite has its own implementation, artwork, fonts and dimensions.
 
 ### The landing page uses two typographic scales
 
@@ -14,35 +14,35 @@ On the [home page](https://skiper-ui.com/), the most expressive element is a tig
 
 The header occupies a centered strip about 744 px wide. Its warm gray background (#F5F4F3), 16 px corners, 10 px inset, white 32 px controls with 12 px corners and 8 px gaps do most of the work of grouping. The logo and the primary action carry the blue. At phone width the secondary links drop away and the two main actions stack.
 
-**Wavmo** uses the dramatic scale in the playground type specimen. The actual document opens at the writer’s preferred size. A folded blue W, a small uppercase name, free space on both sides of the toolbar and white controls on a warm surface give the page an identity even before the writer adds a title.
+**Inkwrite** uses the dramatic scale in the playground type specimen. The actual document opens at the writer’s preferred size. The pixel wordmark, Ink’s indigo silhouette and white controls on a warm surface give the page an identity even before the writer adds a title.
 
 ### The gallery lets the work explain itself
 
 The landing grid varies the shapes of its frames. The [component catalog](https://skiper-ui.com/components) settles into equal columns with a repeated image ratio, a name on the left and a quieter identifier on the right. Counts sit above the baseline in brackets. Search, sorting and source filters float above a blurred lower edge. In the desktop gallery, hovering the second tile played its video while the adjacent videos stayed paused. Animation answers the question of what that particular component does.
 
-**Wavmo** gives a blank document three miniature examples. A dated leaf, a pen gesture and a book cover communicate the result before a click. The pointer moves inside a tile, while the tile and its caption stay put. All three choices work with a tap or keyboard. Any actual writing removes the row. Focus mode skips it altogether.
+**Inkwrite** gives a blank document three miniature examples. A dated leaf, a pen gesture and a book cover communicate the result before a click. The pointer moves inside a tile, while the tile and its caption stay put. All three choices work with a tap or keyboard. Any actual writing removes the row. Focus mode skips it altogether.
 
 ### The sidebar is also a position indicator
 
 Open the index in the [Dynamic Island demo](https://skiper-ui.com/v1/skiper2). The selected item extends one horizontal tick into the list. Its text turns blue. Neighboring ticks stay short and the lower edge fades away. Switching the grouping changes the list from a numeric index to named collections. The component stays in place. On the phone layout the index can occupy most of the stage.
 
-**Wavmo** uses the extended tick for the current heading. Heading levels determine indentation. The outline includes a section count, an independent scroll area, a return link after a jump and a word count at its foot. On touch, a single reorder switch reveals the move controls for every section. We keep the ends of a document legible, since even the last heading may be the one the writer needs.
+**Inkwrite** uses the extended tick for the current heading. Heading levels determine indentation. The outline includes a section count, an independent scroll area, a return link after a jump and a word count at its foot. On touch, a single reorder switch reveals the move controls for every section. We keep the ends of a document legible, since even the last heading may be the one the writer needs.
 
 ### Different popups imply different commitments
 
 The [navigation menu](https://skiper-ui.com/) unfolds into the width of the header, with very large tightly spaced links over blurred content. Account and legal information sit in separate strips. The command palette instead dims the entire page and presents an inset search field, grouped rows, a white active row and a quiet footer showing the current destination. The [region picker demo](https://skiper-ui.com/v1/skiper20) uses a darker surface, a search field, large circular flags, full-width row feedback and a close control. The density changes with the task.
 
-**Wavmo** keeps writing commands local. A slash opens a filterable list at the caret. Formatting and Find float over the page so a line stays in place when tools open. Selection tools follow the passage. Pinned tools keep a stable edge above the page on desktop or above the keyboard on narrow screens. Find keeps the current match above the keyboard and groups less common actions behind the disclosure on small screens. Page settings open at the control that owns them, with visible scope and a reset action. The file menu puts save status below the actions. Before replacing any writing, a short confirmation names the action, explains recovery and offers a safe way back to the same line. Version history earns a modal because comparing and restoring two drafts needs sustained attention. On phones it shows two complete cards side by side, with stepped navigation for longer histories. Escape should take the writer back to the same selection. Cmd/Ctrl+K stays available for links.
+**Inkwrite** keeps writing commands local. A slash opens a filterable list at the caret. Formatting and Find float over the page so a line stays in place when tools open. Selection tools follow the passage. Pinned tools keep a stable edge above the page on desktop or above the keyboard on narrow screens. Find keeps the current match above the keyboard and groups less common actions behind the disclosure on small screens. Page settings open at the control that owns them, with visible scope and a reset action. The file menu puts save status below the actions. Before replacing any writing, a short confirmation names the action, explains recovery and offers a safe way back to the same line. Version history earns a modal because comparing and restoring two drafts needs sustained attention. On phones it shows two complete cards side by side, with stepped navigation for longer histories. Escape should take the writer back to the same selection. Cmd/Ctrl+K stays available for links.
 
 ### The demos keep the object and change its context
 
 In the [theme toggle demo](https://skiper-ui.com/v1/skiper4), opening information creates a split view with the live controls still available. The options panel changes scale and gap near the example. In the [music state](https://skiper-ui.com/v1/skiper2), the small dark shape expands around artwork, track details and playback controls. The [sign-in example](https://skiper-ui.com/v1/skiper56) gives a single field almost the whole stage. The [quick start guide](https://skiper-ui.com/docs/quick-start) pairs small monospace labels with spacious paragraphs and a recessed command field.
 
-**Wavmo** keeps one live diagram through expansion. The toolbar follows the diagram’s center, accounting for the outline and playground index. The expanded surface uses a narrow perimeter and a subdued backdrop. Escape clears a selected shape first. With nothing selected, Escape returns to writing. Clicking a paragraph or the return arrow resumes writing directly. A new canvas accepts pen strokes immediately. If the engine is still loading, the small SVG surface keeps the stroke until the pointer lifts, then hands its points to the editable scene. Tool changes stay quick and the drawing surface never scales under a moving pointer.
+**Inkwrite** keeps one live diagram through expansion. The toolbar follows the diagram’s center, accounting for the outline and playground index. The expanded surface uses a narrow perimeter and a subdued backdrop. Escape clears a selected shape first. With nothing selected, Escape returns to writing. Clicking a paragraph or the return arrow resumes writing directly. A new canvas accepts pen strokes immediately. If the engine is still loading, the small SVG surface keeps the stroke until the pointer lifts, then hands its points to the editable scene. Tool changes stay quick and the drawing surface never scales under a moving pointer.
 
 ## Workspace
 
-On the document page the left pill owns the file, its title and typography. The grid opens the document library. The right pill opens the AI assistant. The desktop rail contains creation, navigation, search and focus. On phones its actions move to the header and Wavmo menu. The library has one centered bar and no rail.
+On the document page the left pill owns the file, its title and typography. The grid opens the document library. The right pill opens the AI assistant. The desktop rail contains creation, navigation, search and focus. On phones its actions move to the header and Inkwrite menu. The library has one centered bar and no rail.
 
 A drawing owns its toolbar, which sticks to the visible canvas and leaves with it. A new inline sketch keeps its position and size on the paper. On a phone, expansion frames the selected shape or fits the whole diagram when nothing is selected. The selection toolbar follows the text and flips away from the edges. Pinned formatting stays available for the next keystroke. Click away to return to prose. Keep a confirmation for replacing a document.
 

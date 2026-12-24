@@ -21,7 +21,7 @@ import "./rest.module.css";
 import moment from "./moment.module.css";
 import styles from "./page.module.css";
 
-const title = "wavmo — an editor that makes you want to write";
+const title = "inkwrite — an editor that makes you want to write";
 const description = "One page holds your words, maths, drawings, code and small models that actually run.";
 // Round 11. The preview image is opengraph-image.jpg and twitter-image.jpg
 // beside this page (Next's file convention, so the URL is absolute on the
@@ -29,7 +29,7 @@ const description = "One page holds your words, maths, drawings, code and small 
 export const metadata: Metadata = {
   title,
   description,
-  openGraph: { title, description, type: "website", siteName: "wavmo" },
+  openGraph: { title, description, type: "website", siteName: "inkwrite" },
   twitter: { card: "summary_large_image", title, description },
 };
 
@@ -86,7 +86,7 @@ export default function LandingPage() {
         <section className={moment.moment} id="opinion" suppressHydrationWarning>
           <Guard find='[data-ambient="evening"]'><Ambient band="evening" /></Guard>
           <h2>a second opinion</h2>
-          <p>The paragraph is too long and you know it. Ask on the side. Nothing on your page changes until you decide.</p>
+          <p>The paragraph is too long and you know it. Ask Ink, your writing assistant. Nothing on your page changes until you decide.</p>
           <Guard find="#opinion-player"><Player id="opinion"><RestingPage id="opinion" /></Player></Guard>
         </section>
       </main>

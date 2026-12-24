@@ -187,7 +187,7 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
       }
     } catch {
       dirty.current = true;
-      window.dispatchEvent(new CustomEvent("wavmo:notice", { detail: "Couldn’t save this drawing. Press Escape to retry." }));
+      window.dispatchEvent(new CustomEvent("inkwrite:notice", { detail: "Couldn’t save this drawing. Press Escape to retry." }));
     } finally {
       if (generation.current === token) exporting.current = false;
       if (finish) closing.current = false;
@@ -198,7 +198,7 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
       const pos = getPos();
       if (pos != null) {
         backedUp.current = true;
-        editor.view.dom.dispatchEvent(new CustomEvent("wavmo:before-drawing", {
+        editor.view.dom.dispatchEvent(new CustomEvent("inkwrite:before-drawing", {
           bubbles:true, detail:{doc:editor.getJSON(),index:editor.state.doc.resolve(pos).index(0)}
         }));
       }
@@ -273,11 +273,11 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
         void commit(true, true, expanded || e.key === "Enter");
       }
     };
-    window.addEventListener("wavmo:checkpoint", checkpoint);
+    window.addEventListener("inkwrite:checkpoint", checkpoint);
     document.addEventListener("pointerdown", outside, true);
     document.addEventListener("keydown", key, true);
     return () => {
-      window.removeEventListener("wavmo:checkpoint", checkpoint);
+      window.removeEventListener("inkwrite:checkpoint", checkpoint);
       document.removeEventListener("pointerdown", outside, true);
       document.removeEventListener("keydown", key, true);
     };

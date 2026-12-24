@@ -48,7 +48,7 @@ async function toDataUrl(file: File) {
   return { src: canvas.toDataURL(file.type === "image/jpeg" ? "image/jpeg" : "image/png", 0.85), ratio };
 }
 
-const notice = (message: string) => window.dispatchEvent(new CustomEvent("wavmo:notice", { detail: message }));
+const notice = (message: string) => window.dispatchEvent(new CustomEvent("inkwrite:notice", { detail: message }));
 
 // Inserts the images together, in order, then puts the cursor after them so
 // the next keystroke starts a new line instead of replacing the last image.

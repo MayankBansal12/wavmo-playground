@@ -1,6 +1,6 @@
-# How Wavmo’s writing assistant works
+# How Inkwrite’s writing assistant works
 
-Wavmo makes at most one model call per message. The editor chooses what writing to share, the server limits what the model can return, and the writer decides whether the result changes the document. This surrounding code is the **harness**.
+Inkwrite makes at most one model call per message. The editor chooses what writing to share, the server limits what the model can return, and the writer decides whether the result changes the document. This surrounding code is the **harness**.
 
 All model requests go to DeepSeek V4.1 Flash through OpenCode Go’s chat completions endpoint. [network.ts](../apps/server/src/network.ts) fixes the model ID to `deepseek-v4.1-flash`. An old `OPENCODE_MODEL` value has no effect. OpenCode Go controls which release its model ID serves. There is no second model for routing, checking or fallback.
 
@@ -33,7 +33,7 @@ Suppose a writer selects “Revenue increased by **12%** during the month of Jun
 5. The server checks the response schema and validates each ID. The browser checks that the targeted blocks are still the same, computes the differences and previews “Revenue rose **12%** in June.” The unchanged run retains its mark.
 6. **Accept all** applies the selected changes in one undoable editor transaction. **Discard all** leaves the text as it was. A writer can also decide individual changes. These decisions, preview toggles and undo run locally.
 
-The example illustrates an important limit. Bold text is still editable. Wavmo preserves the formatting of a run, but the model could propose a different number. The writer still has to check meaning and facts.
+The example illustrates an important limit. Bold text is still editable. Inkwrite preserves the formatting of a run, but the model could propose a different number. The writer still has to check meaning and facts.
 
 ## How the editor controls access
 

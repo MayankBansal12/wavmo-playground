@@ -293,7 +293,7 @@ ul[data-type="taskList"] input { width: 15px; height: 15px; accent-color: var(--
 }
 .drawing-editor,.canvas-shade,.drawing-tools { transition:opacity 160ms var(--ease-out); }
 @media(max-width:680px) {
-  .brand span:not(.wavmo-mark) { display:none; }
+  .brand span:not(.inkwrite-mark) { display:none; }
   .brand { padding:6px 8px; }
   .app .editor { padding:28px 20px 0; }
   .prose h1 { font-size:1.86em; }

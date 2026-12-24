@@ -139,11 +139,11 @@
   gap:14px;
   padding:0 28px 25px;
   pointer-events:none;
-  --writer:#2b2f8f;
-  --assistant:#8a5a00;
+  --writer:#535469;
+  --assistant:var(--ink);
   --chip:rgb(251 246 234 / 70%);
   font:12px/18px var(--mono);
-  --orb-x:12px;
+  --marker-x:12px;
   --target:calc(var(--first) + (var(--second) - var(--first))*var(--line-position));
 }
 .notes {
@@ -162,8 +162,8 @@
   border-radius:6px;
   background:var(--chip);
 }
-.notes span[data-orb=true] { color:var(--assistant); }
-.notes svg { height:12px; width:auto; }
+.notes span[data-assistant=true] { color:var(--assistant); }
+.notes svg { flex:none; }
 @media(max-width:1099px) {
   .notes { display:contents; }
   .notes span[data-current=false] { display:none; }
@@ -177,29 +177,29 @@
   border-left:2px solid var(--ink);
   display:grid;
 }
-/* The orb travels between the lines on transform, so the film never moves
+/* The marker travels between the lines on transform, so the film never moves
    layout. It is laid out on the second line, where every film rests, so the
    resting card rasterises exactly as it did with top:var(--target). */
-.marks .orb {
+.marks .marker {
   position:absolute;
-  left:calc(var(--orb-x) - 8px);
+  left:calc(var(--marker-x) - 8px);
   top:var(--second);
   transform:translateY(calc(var(--target) - var(--second) - 50%));
   display:grid;
 }
 /* End the halo just inside the paper, including in the narrow phone gutter. */
-.orb::before {
+.marker::before {
   content:"";
   position:absolute;
   z-index:-1;
   top:-9px;
-  left:calc(9px - var(--orb-x));
+  left:calc(9px - var(--marker-x));
   width:34px;
   height:34px;
   background:radial-gradient(closest-side,#ffb928c4,#ffb92855 52%,transparent);
   opacity:var(--light);
 }
-.orb svg { width:16px; height:16px; }
+.marker svg { width:16px; height:16px; }
 .light {
   position:absolute;
   inset:1px;
@@ -210,14 +210,14 @@
 .player[data-id=lamp] .light { --pool:25.5% 120px; --pool-x:71.5%; }
 .player[data-id=equation] .light { --pool-x:calc(27% + 24%*(1 - var(--line-position))); }
 @media(min-width:1100px) {
-  .marks { --orb-x:18px; }
+  .marks { --marker-x:18px; }
   /* Only the opinion notes in the outer margin sit on dark paper. */
   .player[data-id=opinion] .notes {
     --writer:#c9cbf3;
-    --assistant:#ffd77a;
+    --assistant:#d6d7ff;
     --chip:rgb(15 18 36 / 70%);
   }
-  .player[data-id=opinion] .notes [data-orb=false] svg { --ink:var(--writer); --paper:#1d2033; }
+  .player[data-id=opinion] .notes { --ink-body:var(--assistant); --ink-eyes:#1d2033; }
   .notes {
     position:absolute;
     right:calc(100% + 18px);
@@ -261,9 +261,9 @@
     transition:transform 520ms var(--enter) var(--stagger,0ms), opacity 520ms var(--enter) var(--stagger,0ms);
   }
   .player[data-enter=wait]::before { transform:translateY(-6px) scale(.95); opacity:.35; }
-  /* "try it" warms the orb that is about to hand the page over. */
-  .orb svg { transition:filter 200ms ease; }
-  .player:has(.try:hover:enabled) .orb svg { filter:drop-shadow(0 0 3px #ffc94d) saturate(1.1); }
+  /* "try it" warms the marker that is about to hand the page over. */
+  .marker svg { transition:filter 200ms ease; }
+  .player:has(.try:hover:enabled) .marker svg { filter:drop-shadow(0 0 3px #ffc94d) saturate(1.1); }
 }
 .try:disabled { visibility:hidden; }
 @media(min-width:960px) {
@@ -289,8 +289,8 @@
   }
   .sheet :global(.app .editor) { padding:var(--top,24px) var(--pad,20px) 10px var(--indent,20px); }
   .sheet :global(.app .block-edit),.sheet :global(.app .drawing-actions),.sheet :global(.html-label) { display:none; }
-  .marks { --orb-x:16px; }
-  .player[data-id=lamp] .orb::before {
+  .marks { --marker-x:16px; }
+  .player[data-id=lamp] .marker::before {
     inset:-5px;
     width:auto;
     height:auto;

@@ -96,7 +96,7 @@ function CodeView({ node, editor, getPos, updateAttributes }: NodeViewProps) {
               setTimeout(() => copy(false), 1500);
             } catch {
               window.dispatchEvent(
-                new CustomEvent("wavmo:notice", { detail: "Couldn’t copy code. Select the text and copy it." }),
+                new CustomEvent("inkwrite:notice", { detail: "Couldn’t copy code. Select the text and copy it." }),
               );
             }
           }}

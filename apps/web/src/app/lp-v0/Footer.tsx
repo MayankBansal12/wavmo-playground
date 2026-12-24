@@ -130,7 +130,7 @@ export function Footer(){
     <a href="/playground">
       start writing <span><Arrow/></span>
     </a>
-    <div className={styles.pair} aria-hidden><Character/><Character orb/></div>
-    <small>© 2026 wavmo · free for individuals · assistant included</small>
+    <div className={styles.mascot} aria-hidden><Character/></div>
+    <small>© 2026 inkwrite · free for individuals · assistant included</small>
   </footer>;
 }

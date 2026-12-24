@@ -16,14 +16,14 @@
 }
 .desk-main .topbar .brand { flex:none; }
 .desk-main .topbar .brand.chat-toggle { gap:8px; padding:0 16px; align-self:stretch; color:var(--text); }
-.desk-main .chat-toggle svg,.desk-chat header>svg { color:var(--accent); }
+
 .desk .desk-main .topbar .brand.chat-toggle:hover { background:color-mix(in srgb,var(--faint),var(--text) 5%); }
 .pill-divider { height:17px; width:1px; flex:none; background:var(--line); margin-inline:3px; }
 .app.desk.browsing { --rail:0px; }
 @media(min-width:901px) { .menu-list .compact-actions { display:none; } }
 .desk-main .topbar .brand { padding:6px 9px; }
-.desk-main .topbar .brand.wordmark { padding-inline:5px; gap:4px; }
-.desk-main .topbar .wavmo-mark { width:25px; height:22px; }
+.desk-main .topbar .brand.wordmark { padding-inline:5px; gap:2px; }
+
 .desk-main .brand:is(.mobile-files,.mobile-outline) { display:none; }
 .doc-name { min-width:0; max-width:clamp(125px,22vw,340px); text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
   background:none; border:0; font-size:14px; letter-spacing:-.022em; font-weight:590; border-radius:9px; padding:6px 8px; }
@@ -80,7 +80,7 @@ input.doc-name { outline:0; width:240px; color:inherit; }
 .shelf-bar button:first-child { min-width:0; max-width:100%; justify-self:start; }
 .shelf-bar button:first-child span:last-child { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .shelf-bar button svg { flex:none; }
-.shelf-bar .wavmo-mark { width:22px; height:20px; }
+.shelf-bar .inkwrite-mark { width:22px; height:20px; }
 .shelf-bar label { min-width:0; display:flex; align-items:center; gap:8px; background:var(--panel);
   padding:0 12px; border-radius:var(--control); color:var(--muted); }
 .shelf-bar label:focus-within,.chat-compose:focus-within { box-shadow:0 0 0 1px color-mix(in srgb,var(--text) 16%,transparent),var(--shadow); }
@@ -181,7 +181,7 @@ input.doc-name { outline:0; width:240px; color:inherit; }
 }
 @container library (max-width:355px) {
   .shelf-options button:not(.folder-toggle,.switch-layout) svg { display:none; }
-  .shelf-bar .wavmo-mark { display:none; }
+  .shelf-bar .inkwrite-mark { display:none; }
 }
 
 /* Chat is a sibling of the writing column. Only its messages scroll. */
@@ -232,6 +232,18 @@ input.doc-name { outline:0; width:240px; color:inherit; }
 .chat-turn { padding:10px 8px; font-size:14px; line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; }
 .question { background:var(--panel); width:fit-content; max-width:95%; margin-left:auto; border-radius:14px 14px 3px 14px; padding:10px 13px; box-shadow:var(--shadow); }
 .reply { padding:16px 3px 4px; }
+.reply > .ink-mascot { display:block; margin:0 0 5px -2px; }
+@media(prefers-reduced-motion:no-preference) {
+  .chat-toggle:hover .ink-mascot g, .reply:has([role=status]) > .ink-mascot g {
+    transform-origin:center; transform-box:fill-box;
+    animation:ink-blink 2.8s ease-in-out;
+  }
+  .reply:has([role=status]) > .ink-mascot g { animation-iteration-count:infinite; }
+}
+@keyframes ink-blink {
+  0%, 5%, 100% { transform:scaleY(1); }
+  2.5% { transform:scaleY(.1); }
+}
 .desk-chat [role=alert] { color:var(--muted); font-size:13px; margin:0 6px; }
 .chat-compose { background:var(--panel); border-radius:15px; box-shadow:var(--shadow); margin:0; padding:12px; }
 .chat-compose textarea { font:400 15px/1.55 "DM Sans",sans-serif; resize:none; outline:none; color:var(--text); background:none;
@@ -254,7 +266,7 @@ input.doc-name { outline:0; width:240px; color:inherit; }
   .desk-main .chat-toggle { margin-left:4px; }
 }
 @container writer (max-width:815px) {
-  .desk-main .brand span:not(.wavmo-mark) { display:none; }
+  .desk-main .brand span:not(.inkwrite-mark) { display:none; }
   .desk-main .topbar .brand { padding:7px; }
   .desk-main .topbar .mode-switch button { padding-inline:9px; }
 }
@@ -272,8 +284,7 @@ input.doc-name { outline:0; width:240px; color:inherit; }
   .desk-main .topbar { margin-top:8px; width:calc(100% - 16px); padding:5px; }
   .desk-main .topbar .brand { padding:6px; min-width:34px; }
   .desk-main .topbar-side { gap:1px; }
-  .desk-main .topbar .wordmark svg { display:block; width:11px; }
-  .desk-main .topbar .brand span:not(.wavmo-mark) { display:none; }
+  .desk-main .topbar .brand span:not(.inkwrite-mark) { display:none; }
   .desk-chat { position:fixed; z-index:63; inset:8px 8px 8px auto; width:min(390px,calc(100% - 16px));
     margin:0; box-shadow:var(--lift); padding-bottom:max(10px,env(safe-area-inset-bottom)); }
   .chat-scrim { display:block; position:fixed; inset:0; z-index:62; background:#10121b33; border:0; backdrop-filter:blur(5px); }
@@ -291,7 +302,6 @@ input.doc-name { outline:0; width:240px; color:inherit; }
 @media(max-width:364px) {
   .desk-main .topbar .brand { padding:4px; min-width:29px; }
   .desk-main .topbar .mode-switch button { font-size:12px; padding-inline:5px; }
-  .desk-main .topbar .wavmo-mark { width:20px; }
 }
 @media(prefers-reduced-motion:no-preference) {
   .desk-chat,.library { transition:opacity var(--enter); }
@@ -347,8 +357,13 @@ input.doc-name { outline:0; width:240px; color:inherit; }
 }
 
 .desk:has(.appearance-panel) .bubble { visibility:hidden !important; }
-.app .desk-main .wordmark { gap:3px; }
-.app .desk-main .wordmark svg { display:block; }
+.app .desk-main .wordmark svg { display:block; flex:none; }
+.app .desk-main .wordmark .ink-mascot { transform:translateY(-1px); }
+.app .desk-main .wordmark .write-pixels { color:var(--text); }
+.app .desk-main .wordmark .lucide-chevron-down { margin-left:4px; }
+@media(max-width:900px) {
+  .app .desk-main .wordmark .lucide-chevron-down { width:11px; }
+}
 .desk .desk-main .topbar .wordmark { min-width:max-content; }
 .desk input.doc-name { box-shadow:0 0 0 1px var(--line); }
 
@@ -356,6 +371,14 @@ input.doc-name { outline:0; width:240px; color:inherit; }
   .page-group:has(.appearance-options.width) { display:none; }
   .desk .topbar .brand { min-height:40px; min-width:37px; }
   .desk .topbar .wordmark { padding-inline:4px; }
+}
+@media(max-width:420px) {
+  .desk .desk-main .topbar .wordmark { padding-inline:2px; gap:1px; }
+  .app .desk-main .wordmark .lucide-chevron-down { margin-left:2px; }
+  .desk .topbar-side .doc-name { padding-inline:4px; }
+}
+@media(max-width:374px) {
+  .desk .topbar-side .brand:not(.wordmark) { min-width:31px; }
 }
 @container library (max-width:560px) {
   .documents:has(.file-card:only-child) { grid-template-columns:1fr; }

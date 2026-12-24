@@ -138,7 +138,7 @@ const resultSchema = z.discriminatedUnion("kind", [
 const openCodeEndpoint =
 	process.env.OPENCODE_API_BASE_URL || "https://opencode.ai/zen/go/v1";
 const openCodeApiKey = process.env.OPENCODE_API_KEY || "";
-const openCodeUserAgent = process.env.OPENCODE_USER_AGENT || "wavmo-server/1.0";
+const openCodeUserAgent = process.env.OPENCODE_USER_AGENT || "inkwrite-server/1.0";
 
 // Every writing task uses the same OpenCode Go model, including retries.
 const writingModel = "deepseek-v4.1-flash";

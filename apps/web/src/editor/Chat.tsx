@@ -1,3 +1,4 @@
+import { Ink } from "@/components/Ink";
 import limits from "../../../../packages/config/assistant.json";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -6,7 +7,7 @@ import { createPortal } from "react-dom";
 import { proposedText, rebaseProposal, decide, fingerprint, isBlank, SavedDiff, prepareProposal, prepareReview, ReviewBar, spansFor, type Source, type Proposal, type Review } from "./Review";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Editor, JSONContent } from "@tiptap/react";
-import { Table2, ArrowUp, ArrowUpRight, Check, Copy, FileText, Sparkles, WandSparkles, ChevronDown, ListTree, Lightbulb, Workflow, PenLine, Eye, Quote, Square, X, BookOpen, History, MapPin, RotateCcw, TextCursorInput } from "lucide-react";
+import { Table2, ArrowUp, ArrowUpRight, Check, Copy, FileText, WandSparkles, ChevronDown, ListTree, Lightbulb, Workflow, PenLine, Eye, Quote, Square, X, BookOpen, History, MapPin, RotateCcw, TextCursorInput } from "lucide-react";
 import { docKey, load, saveChat } from "./store";
 import { countWords } from "./Outline";
 import { MathText } from "./MathText";
@@ -55,7 +56,7 @@ function Waiting({progress}:{progress:string}) {
     const timer=setInterval(()=>elapsed(Math.floor((Date.now()-start)/1000)),1000);
     return ()=>clearInterval(timer);
   },[]);
-  return <><span role="status">{progress||"Thinking…"}</span>{seconds>=5 && <small aria-hidden="true"> · {seconds}s</small>}</>;
+  return <><span role="status">{progress||"Ink is thinking…"}</span>{seconds>=5 && <small aria-hidden="true"> · {seconds}s</small>}</>;
 }
 
 // Offer substantial, reusable writing without asking the model to
@@ -913,7 +914,7 @@ export function Chat({image,setImage,version,reviewSlot,ask,fileId,title,instanc
       {notice && <p className="review-notice" role="status">{notice}</p>}</>,reviewSlot.current)}
     <button className="chat-scrim" aria-label="Dismiss assistant" onClick={close} tabIndex={-1}/>
     <aside ref={panel} className={"desk-chat"+(review && mobileChat?" refining":"")} aria-label="AI assistant">
-      <header><Sparkles size={17}/>AI assistant
+      <header><Ink size={25}/>Ink <span>AI assistant</span>
         {!review && <button className="bare-icon chat-history" title="Conversations and preferences" aria-label="Conversations and preferences" disabled={!thread || !!pending}
           onClick={()=>void conversations()}><History size={17}/></button>}
         {review && <button className="review-link mobile-back" onClick={backToReview}>Back to review</button>}
@@ -959,6 +960,7 @@ export function Chat({image,setImage,version,reviewSlot,ask,fileId,title,instanc
               <div className="question">{turn.displayPrompt??turn.prompt}</div>}
             {turn.visualNotice && <small className="visual-notice">{turn.visualNotice}</small>}
             <div className="reply" aria-live="polite">
+            <Ink size={18}/>
             {turn.options && <div className="answer-options">{turn.introduction}
               {turn.options.map((text,n)=><div key={n}><span>{n+1}. {text}</span>
                 {turn.selectedOption===n && review?.turn!==i && <small><Check size={13}/>Chosen</small>}
@@ -1060,7 +1062,7 @@ export function Chat({image,setImage,version,reviewSlot,ask,fileId,title,instanc
         </div>}
         {thread?.reference && <button className="context-chip reference" title="Remove reference" disabled={!!pending || !!review}
           onClick={()=>persist({...thread,reference:undefined})}><BookOpen size={13}/><span>{thread.reference.label}</span><X size={12}/></button>}
-        <textarea ref={input} rows={2} placeholder={review?"Refine this suggestion…":starterIndex!==undefined?topicHints[starterIndex]:attachment?.cursor?"How should the writing continue?":"Ask a question or request an edit…"} data-gramm="false" aria-label="Message" disabled={!thread}
+        <textarea ref={input} rows={2} placeholder={review?"Refine this suggestion…":starterIndex!==undefined?topicHints[starterIndex]:attachment?.cursor?"How should the writing continue?":"Ask Ink a question or request an edit…"} data-gramm="false" aria-label="Message" disabled={!thread}
           onPaste={e=>{
             const file=e.clipboardData.files[0];
             if(!file?.type.startsWith("image/")) return;

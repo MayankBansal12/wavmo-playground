@@ -38,7 +38,7 @@ test("native mixed draft previews math, tasks, code, drawing then saves and undo
     {type:"markdown",text:"# Lesson\n\nPay $5 and $10. Let $x_1 + x_2$ be the total.\n\n$$y=1$$"},
     {type:"math",text:"\\frac{1}{2}"},tasks,{type:"divider"},
     {type:"code",language:"python",text:"print(1)"},drawing)]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Write a lesson with an equation and diagram");
   const preview=p.locator(".ai-draft");
   await expect(preview.locator("img")).toBeVisible({timeout:35000});
@@ -139,7 +139,7 @@ test("reject unsafe, invalid or unsupported blocks without inserting a partial r
   const blocks=[{type:"diagram",text:"flowchart TD\nA --> B\nclick A \"https://example.org\""},
     {type:"diagram",text:'pie\n"Yes": 3'}, {type:"math",text:"\\badcommand{"},{type:"htmlBlock",text:"<script>1</script>"}];
   const calls=await setup(p,blocks.map(b=>proposal("after",tasks,b)),"Original");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   for(const [i] of blocks.entries()) {
     await send(p,"Add diagram "+i);
@@ -186,7 +186,7 @@ test("converting a paragraph keeps native marks and refuses to drop a formatted 
 
 test("an accepted diagram can be revised in place without touching the surrounding document",async({page:p})=>{
   const calls=await setup(p,[proposal("after",drawing),proposal("replace",{type:"diagram",text:"flowchart TD\nA[Draft] --> B[Send]"})],"Private.");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Draw a flowchart");
   await btn(p,"Send without text").click();
   await btn(p,"Accept").click({timeout:25000});
@@ -210,7 +210,7 @@ async function paragraph(p:Page,line:string) {
   await p.keyboard.insertText(line);
 }
 async function attach(p:Page) {
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
 }
 
@@ -238,7 +238,7 @@ test("refine a section placement, accept, then move the same drawing with one un
 test("cursor insertion splits a paragraph and undo joins it back together",async({page:p})=>{
   const calls=await setup(p,[ops(add("cursor"))],"BeforeAfter");
   for(let i=0;i<5;i++) await p.keyboard.press("ArrowLeft");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Continue writing at cursor").click();
   await send(p,"Add a diagram here");
   await expect(editor(p).locator(".ai-target img")).toBeVisible({timeout:25000});
@@ -300,7 +300,7 @@ test("ambiguous and overlapping targets reject the entire proposal",async({page:
 
 test("an outline is a chat answer until explicitly previewed locally",async({page:p})=>{
   const calls=await setup(p,[{kind:"answer",text:"## Outline\n\n1. Where\n2. Why"}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Outline it");
   await btn(p,"Add to document").click();
   await expect(editor(p).locator(".ai-target ol li")).toHaveCount(2);
@@ -402,7 +402,7 @@ test("formatting and an inline formula in one paragraph share a preview and undo
 
 test("hand editing a generated drawing revokes replacement permission without exposing the scene",async({page:p})=>{
   const calls=await setup(p,[ops(add("end")),proposal("replace",drawing)]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Draw a flowchart");
   await btn(p,"Accept").click({timeout:25000});
   await btn(p,"Close assistant").click();
@@ -420,7 +420,7 @@ test("hand editing a generated drawing revokes replacement permission without ex
   const custom=await image.getAttribute("src");
   await p.reload();
   await expect(image).toHaveAttribute("src",custom!);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await expect(p.getByLabel("Message",{exact:true})).toBeEditable();
   // A manual edit releases the generated attachment after the fingerprint check.
   await expect(btn(p,"Attach")).toBeEnabled();

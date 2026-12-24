@@ -1,5 +1,7 @@
+import { Ink } from "@/components/Ink";
 import { installPrint } from "./print";
-import { Printer, Download, Sparkles, LayoutGrid, Plus, PanelLeft as PanelIcon, Scan, Minimize2, Search } from "lucide-react";
+import { Printer, Download, LayoutGrid, Plus, PanelLeft as PanelIcon, Scan, Minimize2, Search } from "lucide-react";
+import { EditorLogo } from "./EditorLogo";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, FilePlus2, BookOpen, Baseline, History, RotateCcw, HardDrive } from "lucide-react";
 import { closeHistory } from "@tiptap/pm/history";
@@ -203,11 +205,11 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
       const {doc,index} = (event as CustomEvent).detail;
       void saveVersion(fileId,doc,index,"drawing").catch(()=>setError("Couldn’t save the previous diagram."));
     };
-    window.addEventListener("wavmo:before-drawing",backup);
-    window.addEventListener("wavmo:notice", onNotice);
+    window.addEventListener("inkwrite:before-drawing",backup);
+    window.addEventListener("inkwrite:notice", onNotice);
     return () => {
-      window.removeEventListener("wavmo:notice", onNotice);
-      window.removeEventListener("wavmo:before-drawing",backup);
+      window.removeEventListener("inkwrite:notice", onNotice);
+      window.removeEventListener("inkwrite:before-drawing",backup);
     };
   }, []);
 
@@ -436,8 +438,8 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
     rememberPassage();
     showChat(!chat);
   };
-  const chatButton = <button className="brand chat-toggle" aria-label="AI assistant" title="AI assistant" aria-expanded={chat}
-    onMouseDown={e => e.preventDefault()} onClick={toggleChat}><Sparkles size={17}/><span>AI assistant</span></button>;
+  const chatButton = <button className="brand chat-toggle" aria-label="Ask Ink" title="Ask Ink, your AI writing assistant" aria-expanded={chat}
+    onMouseDown={e => e.preventDefault()} onClick={toggleChat}><Ink size={21}/><span>Ask Ink</span></button>;
   const newDoc = () => void navigate();
   if (opening === "failed" && !library) return <div className="opening-document" role="alert">
     Couldn’t open this document.
@@ -465,9 +467,12 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
               else requestAnimationFrame(()=>button?.focus({preventScroll:true}));
             }
           }}>
-            <Menu.Trigger className="brand wordmark" aria-label="Wavmo" title="File menu"
+            <Menu.Trigger className="brand wordmark" aria-label="Inkwrite" title="File menu"
               onPointerDownCapture={()=>{ menuFromWriting.current=!!instance.current?.view.hasFocus(); }}
-              onKeyDownCapture={()=>{ menuFromWriting.current=false; }}><span className="wavmo-mark" aria-hidden="true" /><ChevronDown size={13} /></Menu.Trigger>
+              onKeyDownCapture={()=>{ menuFromWriting.current=false; }}>
+              <EditorLogo />
+              <ChevronDown size={13} />
+            </Menu.Trigger>
             <Menu.Portal><Menu.Positioner align="start" sideOffset={16} className="file-position">
               <Menu.Popup finalFocus={false} className="menu-list" data-theme={appearance.prefs.theme}>
                 <Menu.Item onClick={newDoc}><Plus size={16}/>New document</Menu.Item>

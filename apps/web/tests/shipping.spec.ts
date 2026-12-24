@@ -28,7 +28,7 @@ async function ask(p:Page) {
   await message(p).press("Enter");
 }
 async function start(p:Page) {
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attach(p,"Attach document");
   const sent=p.waitForRequest("**/api/chat");
   await ask(p);
@@ -95,7 +95,7 @@ for(const share of [true,false]) test("reference comparison asks first and remem
   await expect(prose(p)).toBeFocused({timeout:20000});
   await p.keyboard.type("Proposal");
   await expect(prose(p)).toHaveText("Proposal");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attach(p,"Reference another document");
   await btn(p,"Reference notes").click();
   await ask(p);
@@ -221,7 +221,7 @@ test("a deferred review reopens after autosave without losing subsequent writing
   await p.waitForTimeout(1000);
   await p.reload();
   await expect(prose(p)).toContainText("Intro. Before. After.",{timeout:20000});
-  if(!await message(p).isVisible()) await btn(p,"AI assistant").click();
+  if(!await message(p).isVisible()) await btn(p,"Ask Ink").click();
   await btn(p,"Review in editor").click();
   await btn(p,"Accept").click();
   await expect(prose(p).locator("p")).toHaveText(["Intro. Before. After.","The result."]);

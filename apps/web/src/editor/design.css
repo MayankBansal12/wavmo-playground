@@ -20,9 +20,9 @@
   --ease-out:cubic-bezier(.23,1,.32,1);
   --enter:190ms var(--ease-out);
 }
-.wavmo-mark {
+.inkwrite-mark {
   display:inline-block; width:29px; height:26px; flex:none;
-  background:url(/wavmo.svg) center/contain no-repeat;
+  background:url(/inkwrite.svg) center/contain no-repeat;
 }
 .app .topbar {
   width:min(768px,calc(100% - 16px)); margin:8px auto 6px; flex:none;

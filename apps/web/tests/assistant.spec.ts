@@ -10,7 +10,7 @@ async function start(p:Page,text="") {
   if(text) await p.keyboard.type(text);
 }
 async function ask(p:Page,prompt="Rewrite this",attach=false) {
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   const message=p.getByLabel("Message");
   await expect(message).toBeEditable();
   if(attach) await attachToChat(p,"Attach document");
@@ -36,8 +36,11 @@ test("an answer has no editor actions or implicit document access",async({page:p
   });
   await start(p,"Private words");
   await ask(p,"Any tips?");
+  await expect(p.locator(".desk-chat header")).toContainText("Ink");
+  await expect(p.locator(".desk-chat header .ink-mascot")).toBeVisible();
   await button(p,"Send without text").click();
   await expect(p.locator(".reply")).toHaveText("Try a more specific verb.");
+  await expect(p.locator(".reply .ink-mascot")).toBeVisible();
   expect(sent).toMatchObject({editable:[]});
   expect(sent).not.toHaveProperty("currentDocument");
   await expect(p.locator(".review-bar")).toHaveCount(0);
@@ -112,7 +115,7 @@ test("a late reply cannot replace newer writing",async({page:p})=>{
   await p.route("**/api/chat",async r=>{await hold;await r.fulfill({json:edit("Too late")});});
   await start(p,"Before");
   await ask(p,"Rewrite",true);
-  await expect(p.locator(".reply")).toContainText("Thinking");
+  await expect(p.locator(".reply")).toContainText("Ink is thinking…");
   await prose(p).click();
   await p.keyboard.press("End");
   await p.keyboard.type(" and after");
@@ -131,13 +134,13 @@ test("closing review and switching files keeps the proposal only with its source
   await expect(prose(p)).toHaveText("Original draft");
   await button(p,"Create document").click();
   await expect(prose(p)).toHaveText("");
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await expect(p.locator(".chat-welcome")).toBeVisible();
   await expect(p.locator(".chat-turn")).toHaveCount(0);
   await button(p,"All documents").click();
   await button(p,"Open Original draft").click();
   await expect(prose(p)).toHaveText("Original draft");
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await button(p,"Review in editor").click();
   await button(p,"Discard").click();
   await expect(prose(p)).toBeFocused();
@@ -175,13 +178,13 @@ test("invalid edit IDs leave the prompt and document intact",async({page:p})=>{
 
 test("a sample edit leaves drawings, math, code and HTML unchanged",async({page:p})=>{
   await p.goto("/playground");
-  await expect(prose(p).locator("h1")).toHaveText("Welcome to Wavmo");
+  await expect(prose(p).locator("h1")).toHaveText("Welcome to Inkwrite");
   // Let Tiptap normalize the seed JSON (e.g. content: [] on a blank
   // paragraph) through an ordinary autosave before comparing snapshots.
   await prose(p).locator("h1").click();
   await p.keyboard.press("End");
   await p.keyboard.type("!");
-  await expect.poll(async()=>JSON.stringify(await saved(p))).toContain("Welcome to Wavmo!");
+  await expect.poll(async()=>JSON.stringify(await saved(p))).toContain("Welcome to Inkwrite!");
   const before=await saved(p) as {content:{type:string}[]};
   await p.route("**/api/chat",r=>r.fulfill({json:edit("Writing by the sea")}));
   await ask(p,"Rewrite the heading",true);
@@ -244,7 +247,7 @@ test("independent proofreading decisions rebase later changes and replay the rem
   await expect(p.locator(".reply")).toContainText("Partially accepted");
   await p.reload();
   await expect(prose(p)).toHaveText("A lazy dog saw the moon.");
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await button(p,"Review again").click();
   await expect(prose(p).locator(".ai-removed")).toHaveText("saw");
   await button(p,"Accept").click();

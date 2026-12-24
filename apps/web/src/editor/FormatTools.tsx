@@ -1,5 +1,6 @@
+import { Ink } from "@/components/Ink";
 import { type Editor, useEditorState } from "@tiptap/react";
-import { Sparkles, ArrowLeft, AlignCenter, AlignJustify, AlignLeft, AlignRight, Ban, Bold, Code, Highlighter, Italic, Link2, Redo2, RemoveFormatting, Strikethrough, Underline, Undo2 } from "lucide-react";
+import { ArrowLeft, AlignCenter, AlignJustify, AlignLeft, AlignRight, Ban, Bold, Code, Highlighter, Italic, Link2, Redo2, RemoveFormatting, Strikethrough, Underline, Undo2 } from "lucide-react";
 import { startCaption } from "./blocks/shared";
 import { fonts, leading, highlights, inks, sizes } from "./typography";
 
@@ -79,7 +80,7 @@ export function FormatTools({ ask, editor, panel, toggle, link, pinned }: Props)
         <button title="Color, highlight and alignment" aria-label="Color, highlight, line spacing and alignment" aria-expanded={panel === "color"} onClick={() => toggle("color")}><Highlighter /></button>
       </div>
       {ask && !active.empty && <button className="ask-selection" title="Ask about selection" aria-label="Ask about selection"
-        onClick={ask}><Sparkles size={16}/></button>}
+        onClick={ask}><Ink size={16}/></button>}
     </div>
     {panel === "type" && !pinned && <div className="type-panel format-row">{typography}</div>}
     {panel === "color" && <div className="format-panel">

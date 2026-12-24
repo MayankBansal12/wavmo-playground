@@ -22,14 +22,14 @@
 .hero h1 { margin: clamp(65px, 5.42vw, 88px) 0 0; }
 .hero h1 { position: relative; }
 .hero h1 svg { display: block; width: min(58vw,600px); }
-/* The first-load dissolve (assets/paint/dissolve.py): the mark on its 92 × 16
+/* The first-load dissolve: the mark on its 106 × 20
    grid as a once-through animated image, a Bayer rank every 40 ms. Animated
    images advance from their first paint, off the main thread. */
 .hero h1 [data-print] {
   display: none;
   position: absolute;
   inset: 0;
-  background: url("data:image/webp;base64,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") /* dissolve.py */ 0 0 / 100% 100% no-repeat;
+  background: url("data:image/webp;base64,UklGRnIFAABXRUJQVlA4WAoAAAASAAAAaQAAEwAAQU5JTQYAAAD/////AQBBTk1GSAAAAAAAAAAAAGgAABAAACgAAAJWUDhMLwAAAC9oAAQQDzAg0zEz8x/wIBOw2BrQv65Lgoj+T4AgM9y76rh1VwJyrBYtJJVjdyEgAEFOTUZIAAAAAQAAAQAAZAAAEAAAKAAAAFZQOEwwAAAAL2QABBAPMCDTMTPzH/BA1LaNEgYpf7r32hGI6P8iSDyUO1us0rW7ZlWhceNnowtrQU5NRkoAAAABAAAAAABkAAAQAAAoAAAAVlA4TDEAAAAvZAAEEA8wINMxM/Mf8FDQto2UMkj50929CCL6vwhBhoSfXLYfu1RVEv3ZWbs/27UBAEFOTUZKAAAAAAAAAQAAaAAAEAAAKAAAAFZQOEwxAAAAL2gABBAPMCDTMTPzH/BA1LaNEgYNf7r32hGI6P8iCPIYt0zVIrttDQ02/NanVG2DGQBBTk1GUgAAAAAAAAAAAGkAABEAACgAAABWUDhMOQAAAC9pQAQQDzAg0zEz8x/wYNC2kaQoSKryZ7nf3SCI6P8E8OjJZbIBIbWUyWKAIEEGiwWCpDJYxDaYFABBTk1GTgAAAAMAAAEAAGEAABEAACgAAABWUDhMNgAAAC9hQAQQDzAg0zEz8x/wYNC2kaQoSKLyZ3n/IYjo/wTw1LNOfjpPV0z+KkOlmPxVPFL8WKQgDEFOTUZQAAAAAwAAAAAAYQAAEQAAKAAAAFZQOEw3AAAAL2FABBAPMCDTMTPzH/Bg0LaRpChIovKHufciiOj/BPDUQx1+OkWtGb8VjwXyVxkqxeSvokvKCQBBTk1GSgAAAAAAAAMAAGkAAA0AACgAAABWUDhMMQAAAC9pQAMQDzAg0zEz8x/wYNC2kSQrSKrhz/MeBBH9Tw9dYpedP9Mw2eXHNG0yvya1aQ4AQU5NRkoAAAAAAAAAAABpAAAQAAAoAAAAVlA4TDEAAAAvaQAEEA8wINMxM/Mf8FDQto0UBUlV/jR3L4GI/i+CDPJNH7caIEgeN3Z2fdzYBhMEAEFOTUZKAAAAAwAAAQAAYQAAEAAAKAAAAFZQOEwyAAAAL2EABBAPMCDTMTPzH/BA1LaNoiCJyp/l3WsIIvqfIK84nF/NyZUMlQK5Eh/FoUhBOQFBTk1GTgAAAAMAAAAAAGEAABAAACgAAABWUDhMNQAAAC9hAAQQDzAg0zEz8x/wYNA2kqMoSKLlz/LKFwQR/Z8AkLX4tbtx+anHQvmrDCrFyF/FlUIBAEFOTUZOAAAAAAAAAQAAaQAAEAAAKAAAAFZQOEw1AAAAL2kABBAPMCDTMTPzH/Bw2LZtIBGaJMj+a97dfyaI6H/mkeMmMdtal2kwMnKYFiPjNGl3NBYAQU5NRlAAAAAAAAAAAABoAAARAAAoAAAAVlA4TDgAAAAvaEAEEA8wINMxM/Mf8GDQtpGkhEHDn+79RyCi/0KCRBtTuFnw2Ph2Q7WRfcsaGmz4F/c1aw1mAkFOTUZQAAAAAQAAAQAAZAAAEQAAKAAAAFZQOEw3AAAAL2RABBAPMCDTMTPzH/Bg0LaRpIRByh/u/Ycgov8TwNMuPPx061Rt/HXMKrTx17GOaPx2DDWMAQBBTk1GUAAAAAEAAAAAAGQAABEAACgAAABWUDhMOAAAAC9kQAQQDzAg0zEz8x/wcNA2kiSlGCT84e53Nwgi+j8BvB/ebZybkrrFODXyyibHRqmyGadGrGQaQU5NRlAAAAAAAAABAABoAAARAADQBwAAVlA4TDcAAAAvaEAEEA8wINMxM/Mf8GDQtpGkhEHKH+79hyCi/xPAc886+63zuBGTH6tDBzX5seeD4teqVJADAA==") 0 0 / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 .hero p {
@@ -86,30 +86,16 @@
 .painting .panes { mix-blend-mode:plus-lighter; }
 .cast {
   position: absolute;
-  left: 57%;
+  left: 50%;
   bottom: 16.4%;
   translate: -50% 0;
-  display: flex;
-  align-items: end;
-  gap: 17%;
   height: clamp(180px, 14.584vw, 238px);
-  aspect-ratio: 1.59;
+  aspect-ratio: 156 / 210;
 }
 .cast > div { position: relative; }
 .cast svg { display: block; height: 100%; overflow: visible; }
 .cast g { transform-origin: center; transform-box: fill-box; }
 .drop { height: 100%; }
-.glow { height: 50%; bottom: 12.5%; }
-.glow::before {
-  content: "";
-  position: absolute;
-  left: -46%;
-  width: 192%;
-  top: 99%;
-  aspect-ratio: 420 / 112;
-  background: url("./pool.webp") center / contain no-repeat;
-}
-.glow svg:last-child { filter: drop-shadow(0 0 14px #ffd77aea) drop-shadow(0 0 25px #ffd77a99); }
 .cast .shadow {
   position: absolute;
   inset: 0 auto auto 0;
@@ -135,12 +121,6 @@
   from { transform: translateY(24px); opacity: 0; clip-path: inset(-60px -80px 24px); }
   to { transform: translateY(0); opacity: 1; clip-path: inset(-60px -260px -120px); }
 }
-@keyframes float {
-  50% { transform: translateY(-3px); }
-}
-@keyframes breathe {
-  50% { transform: scale(.97); }
-}
 @keyframes clouds {
   0%, 100% { transform:none; }
   25% { transform:translateX(8px); }
@@ -159,16 +139,12 @@
   50% { transform: translate(var(--drift,28px),-10px) rotate(2.5deg); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  /* The cast rises after the wordmark's dissolve (750 ms from first paint)
+  /* Ink rises after the wordmark's dissolve (750 ms from first paint)
      on a first visit, and straight away once the session has seen it
      (data-seen, set by page.tsx's head script before the first paint, never
-     later). Pure CSS, so a slow script never keeps the characters away. */
+     later). Pure CSS, so a slow script never keeps Ink away. */
   .drop { animation: arrive 420ms 1010ms cubic-bezier(.16,.7,.24,1) backwards; }
-  .glow { animation: arrive 420ms 1130ms cubic-bezier(.16,.7,.24,1) backwards; }
   :global(#top[data-seen]) .drop { animation-delay: 260ms; }
-  :global(#top[data-seen]) .glow { animation-delay: 380ms; }
-  .glow svg { animation: float 6s ease-in-out infinite; }
-  .glow::before { animation: breathe 6s ease-in-out infinite; }
   .plane { animation: drift 14s ease-in-out infinite; }
   .painting[data-awake] .clouds { animation: clouds 40s ease-in-out infinite; }
   .painting[data-awake] .panes { animation: window-light 20s ease-in-out infinite; }
@@ -205,7 +181,7 @@
   .plane { --drift:-10px; left:auto; right:7px; top:23%; width:42px; }
   .painting .wide { display:none; }
   .painting .phone { display:block; }
-  .cast { height: 126px; left: 60%; bottom: 16%; }
+  .cast { height: 126px; bottom: 16%; }
   .cast .shadow { transform: matrix(.78, 0, -.7, -.16, 0, -1); }
 }
 @media (max-width: 365px) {

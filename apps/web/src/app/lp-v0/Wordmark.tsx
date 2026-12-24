@@ -2,7 +2,7 @@ import mark from "./wordmark.json";
 
 export function Wordmark() {
   return (
-    <svg role="img" aria-label="wavmo" viewBox={mark.viewBox} fill="currentColor" shapeRendering="crispEdges">
+    <svg role="img" aria-label="inkwrite" viewBox={mark.viewBox} fill="currentColor" shapeRendering="crispEdges">
       <path d={mark.path} />
     </svg>
   );

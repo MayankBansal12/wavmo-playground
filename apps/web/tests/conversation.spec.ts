@@ -57,7 +57,7 @@ test("refining an isolated passage retains versions and scoped decisions",async(
 
 test("refinements contain only pending changes and a failed retry keeps the preview",async({page:p})=>{
   const calls=await setup(p,"I really like the blue sky.",[edit("I like the red sky."),{kind:"edit",changes:[]}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   await send(p,"Make edits");
   await btn(p,"Reject change").click();
@@ -73,7 +73,7 @@ test("refinements contain only pending changes and a failed retry keeps the prev
 
 test("new conversations isolate memory and preserve document preferences and drafts",async({page:p})=>{
   const calls=await setup(p,"Private notes",[answer("First idea")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"First prompt");
   await btn(p,"Regenerate response").click();
   await expect(p.locator(".chat-turn")).toHaveCount(2);
@@ -92,7 +92,7 @@ test("new conversations isolate memory and preserve document preferences and dra
   expect(calls[2].preferences).toBe("British English");
   expect(calls[2].history).toEqual([]);
   await p.reload();
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Conversations and preferences").click();
   await btn(p,"First prompt").click();
   await expect(message(p)).toHaveValue("Unsent");
@@ -102,7 +102,7 @@ test("new conversations isolate memory and preserve document preferences and dra
 test("inserted paragraphs respect a pinned cursor and undo together",async({page:p})=>{
   const calls=await setup(p,"Start end",[{kind:"insert",text:" middle.\nNext"}]);
   for(let i=0;i<4;i++) await p.keyboard.press("ArrowLeft");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Continue writing at cursor").click();
   await send(p,"Continue writing");
   expect(calls[0].cursor).toEqual({before:"Start",after:" end"});
@@ -118,7 +118,7 @@ test("clickable feedback highlights the exact source and stays in chat",async({p
   const calls=await setup(p,"A clear day.",[{kind:"review",text:"Strong.",notes:[
     {id:0,quote:"clear",comment:"Be more precise."},{id:0,quote:"missing",comment:"Invalid"}
   ]}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   await send(p,"Review");
   await expect(p.locator(".review-note")).toHaveCount(1);
@@ -134,7 +134,7 @@ test("reference attachment is explicit, read-only and detachable",async({page:p}
   const calls=await setup(p,"Reference notes",[answer("Reference response")]);
   await btn(p,"Create document").click();
   await expect(editor(p)).toHaveText("");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Reference another document");
   await btn(p,"Reference notes").click();
   await send(p,"What does this say?");
@@ -149,7 +149,7 @@ test("reference attachment is explicit, read-only and detachable",async({page:p}
 test("phone can refine a suggestion and return to writing",async({page:p})=>{
   await p.setViewportSize({width:375,height:700});
   await setup(p,"Before",[edit("After"),edit("Better")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   await send(p,"Rewrite");
   await btn(p,"Refine").click();
@@ -163,7 +163,7 @@ test("phone can refine a suggestion and return to writing",async({page:p})=>{
 
 test("an interrupted stream keeps the prompt and the previous version",async({page:p})=>{
   await setup(p,"Before",[edit("After")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   await send(p,"Rewrite");
   await p.route("**/api/chat",route=>route.fulfill({
@@ -180,7 +180,7 @@ test("an interrupted stream keeps the prompt and the previous version",async({pa
 
 test("follow-ups to new prose include just the inserted paragraphs and six recent turns",async({page:p})=>{
   const calls=await setup(p,"Private opening.",[{kind:"draft",text:"New sentence.\nAnother one."}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Write a first draft");
   await btn(p,"Accept").click();
   await expect(editor(p).locator("p")).toHaveText(["Private opening.","New sentence.","Another one."]);
@@ -193,7 +193,7 @@ test("follow-ups to new prose include just the inserted paragraphs and six recen
 });
 
 const attach=async(p:Page)=>{
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
 };
 const proofread=(text:string)=>({...edit(text),kind:"proofread"});
@@ -220,7 +220,7 @@ test("local replay does not authorize resending detached writing",async({page:p}
 test("a moved cursor snapshot cannot authorize insertion or replay",async({page:p})=>{
   const calls=await setup(p,"Start end",[{kind:"insert",text:" middle"}]);
   for(let i=0;i<4;i++) await p.keyboard.press("ArrowLeft");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Continue writing at cursor").click();
   await expect(btn(p,"Proofread")).toHaveCount(0);
   await editor(p).focus();
@@ -267,7 +267,7 @@ test("reopening a pending review keeps rejections and the proofreading constrain
   await send(p,"Proofread");
   await btn(p,"Reject change").click();
   await btn(p,"Close assistant").click();
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Resume review").click();
   await expect(editor(p).locator(".ai-added")).toHaveText(["the"]);
   await send(p,"Why?");
@@ -278,17 +278,17 @@ test("reopening a pending review keeps rejections and the proofreading constrain
 
 test("stale tab typing cannot erase another tab's conversation",async({page:p})=>{
   await setup(p,"Notes",[]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"First");
   const other=await p.context().newPage();
   await other.goto("/playground");
-  await btn(other,"AI assistant").click();
+  await btn(other,"Ask Ink").click();
   await expect(other.locator(".chat-turn")).toHaveCount(1);
   await send(p,"Second");
   await message(other).fill("Separate thought");
   await expect(other.locator(".desk-chat")).toContainText("another tab");
   await p.reload();
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await expect(p.locator(".chat-turn")).toHaveCount(2);
   await other.close();
   await btn(p,"Conversations and preferences").click();
@@ -302,7 +302,7 @@ test("stale tab typing cannot erase another tab's conversation",async({page:p})=
 
 test("a first draft remembers the audience and outline from planning",async({page:p})=>{
   const calls=await setup(p,"Other private writing",[answer("Part one: tide. Part two: sail."),{kind:"draft",text:"The tide rose."}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Outline a trip for sailors aged 65");
   await send(p,"Write part one");
   await btn(p,"Accept").click();
@@ -327,7 +327,7 @@ test("undo refreshes the original scope and marks previous acceptance undone",as
 
 test("an outline stays in chat without inserting the answer or follow-up question",async({page:p})=>{
   const calls=await setup(p,"Start.",[answer("1. **Arrival**\n2. The coffee\n\nWhat did you order?")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Outline my café story");
   await expect(p.locator(".assistant-prose li")).toHaveCount(2);
   await expect(p.locator(".assistant-prose strong")).toHaveText("Arrival");
@@ -342,7 +342,7 @@ test("cursor actions cannot split inline code",async({page:p})=>{
   const calls=await setup(p,"Use `MAX_VALUE` ",[]);
   await expect(editor(p).locator("code")).toHaveText("MAX_VALUE");
   for(let i=0;i<4;i++) await p.keyboard.press("ArrowLeft");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Continue writing at cursor").click();
   await expect(p.locator(".desk-chat [role=alert]")).toContainText("outside inline code");
   expect(calls).toHaveLength(0);
@@ -381,7 +381,7 @@ test("copy keeps unchanged formatted runs and includes review notes",async({page
 
 test("a long reply opens at the start and renders safe emphasis",async({page:p})=>{
   await setup(p,"Text",[answer("**First point**\n\n"+"A few words. ".repeat(800))]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Tell me more");
   await expect(p.locator(".assistant-prose strong")).toBeInViewport();
   await p.setViewportSize({width:360,height:280});
@@ -404,7 +404,7 @@ test("a draft made with a removed reference reopens locally until explicitly sha
   const calls=await setup(p,"Private source",[{kind:"draft",text:"Text from reference."}]);
   await btn(p,"Create document").click();
   await expect(editor(p)).toHaveText("");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await attachToChat(p,"Reference another document");
   await btn(p,"Private source").click();
   await send(p,"Draft from reference");
@@ -424,7 +424,7 @@ for(const kind of ["draft","reference"] as const) test("undo keeps derived "+kin
   if(kind==="reference") {
     await btn(p,"Create document").click();
     await expect(editor(p)).toHaveText("");
-    await btn(p,"AI assistant").click();
+    await btn(p,"Ask Ink").click();
     await attachToChat(p,"Reference another document");
     await btn(p,"Hidden value ORANGE").click();
   } else await attach(p);
@@ -465,7 +465,7 @@ test("discarding a legacy local replay never moves a private draft into general 
     await new Promise<void>((resolve,reject)=>{tx.oncomplete=()=>resolve();tx.onabort=()=>reject(tx.error);});
     db.close();
   });
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Unrelated");
   expect(calls[1].history).toEqual([]);
   await btn(p,"Review again").click();
@@ -478,7 +478,7 @@ test("discarding a legacy local replay never moves a private draft into general 
 
 test("a draft limit is checked locally and follows the next refinement",async({page:p})=>{
   const calls=await setup(p,"",[{kind:"draft",text:"One two three four."},{kind:"draft",text:"One two."}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Write a draft in under 4 words. Don't invent details.");
   await expect(p.locator(".review-notice")).toContainText("4 words · 1 over your limit.");
   await expect(p.locator(".review-notice")).toContainText("Check factual details");
@@ -494,7 +494,7 @@ test("a draft limit is checked locally and follows the next refinement",async({p
 for(const width of [375,1280]) test(`a selection appears once, then collapses for follow-ups at ${width}px`,async({page:p})=>{
   await p.setViewportSize({width,height:760});
   const calls=await setup(p,"",[]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   const chat=p.locator(".desk-chat");
   await expect(chat).not.toContainText("Current document");
   await btn(p,"Attach").click();
@@ -530,7 +530,7 @@ for(const width of [375,1280]) test(`a selection appears once, then collapses fo
 
 test("changing starters keeps only the chosen request and the writer's topic",async({page:p})=>{
   const calls=await setup(p,"",[answer("1. The promise of AI\n2. The cost of AI")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Write a first draft").click();
   await btn(p,"Talk through an idea").click();
   await btn(p,"Sketch an outline").click();
@@ -551,7 +551,7 @@ test("changing starters keeps only the chosen request and the writer's topic",as
 
 test("a blank first draft has a clean preview and no empty comparison",async({page:p})=>{
   await setup(p,"",[{kind:"draft",text:"Morning came slowly."}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Write a first draft about morning.");
   await expect(p.locator(".review-bar")).toBeFocused();
   await expect(p.locator(".review-modes")).toHaveCount(0);
@@ -572,7 +572,7 @@ test("draft preview and accepted blocks have the same structure and marks",async
   const text="# Saturday\n\nA **quiet** café.\n\n1. Order *tea*\n2. Sit down\n\n- One\n- Two";
   const explanation="The draft opens at the café and groups the details into lists.";
   await setup(p,"",[{kind:"draft",text,explanation}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Write a structured café story");
   await expect(p.locator(".reply")).toContainText(explanation);
   for(const root of [editor(p).locator(".ai-draft"),editor(p)]) {
@@ -594,7 +594,7 @@ test("draft preview and accepted blocks have the same structure and marks",async
 
 test("a document shortcut runs once without filling the composer or leaking the explanation",async({page:p})=>{
   const calls=await setup(p,"We was late.",[{...proofread("We were late."),explanation:"Fixed the verb to agree with we."}]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Proofread").click();
   await expect(p.locator(".suggestion-summary")).toHaveText("Fixed the verb to agree with we.");
   await expect(message(p)).toHaveValue("");
@@ -610,7 +610,7 @@ test("a document shortcut runs once without filling the composer or leaking the 
 
 test("editing an accepted draft releases the automatic attachment",async({page:p})=>{
   const calls=await setup(p,"",[{kind:"draft",text:"Today was fine."},edit("Today was sunny."),answer("Hello.")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Write a first draft about today.");
   await btn(p,"Accept").click();
   await send(p,"Rewrite the last sentence");
@@ -625,7 +625,7 @@ test("editing an accepted draft releases the automatic attachment",async({page:p
 
 test("retrying a shortcut keeps the chat label and the writer's unsent message",async({page:p})=>{
   const calls=await setup(p,"We was late.",[proofread("We were late."),proofread("We were late.")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await message(p).fill("My next question");
   await btn(p,"Proofread").click();
   await btn(p,"Try again").click();
@@ -639,7 +639,7 @@ test("two-digit changes fit in one row on a small phone",async({page:p})=>{
   await p.setViewportSize({width:320,height:670});
   const text="A teh word. ".repeat(12).trim();
   await setup(p,text,[proofread(text.replaceAll("teh","the"))]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await btn(p,"Proofread").click();
   await btn(p,"Review individual changes").click();
   await btn(p,"Previous change").click();
@@ -665,7 +665,7 @@ test("a moved word groups just its own phrase and keeps other corrections separa
 
 test("a question about my memo offers the right context before making a call",async({page:p})=>{
   const calls=await setup(p,"The memo is here.",[answer("Add an example.")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await message(p).fill("What's the weakest part of my memo?");
   await message(p).press("Enter");
   await expect(btn(p,"Send with document")).toBeVisible();
@@ -730,7 +730,7 @@ test("choosing an alternative previews a replacement only in the selected senten
   await p.keyboard.press("ArrowUp");
   await p.keyboard.press("Home");
   await p.keyboard.press("Shift+End");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Give me three options");
   expect(calls[0].selection).toBe(true);
   await expect(p.locator(".review-bar")).toHaveCount(0);
@@ -749,7 +749,7 @@ test("a pinned passage follows edits above it, without sharing its surroundings"
   await p.keyboard.press("Enter");
   await p.keyboard.type("Public.");
   await p.keyboard.press("Shift+Home");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await expect(p.locator(".attached-paper")).toContainText("Public.");
   await editor(p).locator("p").first().click();
   await p.keyboard.press("End");
@@ -801,7 +801,7 @@ test("phone makes removed words visible and separates bulk from individual decis
 
 test("a first message asks once even when phrased casually, including after a failed send",async({page:p})=>{
   const calls=await setup(p,"Private words.",[answer("Sure.")]);
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await message(p).fill("Does my notice sound defensive?");
   await message(p).press("Enter");
   await expect(btn(p,"Send without text")).toBeVisible();
@@ -826,7 +826,7 @@ test("a bold phrase stays bold across alternative wordings and undo",async({page
   await p.keyboard.press("Control+b");
   await p.keyboard.type(" is now open.");
   await p.keyboard.press("Shift+Home");
-  await btn(p,"AI assistant").click();
+  await btn(p,"Ask Ink").click();
   await send(p,"Try a couple of versions that are easier to skim");
   await btn(p,"Use option 2").click();
   await btn(p,"Accept all").click();

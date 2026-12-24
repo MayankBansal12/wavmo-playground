@@ -117,7 +117,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
   const checkpoint = () => {
     // Let an active canvas supply its vectors before the async SVG is ready.
     const detail: { tr?: Transaction } = {};
-    window.dispatchEvent(new CustomEvent("wavmo:checkpoint", { detail }));
+    window.dispatchEvent(new CustomEvent("inkwrite:checkpoint", { detail }));
     if (detail.tr) {
       pending.current = detail.tr.doc.toJSON();
       pendingRevision.current = crypto.randomUUID();

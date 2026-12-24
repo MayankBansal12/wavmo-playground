@@ -20,21 +20,21 @@ test("new documents, switching without a save delay and recovery stay separate",
   await p.keyboard.type("Night crossing");
   await create(p);
   await p.keyboard.type("Daybreak");
-  await button(p,"Wavmo").click();
+  await button(p,"Inkwrite").click();
   await item(p,"Load the sample").click();
   await button(p,"Load sample").click();
   await library(p);
   await button(p,"Open Night crossing").click();
   await expect(write(p)).toHaveText("Night crossing");
-  await button(p,"Wavmo").click();
+  await button(p,"Inkwrite").click();
   await item(p,"Version history").click();
   await expect(p.locator("dialog nav p")).toContainText("Copies appear");
   await p.keyboard.press("Escape");
   await p.keyboard.type("!");
   await library(p);
-  await button(p,"Open Welcome to Wavmo").click();
-  await expect(write(p)).toContainText("Welcome to Wavmo");
-  await button(p,"Wavmo").click();
+  await button(p,"Open Welcome to Inkwrite").click();
+  await expect(write(p)).toContainText("Welcome to Inkwrite");
+  await button(p,"Inkwrite").click();
   await item(p,"Version history").click();
   await p.getByRole("button",{name:/Before replacement/}).click();
   await button(p,"Restore this version").click();
@@ -98,7 +98,7 @@ test("chat shares only explicitly attached text and keeps the writer in control"
   await p.keyboard.press("Shift+Control+ArrowLeft");
   const passage = await p.evaluate(()=>getSelection()!.toString());
   expect(passage).toBeTruthy();
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   const input = p.getByRole("textbox",{name:"Message"});
   await expect(input).toBeFocused();
   await input.fill("Does it read well?");
@@ -110,7 +110,7 @@ test("chat shares only explicitly attached text and keeps the writer in control"
   await input.fill("One more thought");
   await button(p,"Close assistant").click();
   await create(p);
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await expect(input).toHaveValue("");
   await expect(p.locator(".chat-turn")).toHaveCount(0);
   await input.fill("Hello");
@@ -120,7 +120,7 @@ test("chat shares only explicitly attached text and keeps the writer in control"
   expect(calls[0].sessionId).not.toBe(calls[1].sessionId);
   await library(p);
   await button(p,"Open Private notes. Review this.").click();
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await expect(input).toHaveValue("One more thought");
   await expect(p.locator(".reply")).toHaveText("A different sentence.");
 });
@@ -137,7 +137,7 @@ test("phone can browse, create, dismiss chat, and recover an unsent prompt",asyn
     await expect(write(p)).toHaveText("");
     await expect(write(p)).toBeFocused();
     await p.keyboard.type("Second entry");
-    await button(p,"AI assistant").tap();
+    await button(p,"Ask Ink").tap();
     const input=p.getByRole("textbox",{name:"Message"});
     await input.fill("A question");
     await p.setViewportSize({width:360,height:360});
@@ -149,7 +149,7 @@ test("phone can browse, create, dismiss chat, and recover an unsent prompt",asyn
     await expect(write(p)).toBeFocused();
     await expect(write(p)).toHaveText("Second entry");
     await p.reload();
-    await button(p,"AI assistant").tap();
+    await button(p,"Ask Ink").tap();
     await expect(input).toHaveValue("A question");
     await button(p,"Close assistant").tap();
     await button(p,"All documents").tap();
@@ -173,7 +173,7 @@ test("the library owns one centered header and the editor separates file actions
   await write(p).click();
   await expect(button(p,"Rename document")).toHaveText("Edition two");
   await expect(p.locator(".topbar-side")).toBeVisible();
-  expect((await button(p,"AI assistant").boundingBox())!.x).toBeGreaterThan(1000);
+  expect((await button(p,"Ask Ink").boundingBox())!.x).toBeGreaterThan(1000);
   await library(p);
   await expect(p.locator(".desk-rail")).toHaveCount(0);
   const bar=(await p.locator(".shelf-bar").boundingBox())!;
@@ -185,7 +185,7 @@ test("the assistant can find a repeated word locally and keep the exact passage 
   await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
   await p.keyboard.type("I sat by the the window.");
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await p.getByRole("button",{name:/Repeated word/}).click();
   await button(p,"Attach").click();
   await expect(p.getByRole("menuitem",{name:"Attach selection"})).toBeVisible();
@@ -197,7 +197,7 @@ test("the assistant can find a repeated word locally and keep the exact passage 
   await expect(p.locator(".chat-compose blockquote")).toHaveText("the the");
   await button(p,"Close assistant").click();
   await p.reload();
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await expect(p.locator(".chat-compose blockquote")).toHaveText("the the");
 });
 
@@ -219,7 +219,7 @@ test("a drawing edit gets a single, restorable version including the original ve
   await expect(image).toBeVisible();
   await expect(image).not.toHaveAttribute("src",before!);
   await p.reload();
-  await button(p,"Wavmo").click();
+  await button(p,"Inkwrite").click();
   await item(p,"Version history").click();
   const prior=p.getByRole("button",{name:/Before drawing edit/});
   await expect(prior).toHaveCount(1);
@@ -311,7 +311,7 @@ test("a dark document keeps its history and example in dark mode",async ({page:p
   await p.keyboard.press("Escape");
   await button(p,"Explore sample").click();
   await expect(p.locator(".html-node iframe")).toHaveCSS("filter",/invert/);
-  await button(p,"Wavmo").click();
+  await button(p,"Inkwrite").click();
   await item(p,"Version history").click();
   await expect(p.frameLocator(".versions iframe").locator("body")).toHaveCSS("background-color","rgb(40, 43, 48)");
 });
@@ -327,7 +327,7 @@ test("a deleted passage is recoverable even after reload",async ({page:p})=>{
   await p.keyboard.press("Backspace");
   await expect(write(p)).not.toContainText(cut);
   await p.reload();
-  await button(p,"Wavmo").click();
+  await button(p,"Inkwrite").click();
   await item(p,"Version history").click();
   await p.getByRole("button",{name:/Writing version/}).first().click();
   await button(p,"Restore this version").click();
@@ -351,7 +351,7 @@ test("a passage can be attached directly, inspected and removed without sending"
 
 test("Escape restores the file menu trigger after mouse and keyboard use",async ({page:p})=>{
   await p.goto("/playground?start=blank");
-  const file=button(p,"Wavmo");
+  const file=button(p,"Inkwrite");
   await file.focus();
   for (const key of ["click","Enter"]) {
     if(key==="click") await file.click();
@@ -421,7 +421,7 @@ test("editing a formula never highlights the source tools as a passage",async ({
   await button(p,"Explore sample").click();
   await p.locator(".math-block").click();
   await expect(p.getByLabel("LaTeX source")).toBeFocused();
-  expect(await p.evaluate(()=>CSS.highlights?.has("wavmo-passage"))).toBeFalsy();
+  expect(await p.evaluate(()=>CSS.highlights?.has("inkwrite-passage"))).toBeFalsy();
 });
 
 test("library search highlights late text and opens from Enter or arrow keys",async ({page:p})=>{
@@ -529,7 +529,7 @@ test("diagram search highlighting stays out of saved and exported drawings",asyn
   await p.keyboard.press("Control+f");
   await p.getByLabel("Find text").fill("Publish");
   await expect(image).toHaveAttribute("src",/paint-order/);
-  await button(p,"Wavmo").click();
+  await button(p,"Inkwrite").click();
   const download=p.waitForEvent("download");
   await item(p,"Download HTML").click();
   const {readFile}=await import("node:fs/promises");
@@ -649,7 +649,7 @@ for (const phone of [true,false]) {
       }
       for(const esc of [false,true]) {
         await p.keyboard.press("Control+a");
-        await button(p,"AI assistant").click();
+        await button(p,"Ask Ink").click();
         await expect(p.locator(".attached-paper .katex")).toBeVisible();
         await expect(p.locator(".attached-paper")).toContainText("5 words");
         if(esc) await p.keyboard.press("Escape");
@@ -670,7 +670,7 @@ test("outline and assistant count compounds once and separate words at a dash",a
   await p.keyboard.insertText("cross-validation state-of-the-art well‑known. Before—after.");
   await button(p,"Outline").click();
   await expect(p.locator(".word-count")).toHaveText("5 words");
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   await expect(p.locator(".attached-paper summary")).toContainText("5 words");
 });

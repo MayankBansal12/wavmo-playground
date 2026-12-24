@@ -61,14 +61,14 @@ async function pixels(p:Page,src:string) {
 
 test("a pasted screenshot never shares an open document and detaches its history",async({page:p})=>{
   const {calls,png}=await setup(p,1);
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await paste(p,png);
   await p.getByTitle("Preview attachment").click();
   await expect(p.getByRole("dialog")).toBeVisible();
   await p.keyboard.press("Escape");
   await expect(p.getByRole("dialog")).toHaveCount(0);
   await button(p,"Close assistant").click();
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await expect(button(p,"Remove image")).toBeVisible();
   expect(calls).toHaveLength(0);
   await send(p);
@@ -88,14 +88,14 @@ test("a pasted screenshot never shares an open document and detaches its history
   await paste(p,png);
   await p.reload();
   await expect(p.locator(".prose")).toBeVisible();
-  if(!await message(p).count()) await button(p,"AI assistant").click();
+  if(!await message(p).count()) await button(p,"Ask Ink").click();
   await expect(message(p)).toBeEditable();
   await expect(button(p,"Remove image")).toHaveCount(0);
 });
 
 test("attached pictures send only cropped pixels and never leak into a selected passage",async({page:p})=>{
   const {calls}=await setup(p,1);
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await send(p);
   await expect(p.locator(".context-offer")).toContainText("1 image");
   expect(calls).toHaveLength(0);
@@ -115,7 +115,7 @@ test("attached pictures send only cropped pixels and never leak into a selected 
 
 test("page snapshot captures the editor, excludes cropped pixels, and remains separate from text",async({page:p})=>{
   const {calls}=await setup(p,1);
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await attachToChat(p,"Visible page");
   await expect(button(p,"Remove image")).toBeVisible({timeout:15000});
   await send(p);
@@ -143,7 +143,7 @@ test("screen picker takes one synthetic frame and stops sharing before Send",asy
       return stream;
     };
   });
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await attachToChat(p,"Screen snapshot…");
   await expect(button(p,"Remove image")).toBeVisible({timeout:12000});
   expect(await p.evaluate(()=>(window as any).screenTrack.readyState)).toBe("ended");
@@ -156,7 +156,7 @@ test("screen picker takes one synthetic frame and stops sharing before Send",asy
 
 test("excess photos are identified without blocking text work",async({page:p})=>{
   const {calls}=await setup(p,5);
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   await send(p);
   await expect(p.locator(".assistant-prose")).toBeVisible();
@@ -174,7 +174,7 @@ test("the page snapshot clips offscreen blocks after scrolling",async({page:p})=
       ...Array.from({length:40},()=>({type:"paragraph",content:[{type:"text",text:"Visible text line"}]}))
     ]});
   },png);
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await p.locator(".write-pane").evaluate(el=>{el.scrollTop=el.scrollHeight;});
   await expect(p.locator(".photo-window")).not.toBeInViewport();
   await attachToChat(p,"Visible page");
@@ -191,7 +191,7 @@ test("permission cancellation preserves the composer without sending anything",a
   await p.evaluate(()=>{
     navigator.mediaDevices.getDisplayMedia=async()=>{throw new DOMException("Cancelled","NotAllowedError");};
   });
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await message(p).fill("My unsent message");
   await attachToChat(p,"Screen snapshot…");
   await expect(button(p,"Send message")).toBeEnabled();
@@ -214,7 +214,7 @@ test("a shared hand drawing sends a preview without scene data and stays protect
     ]});
     editor.commands.setNodeSelection(editor.state.doc.firstChild!.nodeSize);
   });
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await expect(p.locator(".attached-paper")).toContainText("Drawing");
   await button(p,"Describe this drawing").click();
   await expect(p.locator(".assistant-prose")).toBeVisible();
@@ -241,7 +241,7 @@ test("linked images never block text help or leak URLs to the assistant",async({
       {type:"paragraph"}
     ]});
   });
-  await button(p,"AI assistant").click();
+  await button(p,"Ask Ink").click();
   await attachToChat(p,"Attach document");
   await send(p,"Proofread this");
   await expect(p.locator(".assistant-prose")).toBeVisible();

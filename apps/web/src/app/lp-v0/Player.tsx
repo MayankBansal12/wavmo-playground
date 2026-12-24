@@ -3,7 +3,8 @@
 import dynamic from "next/dynamic";
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode, type CSSProperties } from "react";
 import type { Editor as Instance, JSONContent } from "@tiptap/react";
-import { Character } from "./Character";
+import { Ink } from "@/components/Ink";
+import { PenLine } from "lucide-react";
 import { Opinion } from "./Opinion";
 import { decision, draft, pages, type Moment } from "./recording";
 import { useTransport } from "./transport";
@@ -26,21 +27,21 @@ function positionAt(time:number) {
   return Math.cos(Math.PI*ramp(time,950,2200))**2;
 }
 
-type Note = { label:string; orb:boolean; at:number; line:1|2 };
+type Note = { label:string; assistant:boolean; at:number; line:1|2 };
 const history:Record<Moment,Note[]> = {
   lamp:[
-    {label:"drew the desk", orb:false, at:0, line:1},
-    {label:"model inserted", orb:true, at:950, line:2},
+    {label:"drew the desk", assistant:false, at:0, line:1},
+    {label:"model inserted", assistant:true, at:950, line:2},
   ],
   equation:[
-    {label:"typed $$", orb:false, at:0, line:1},
-    {label:"→ maths", orb:true, at:1410, line:1},
-    {label:"typed [ ]", orb:false, at:1910, line:2},
-    {label:"→ task", orb:true, at:2520, line:2},
+    {label:"typed $$", assistant:false, at:0, line:1},
+    {label:"→ maths", assistant:true, at:1410, line:1},
+    {label:"typed [ ]", assistant:false, at:1910, line:2},
+    {label:"→ task", assistant:true, at:2520, line:2},
   ],
   opinion:[
-    {label:"suggested", orb:true, at:0, line:1},
-    {label:"kept my ending", orb:false, at:1800, line:2},
+    {label:"suggested", assistant:true, at:0, line:1},
+    {label:"kept my ending", assistant:false, at:1800, line:2},
   ],
 };
 
@@ -56,14 +57,14 @@ function Marks({id,time}:{id:Moment;time:number}) {
   } as CSSProperties}>
     {[1,2].map(line=><div key={line} className={styles.notes} data-line={line}>
       {history[id].filter(note=>note.line===line).map(note=>
-        <span key={note.label} data-orb={note.orb}
+        <span key={note.label} data-assistant={note.assistant}
           data-current={note===history[id].findLast(item=>item.at<=time)}>
-          <Character orb={note.orb}/>{note.label}
+          {note.assistant ? <Ink size={14}/> : <PenLine size={12}/>}{note.label}
         </span>)}
     </div>)}
     {id==="opinion" && time>1860 && time<3000 &&
-      <b className={styles.pen} style={{opacity:ramp(time,1860,170)-ramp(time,2770,230)}}><Character/></b>}
-    <b className={styles.orb}><Character orb/></b>
+      <b className={styles.pen} style={{opacity:ramp(time,1860,170)-ramp(time,2770,230)}}><PenLine size={14}/></b>}
+    <b className={styles.marker}><Ink size={16}/></b>
     <i className={styles.light}/>
     {id==="lamp" && time<980 && <svg className={styles.reink} viewBox="0 0 638 299.465"
       style={{opacity:ramp(time,0,90)-ramp(time,750,230)}}>
@@ -126,7 +127,7 @@ export function Player({id,children}:{id:Moment;children:ReactNode}) {
     lamp.current.postMessage({lampPosition:positionAt(time),offer:live},"*");
   },[time,live]);
   // Read line positions from the real editor so a wrap or font change also
-  // moves the corresponding note, pool and orb.
+  // moves the corresponding note, pool and marker.
   useEffect(()=>{
     if(!ready || live)return;
     const player=root.current!;

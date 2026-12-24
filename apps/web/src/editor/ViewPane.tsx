@@ -100,8 +100,8 @@ export function ViewPane({ actions, anchor, onWrite, doc, views, viewId, onSelec
     };
     const message = (event: MessageEvent) => {
       if (event.source !== frame.current?.contentWindow) return;
-      if (event.data?.wavmoEscape) dismiss();
-      if (event.data?.wavmoWrite) {
+      if (event.data?.inkwriteEscape) dismiss();
+      if (event.data?.inkwriteWrite) {
         frame.current?.blur();
         requestAnimationFrame(onWrite);
       }
@@ -117,7 +117,7 @@ export function ViewPane({ actions, anchor, onWrite, doc, views, viewId, onSelec
   // Keep interactive widgets and reading position alive through stylesheet changes.
   const docHtml = useMemo(() => renderDocument(doc), [doc]);
   const page = useMemo(() => viewPage(docHtml, css), [docHtml]);
-  const sendStyle = (initial = false) => frame.current?.contentWindow?.postMessage({ wavmoCss: css, anchor: initial ? anchor : undefined }, "*");
+  const sendStyle = (initial = false) => frame.current?.contentWindow?.postMessage({ inkwriteCss: css, anchor: initial ? anchor : undefined }, "*");
   useEffect(() => {
     sendStyle();
   }, [css]);

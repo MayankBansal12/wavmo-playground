@@ -3,50 +3,36 @@
 import { useEffect, useRef } from "react";
 import { Character } from "./Character";
 import { useGaze } from "./gaze";
-import { dissolveDone } from "./motion";
-import cast from "./cast.json";
+import { motionAllowed } from "./motion";
+import ink from "@/components/ink.json";
 import styles from "./hero.module.css";
 
 export function Cast() {
-  const pair = useRef<HTMLDivElement>(null);
-  useGaze(pair);
+  const root = useRef<HTMLDivElement>(null);
+  useGaze(root);
   useEffect(() => {
-    const actors = pair.current!;
-    const painting = actors.closest("section")!.querySelector("img")!;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    // On the first visit the wordmark dissolves first; the cast rises after it.
-    const dissolving = !reduced.matches && !document.getElementById("top")!.hasAttribute("data-dissolved");
-    let active = true;
-    const reveal = () => { if (active) actors.setAttribute("data-ready", ""); };
-    Promise.allSettled([painting.decode(), dissolving ? dissolveDone() : null]).then(reveal);
-    const eyes = actors.querySelectorAll<SVGGElement>("[data-eyes]");
-    let last = 0;
-    const timers: number[] = [];
-    function schedule(i: number, delay = 5000 + Math.random() * 3000) {
-      timers[i] = window.setTimeout(() => {
-        const now = performance.now();
-        if (now - last < 400) return schedule(i, 460);
-        if (!document.hidden && !reduced.matches) {
-          eyes[i].animate({ transform: ["scaleY(1)", "scaleY(.08)", "scaleY(1)"] }, 120);
-          last = now;
+    const eyes = root.current!.querySelector<SVGGElement>("[data-eyes]")!;
+    let timer: number;
+    function schedule() {
+      timer = window.setTimeout(() => {
+        if (!document.hidden && motionAllowed()) {
+          eyes.animate({ transform: ["scaleY(1)", "scaleY(.08)", "scaleY(1)"] }, 120);
         }
-        schedule(i);
-      }, delay);
+        schedule();
+      }, 5000 + Math.random() * 3000);
     }
-    eyes.forEach((_, i) => schedule(i));
-    return () => { timers.forEach(clearTimeout); active = false; };
+    schedule();
+    return () => clearTimeout(timer);
   }, []);
 
   return (
-    <div ref={pair} className={styles.cast} aria-hidden="true">
-      {cast.map(({ width, height, cut }, i) => (
-        <div className={i ? styles.glow : styles.drop} key={cut.slice(0, 16)}>
-          {!i && <svg className={styles.shadow} viewBox={`0 0 ${width} ${height}`}>
-            <path d={cut} fill="#524370" />
-          </svg>}
-          <Character hero orb={i===1}/>
-        </div>
-      ))}
+    <div ref={root} className={styles.cast} aria-hidden="true">
+      <div className={styles.drop}>
+        <svg className={styles.shadow} viewBox={`0 0 ${ink.width} ${ink.height}`}>
+          <path d={ink.cut} fill="#524370" />
+        </svg>
+        <Character hero />
+      </div>
     </div>
   );
 }

@@ -194,7 +194,7 @@ test("resizing and cropping are separate undo steps, and HTML uses the saved cro
   await p.reload();
   await expect(frame).toBeVisible();
   expect((await boundsOf(frame)).height).toBeCloseTo(square.height);
-  await button(p, "Wavmo").click();
+  await button(p, "Inkwrite").click();
   const download = p.waitForEvent("download");
   await p.getByRole("menuitem", { name: "Download HTML" }).click();
   const exported = await p.context().newPage();
@@ -677,7 +677,7 @@ test("touch height drag commits once and exports the visible frame", async ({ br
   await p.keyboard.press("Control+z");
   expect((await boundsOf(image(p))).height).toBeCloseTo(start.height, 0);
   await p.keyboard.press("Control+Shift+z");
-  await button(p, "Wavmo").tap();
+  await button(p, "Inkwrite").tap();
   const download = p.waitForEvent("download");
   await p.getByRole("menuitem", { name: "Download HTML" }).tap();
   const file = test.info().outputPath("reframed.html");
