@@ -1,0 +1,105 @@
+.study {
+  height:calc(100dvh - 16px); margin:8px; background:var(--faint); border-radius:var(--sheet);
+  padding:14px; gap:12px; --index:clamp(174px,17vw,264px);
+}
+.study-head,.study-head > div,.study-head a,.study-head button,.study footer,.study-index button,.study-tools {
+  display:flex; align-items:center; gap:7px;
+}
+.study-head { display:grid; grid-template-columns:1fr auto 1fr; min-height:42px; }
+.study-head > span { font-size:14px; color:var(--muted); }
+.study-head a { font-size:14px; font-weight:700; text-transform:uppercase; letter-spacing:-.04em; color:inherit; text-decoration:none; width:max-content; padding-left:6px; }
+.study-head a svg { color:var(--muted); }
+.study-head > div { justify-content:flex-end; }
+.study-head button,.study-index button,.study-tools button {
+  background:none; color:var(--muted); border:none; font-size:14px; border-radius:var(--control); letter-spacing:-.015em;
+}
+.study-head > div > button,.study-head .appearance-toggle {
+  justify-content:center; background:var(--panel); height:38px; min-width:38px; color:var(--text);
+}
+.study-head > div > button:is(:hover,[aria-pressed=true]),.study-head button.appearance-toggle:hover { color:var(--accent); }
+.study-body { display:flex; min-height:0; flex:1; gap:14px; }
+.study-index { flex:none; width:var(--index); display:flex; flex-direction:column; justify-content:safe center; overflow:auto; }
+.study-index button { padding:0; min-height:39px; white-space:nowrap; }
+.study-index button::before { content:""; width:18px; height:1px; background:currentColor; opacity:.45; box-shadow:0 10px var(--line),0 -10px var(--line); transition:width var(--enter); }
+.study-index button span { font:11px var(--mono); }
+.study-index button:hover { color:var(--text); }
+.study-index button[aria-current] { color:var(--accent); }
+.study-index button[aria-current]::before { opacity:1; width:32px; }
+.study-index button:nth-child(3) { margin-top:24px; }
+.study-page { display:flex; min-width:0; flex:1; background:var(--bg); border-radius:var(--tray); }
+.study-page .write-pane { border-radius:var(--tray); }
+.study footer,.specimen output { justify-content:center; font-size:12px; color:var(--muted); }
+.specimen { position:relative; display:grid; place-items:center; flex:1; min-width:0; margin-right:var(--index); padding-bottom:44px; }
+.type-study { text-align:center; }
+.type-study span { font:500 14px Lora,serif; letter-spacing:.12em; text-transform:uppercase; }
+.type-study h1 {
+  font-size:clamp(64px,14vw,220px); line-height:1; margin:14px 0 0;
+  font-weight:850; letter-spacing:-.065em; padding-right:.065em;
+}
+.type-study[data-face="Sans"] h1 { text-transform:uppercase; }
+.type-study[data-face="Mono"] h1,.type-study[data-face="Hand"] h1 { font-weight:400; }
+.type-study svg { width:64%; display:block; margin:0 auto; transform:rotate(-3deg); }
+.study-tools,.specimen output { position:absolute; bottom:12px; }
+.study-tools { padding:5px; border-radius:16px; background:var(--panel); gap:2px; box-shadow:var(--shadow); }
+.study-tools button { padding:9px 14px; font-size:13px; white-space:nowrap; }
+.study-tools button:hover,.study-tools button[aria-pressed=true] { color:var(--text); background:var(--faint); }
+.swatch-fan { display:flex; justify-content:center; transform:translateY(10%); }
+.swatch-fan button {
+  width:min(14vw,200px); aspect-ratio:.68; border:1px solid #0001; box-shadow:var(--lift);
+  margin-inline:max(-52px,-3.6vw); padding:10px; border-radius:var(--tray); transform-origin:50% 110%;
+  transform:rotate(var(--tilt)); display:flex; align-items:flex-start;
+}
+.swatch-fan button span { font:12px var(--mono); color:#151515; background:white; padding:5px 8px; border-radius:8px; }
+.swatch-fan button:is(:hover,:focus-visible) { z-index:1; transform:rotate(var(--tilt)) translateY(-16%); }
+@media(max-width:980px) {
+  .study { padding:10px; }
+  .study-head > span { display:none; }
+  .study-head { grid-template-columns:1fr auto; }
+  .study-body { flex-direction:column; gap:8px; }
+  .study-index {
+    width:100%; flex-direction:row; gap:4px; scrollbar-width:none;
+    scroll-padding-inline:24px; padding-inline:16px;
+    mask-image:linear-gradient(to right,transparent,#000 20px,#000 calc(100% - 20px),transparent);
+  }
+  .study-index button { flex:none; }
+  .study-index button { padding-inline:10px; min-height:36px; font-size:13px; }
+  .study-index button[aria-current] { background:var(--panel); }
+  .study-index button::before,.study-index button span { display:none; }
+  .study-index button:nth-child(3) { margin:0; }
+  .study-page { min-height:0; }
+  .specimen { margin:0; }
+  .type-study h1 { font-size:18vw; }
+  .swatch-fan button { width:20vw; margin-inline:-5vw; }
+}
+@media(max-width:600px) {
+  .study-head a svg { display:none; }
+  .study footer { font-size:11px; text-align:center; }
+  .study-head > div { gap:4px; }
+  .study-tools { max-width:100%; }
+  .study-tools button { padding:9px 7px; font-size:12px; }
+  .study .appearance-toggle { padding:0; }
+  .study .appearance-panel { max-width:calc(100vw - 36px); }
+  .swatch-fan { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; transform:none; }
+  .swatch-fan button,.swatch-fan button:is(:hover,:focus-visible) { width:27vw; aspect-ratio:1; transform:none; margin:0; padding:5px; border-radius:13px; }
+  .swatch-fan button span { font-size:11px; }
+  .study .outline { margin:0; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .swatch-fan button { transition:transform 260ms var(--ease-out); }
+  .type-study path { stroke-dasharray:1; animation:ink 520ms 120ms var(--ease-out) backwards; }
+  .type-study h1 { animation:typeset 280ms var(--ease-out); }
+}
+@keyframes ink { from { stroke-dashoffset:1; } }
+@keyframes typeset { from { opacity:0; transform:translateY(8px); } }
+
+@media(min-width:981px) {
+  .study-page { --example-offset:calc((var(--index) + 14px) / 2); }
+}
+@media(max-height:520px) {
+  .type-study h1 { font-size:min(22vh,17vw); }
+  .type-study span { font-size:11px; }
+  .swatch-fan button { width:min(22vw,24vh); margin-inline:0; aspect-ratio:1; transform:none; }
+  .swatch-fan { transform:none; }
+  .swatch-fan button span { padding:3px; font-size:10px; }
+  .specimen output,.study-tools { bottom:2px; }
+}

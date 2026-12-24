@@ -1,0 +1,232 @@
+{
+ "late-wide": {
+  "leaf": {
+   "file": "late-leaf-wide.webp",
+   "box": [
+    0,
+    0.1378048780487805,
+    0.11180555555555556,
+    0.4609756097560976
+   ],
+   "origin": [
+    -0.8509316770186335,
+    1.0243386243386243
+   ],
+   "patch": "late-patch-wide.webp",
+   "patchBox": [
+    0,
+    0.12317073170731707,
+    0.1284722222222222,
+    0.4902439024390244
+   ]
+  }
+ },
+ "late-phone": {
+  "leaf": {
+   "file": "late-leaf-phone.webp",
+   "box": [
+    0,
+    0.4809090909090909,
+    0.2512820512820513,
+    0.13227272727272726
+   ],
+   "origin": [
+    -0.12244897959183675,
+    0.9759450171821307
+   ],
+   "patch": "late-patch-phone.webp",
+   "patchBox": [
+    0,
+    0.47,
+    0.3128205128205128,
+    0.15409090909090908
+   ]
+  }
+ },
+ "pool-wide": {
+  "pool": {
+   "file": "pool-unlit-wide.webp"
+  },
+  "leaf": {
+   "file": "pool-leaf-wide.webp",
+   "box": [
+    0.8180555555555555,
+    0.3843167701863354,
+    0.18194444444444444,
+    0.5442546583850931
+   ],
+   "origin": [
+    1.0190839694656495,
+    0.010442225392296712
+   ],
+   "patch": "pool-patch-wide.webp",
+   "patchBox": [
+    0.8097222222222222,
+    0.3656832298136646,
+    0.19027777777777777,
+    0.5815217391304348
+   ]
+  }
+ },
+ "pool-phone": {
+  "pool": {
+   "file": "pool-unlit-phone.webp"
+  }
+ },
+ "evening-wide": {
+  "leaf": {
+   "file": "evening-leaf-wide.webp",
+   "box": [
+    0,
+    0.2530959752321981,
+    0.11979166666666667,
+    0.4473684210526316
+   ],
+   "origin": [
+    -1.2463768115942029,
+    1.1777854671280277
+   ],
+   "patch": "evening-patch-wide.webp",
+   "patchBox": [
+    0,
+    0.23452012383900928,
+    0.13645833333333332,
+    0.4845201238390093
+   ]
+  }
+ },
+ "evening-phone": {
+  "leaf": {
+   "file": "evening-leaf-phone.webp",
+   "box": [
+    0,
+    0.6192307692307693,
+    0.31025641025641026,
+    0.17243589743589743
+   ],
+   "origin": [
+    -0.17355371900826447,
+    0.9323420074349443
+   ],
+   "patch": "evening-patch-phone.webp",
+   "patchBox": [
+    0,
+    0.6038461538461538,
+    0.3717948717948718,
+    0.2032051282051282
+   ]
+  }
+ },
+ "note-wide": {
+  "pool": {
+   "file": "note-unlit-wide.webp"
+  }
+ },
+ "note-phone": {
+  "pool": {
+   "file": "note-unlit-phone.webp"
+  }
+ },
+ "turn-wide": {
+  "pool": {
+   "file": "turn-unlit-wide.webp"
+  },
+  "leaf": {
+   "file": "turn-leaf-wide.webp",
+   "box": [
+    0.7930555555555555,
+    0.35013812154696133,
+    0.20694444444444443,
+    0.47651933701657456
+   ],
+   "origin": [
+    1.0134228187919465,
+    0.020695652173913
+   ],
+   "patch": "turn-patch-wide.webp",
+   "patchBox": [
+    0.7847222222222222,
+    0.3335635359116022,
+    0.2152777777777778,
+    0.5096685082872928
+   ]
+  }
+ },
+ "turn-phone": {
+  "pool": {
+   "file": "turn-unlit-phone.webp"
+  }
+ },
+ "dusk-wide": {
+  "sky": {
+   "file": "dusk-sky-wide.webp",
+   "mask": "dusk-mask-wide.png"
+  }
+ },
+ "dusk-phone": {
+  "sky": {
+   "file": "dusk-sky-phone.webp",
+   "mask": "dusk-mask-phone.png"
+  }
+ },
+ "hero-wide": {
+  "curl": {
+   "file": "hero-curl-wide.webp",
+   "box": [
+    0.7590277777777777,
+    0.2881578947368421,
+    0.24097222222222223,
+    0.5052631578947369
+   ],
+   "origin": [
+    0.04322766570605218,
+    0.7051810643494775
+   ]
+  },
+  "panes": {
+   "add": "hero-panes-add-wide.webp"
+  },
+  "clouds": {
+   "file": "hero-clouds-wide.webp",
+   "box": [
+    0,
+    0.06776315789473684,
+    1,
+    0.6197368421052631
+   ]
+  },
+  "base": {
+   "file": "hero-base-wide.webp"
+  }
+ },
+ "hero-phone": {
+  "curl": {
+   "file": "hero-curl-phone.webp",
+   "box": [
+    0.7256410256410256,
+    0.35078125,
+    0.2743589743589744,
+    0.3046875
+   ],
+   "origin": [
+    0.14018691588785037,
+    0.6247280350856891
+   ]
+  },
+  "panes": {
+   "add": "hero-panes-add-phone.webp"
+  },
+  "clouds": {
+   "file": "hero-clouds-phone.webp",
+   "box": [
+    0,
+    0.053125,
+    1,
+    0.5109375
+   ]
+  },
+  "base": {
+   "file": "hero-base-phone.webp"
+  }
+ }
+}

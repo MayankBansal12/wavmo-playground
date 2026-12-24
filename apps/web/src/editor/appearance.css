@@ -1,0 +1,75 @@
+.app { background: var(--bg); color: var(--text); }
+[data-theme="Sepia"] {
+  --bg: #f7efdf; --panel: #fff9ef; --text: #47372a; --line: #e2d5bd; --faint: #efe4d0;
+  --muted: #826f58; --accent: #9c5226; --accent-soft: #f4dbc1;
+}
+[data-theme="Dark"] {
+  color-scheme: dark;
+  --bg: #1a1c20; --panel: #282b30; --text: #e3e5ea; --line: #41454e; --faint: #32353c;
+  --muted: #a3a9b5; --accent: #9fb5ff; --accent-soft: #334466;
+}
+.app[data-theme="Dark"] .drawing-node img, .app[data-theme="Dark"] .drawing-paper { filter: invert(.91) hue-rotate(180deg); }
+.app[data-theme="Dark"] .drawing-paper { background-color: white; --line: #dedede; color-scheme: light; }
+.app[data-theme="Dark"] .drawing-editor.expanded { background: var(--bg); }
+.app[data-theme="Dark"] .code-node pre { color: #222; background: #f6f6f5; filter: invert(.9) hue-rotate(180deg); color-scheme: light; }
+.app[data-theme="Dark"] .code-node select { color: var(--muted); }
+.app[data-theme="Dark"] .prose ::selection { background: #40598d; }
+.app[data-theme="Dark"] .math-render:hover { background: var(--faint); }
+.app .prose blockquote { color: color-mix(in srgb, var(--text) 75%, var(--muted)); }
+.app .block-edit,
+.app .math-editor, .app .math-editor :is(input,textarea), .app .html-editor, .app .html-editor :is(textarea,button) { background: var(--panel); }
+.app .editor { max-width: var(--writing-width); }
+.app .prose { font-family: var(--writing-font); font-size: var(--writing-size); line-height: var(--writing-spacing); }
+.topbar-side:last-child { justify-content: flex-end; }
+.appearance { position: relative; }
+.appearance-panel {
+  position: absolute; z-index: 40; top: calc(100% + 16px); right: 0; padding: 16px;
+  display: grid; gap: 16px; width: min(306px, calc(100vw - 24px)); max-height: calc(100dvh - 82px);
+  overflow: auto; background: var(--panel); font-size: 13px; border-radius: 14px; border: 1px solid var(--line);
+  box-shadow: 0 8px 28px #0001, 0 2px 5px #00000006;
+}
+.appearance-panel small { font-size: 12px; color: var(--muted); }
+.appearance-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.appearance-row strong { font-size: 16px; letter-spacing:-.035em; font-weight: 650; }
+.appearance-row button { color: var(--muted); display: flex; border: 0; }
+.appearance-panel select, .appearance-panel input:not([type=range]) { padding: 8px; font: inherit; color: inherit; background: var(--panel); border: 0; border-radius: 10px; }
+.appearance-panel select { width: 66%; cursor: pointer; }
+.appearance-panel input[type=range] { accent-color: var(--accent); flex: 1; min-width: 0; cursor: pointer; }
+.appearance-panel output { font:12px var(--mono); min-width:38px; }
+.appearance-row button { border-radius:9px; background:var(--panel); padding:7px; }
+.appearance-row button:hover { color:var(--accent); }
+.appearance-options button:hover { color:var(--accent); }
+.appearance-options button[aria-pressed=true] { font-weight:600; }
+.appearance-options { margin-top: 6px; background: color-mix(in srgb,var(--text) 5%,var(--faint)); padding: 3px; border-radius: var(--control); display: flex; }
+.appearance-options button { flex: 1; border: 0; border-radius: 10px; padding: 8px 0; color: inherit; background: none; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; }
+.appearance-options button[aria-pressed=true] { background: var(--panel); box-shadow: 0 1px 3px #0001; }
+.appearance-options i { width: 16px; height: 16px; display: grid; place-items: center; border: 1px solid #8886; border-radius: 50%; background: #fcfcfa; color: #333; }
+.appearance-options i[data-paper=Sepia] { background: #f3e3c5; }
+.appearance-options i[data-paper=Dark] { background: #1a1c20; color: white; }
+
+.appearance-panel .appearance-row,.page-group > span { font-size:13px; font-weight:550; letter-spacing:-.01em; }
+.appearance-panel .appearance-row:not(:first-child) { display:grid; grid-template-columns:1fr 1.4fr auto; }
+.appearance-panel .appearance-row select { grid-column:2/-1; width:100%; }
+:is(.appearance-row,.style-range) input[type=range] {
+  appearance:none; width:100%; margin:0; height:26px; border:0;
+  background:linear-gradient(to right,var(--accent) var(--fill),color-mix(in srgb,var(--text) 12%,var(--faint)) var(--fill)) center/100% 4px no-repeat;
+}
+:is(.appearance-row,.style-range) input[type=range]::-webkit-slider-thumb {
+  appearance:none; width:16px; height:16px; border-radius:50%; background:var(--panel);
+  box-shadow:0 1px 4px #0003,0 0 0 1px #8883;
+}
+:is(.appearance-row,.style-range) input[type=range]::-moz-range-thumb {
+  width:16px; height:16px; border-radius:50%; background:var(--panel); border:0; box-shadow:0 1px 4px #0003;
+}
+.appearance-panel .appearance-row output { text-align:center; min-width:53px; padding:5px; background:var(--panel); border-radius:9px; }
+@media(pointer:coarse) {
+  .appearance-options button { min-height:38px; }
+  :is(.appearance-row,.style-range) input[type=range]::-webkit-slider-thumb { width:22px; height:22px; }
+}
+
+.appearance-options button .lines { display:grid; }
+.appearance-options button .lines i { background:currentColor; opacity:.7; border:0; width:12px; height:1px; border-radius:0; color:inherit; }
+
+/* Scope the contrast adjustment to our own example. User embeds keep
+   their authored palette and state on theme changes. */
+.app[data-theme="Dark"] iframe[data-example="growth"] { filter:invert(.84) hue-rotate(180deg); }

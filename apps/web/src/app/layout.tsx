@@ -1,38 +1,30 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "../index.css";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import Providers from "@/components/providers";
-
-const geistSans = Geist({
-	variable: "--font-geist-sans",
-	subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-	variable: "--font-geist-mono",
-	subsets: ["latin"],
-});
+import "./fonts.css";
+import "@/editor/styles.css";
 
 export const metadata: Metadata = {
-	title: "Wavmo Playground - AI Writing Agent",
-	description:
-		"It's a playground for experimenting with the Wavmo AI Writing Agent. Try it out and see how it works by generating a document.",
+  title: "Wavmo",
+  icons: { icon: "/wavmo.svg" },
+  description: "Write, draw and revise in one document. Choose how it reads when you're ready to share.",
 };
 
-export default function RootLayout({
-	children,
-}: Readonly<{
-	children: React.ReactNode;
-}>) {
-	return (
-		<html lang="en" suppressHydrationWarning>
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} bg-primary-foreground antialiased`}
-			>
-				<Providers>{children}</Providers>
-				<Analytics />
-			</body>
-		</html>
-	);
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  interactiveWidget: "resizes-content",
+};
+
+export default function RootLayout({children}: {children: React.ReactNode}) {
+  return (
+    <html lang="en">
+      <head>
+        <style>{".prose::highlight(wavmo-passage) { background-color:color-mix(in srgb,var(--accent) 22%, transparent); }"}</style>
+      </head>
+      <body>
+        <div id="root">{children}</div>
+        {process.env.VERCEL && <Analytics />}
+      </body>
+    </html>
+  );
 }
