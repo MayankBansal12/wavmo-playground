@@ -115,7 +115,7 @@ test("a late reply cannot replace newer writing",async({page:p})=>{
   await p.route("**/api/chat",async r=>{await hold;await r.fulfill({json:edit("Too late")});});
   await start(p,"Before");
   await ask(p,"Rewrite",true);
-  await expect(p.locator(".reply")).toContainText("Thinking");
+  await expect(p.locator(".reply")).toContainText("Ink is thinking…");
   await prose(p).click();
   await p.keyboard.press("End");
   await p.keyboard.type(" and after");
