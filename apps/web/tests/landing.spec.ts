@@ -160,3 +160,13 @@ test("three ways to start switch, toggle off, and step back for the visitor's wo
   await expect(research).toBeVisible();
   expect(await box()).toBe(top);
 });
+
+test("the public homepage shares a working social preview", async ({ page, request }) => {
+  await page.goto("/");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toMatch(/^https:\/\//);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", image!);
+  const asset = await request.get(new URL(image!).pathname);
+  expect(asset.ok()).toBe(true);
+  expect(asset.headers()["content-type"]).toContain("image/jpeg");
+});

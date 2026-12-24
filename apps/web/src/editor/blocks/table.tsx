@@ -106,7 +106,7 @@ export function TableTools({editor,ask}:{editor:Editor;ask?:()=>void}) {
     <Menu.Root modal={false}>
       <Menu.Trigger aria-label="Table options">Table<ChevronDown/></Menu.Trigger>
       <Menu.Portal><Menu.Positioner sideOffset={6} className="file-position">
-        <Menu.Popup className="menu-list">
+        <Menu.Popup finalFocus={false} className="menu-list">
           {ask && <Menu.Item onClick={()=>{
             if(selected) return selectTable();
             editor.commands.setCellSelection({anchorCell:editor.state.selection.$from.before(3)});
