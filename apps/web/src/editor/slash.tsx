@@ -31,9 +31,15 @@ export const ITEMS: Item[] = [
   { title: "Divider", hint: "---", keywords: ["hr", "line", "separator", "rule"], run: (e, r) => e.chain().focus().deleteRange(r).setHorizontalRule().run() },
 ];
 
-export function filterItems(query: string) {
+// `first` lifts those titles to the top of the unfiltered menu, in that order
+// (the landing page leads with the blocks it has just shown). Empty keeps the
+// app's own order.
+export function filterItems(query: string, first: string[] = []) {
   const q = query.toLowerCase().trim();
-  if (!q) return ITEMS;
+  if (!q) return first.length ? [
+    ...first.flatMap(title => ITEMS.filter(item => item.title === title)),
+    ...ITEMS.filter(item => !first.includes(item.title)),
+  ] : ITEMS;
   const score = (item: Item) => {
     const title = item.title.toLowerCase();
     if (item.keywords.includes(q) || title === q) return 0;
@@ -63,8 +69,11 @@ function fromProps(props: SuggestionProps<Item>, index = 0): MenuState {
 
 const slashKey = new PluginKey("slash");
 
-export const SlashCommand = Extension.create({
+export const SlashCommand = Extension.create<{ first: string[] }>({
   name: "slashCommand",
+  addOptions() {
+    return { first: [] };
+  },
   onBlur() {
     exitSuggestion(this.editor.view, slashKey);
   },
@@ -74,7 +83,7 @@ export const SlashCommand = Extension.create({
         editor: this.editor,
         pluginKey: slashKey,
         char: "/",
-        items: ({ query }) => filterItems(query),
+        items: ({ query }) => filterItems(query, this.options.first),
         allow: ({ editor }) => !editor.isActive("codeBlock"),
         command: ({ editor, range, props }) => props.run(editor, range),
         render: () => ({

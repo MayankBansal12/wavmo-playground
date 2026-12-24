@@ -15,6 +15,7 @@ import { soon } from "./soon";
 import styles from "./ending.module.css";
 import turn from "./turn.module.css";
 import moment from "./moment.module.css";
+import { starterLabels, starterNames } from "./starters";
 
 function Takeaway(){
   // The server's plain field stays mounted, live and focused, until the
@@ -32,6 +33,8 @@ function Takeaway(){
     const focus=()=>{ if(input.isConnected)input.focus({preventScroll:true}); };
     target.addEventListener("take-pen",focus);
     let active=true;
+    // A way to start chosen before the editor is here (pen.ts) loads it now.
+    const chosen=()=>start();
     // The editor loads after the page, once near or idle, or at once when
     // someone starts writing in the plain field.
     const start=()=>{
@@ -43,16 +46,18 @@ function Takeaway(){
     };
     const cancel=soon(target,start);
     input.addEventListener("focus",start);
-    if(document.activeElement===input||input.value)start();
+    target.addEventListener("starter-pending",chosen);
+    if(document.activeElement===input||input.value||window.__pen?.starter)start();
     return ()=>{
       active=false;
       cancel();
       input.removeEventListener("focus",start);
+      target.removeEventListener("starter-pending",chosen);
       target.removeEventListener("take-pen",focus);
     };
   },[]);
   return <>
-    <div className={player.sheet}>
+    <div className={`${player.sheet} ${turn.page}`}>
       {!live && <textarea ref={field} className={turn.initial} aria-label="Your draft" placeholder="Start with anything…"/>}
       {loaded && <loaded.Draft field={field} instance={instance} shown={live} takeOver={takeOver}/>}
     </div>
@@ -84,6 +89,12 @@ export function Ending() {
       <Ambient band="turn" />
       <h2>your turn</h2>
       <p>This page is a real editor. Write something, then take it with you.</p>
+      {/* Round 11. Quiet choices; the page's inline script and the editor
+          handle them (pen.ts, Takeaway.tsx), so they work from first paint. */}
+      <p className={turn.starters}>Or start from {starterNames.map((name,i)=><span key={name}>
+        <button type="button" data-start={name} aria-pressed="false" suppressHydrationWarning>{starterLabels[name]}</button>
+        {i===0?", ":i===1?" or ":"."}
+      </span>)}</p>
       <div className={turn.turn}><Pair /><Takeaway /></div>
     </section>
     <Footer/>

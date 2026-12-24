@@ -41,3 +41,8 @@ export const pages: Record<"lamp" | "equation" | "opinion", JSONContent> = {
 };
 
 export type Moment = keyof typeof pages;
+
+// Round 11. "try it" on the opinion card puts the long paragraph on the page,
+// to be decided on (Opinion.tsx); the film and the resting page keep pages.opinion.
+export const ending = "Tomorrow, one page.";
+export const decision: JSONContent = doc(paragraph(draft), paragraph(ending));
