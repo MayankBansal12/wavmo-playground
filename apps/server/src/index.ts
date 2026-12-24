@@ -1,11 +1,8 @@
+import limits from "../../../packages/config/assistant.json";
 import fastifyCors from "@fastify/cors";
 import { randomUUID } from "crypto";
 import "dotenv/config";
 import Fastify from "fastify";
-import type { Redis } from "ioredis";
-import { getClientIp } from "./lib/clientIp";
-import { getRedis } from "./lib/redis";
-import { buildRateLimit, peekRateLimit } from "./middleware/rateLimit";
 import { chatRequest, fitsRequest, runWritingWorkflow } from "./network";
 
 const baseCorsConfig = {
@@ -16,73 +13,28 @@ const baseCorsConfig = {
 	maxAge: 86400,
 };
 
-const fastify = Fastify({
-	logger: true,
-	trustProxy: true,
-});
+const fastify = Fastify({ logger: true });
 
 fastify.register(fastifyCors, baseCorsConfig);
 
-const rateLimitOptions = {
-	defaultLimit: Number.parseInt(process.env.RATE_LIMIT_DEFAULT || "10", 10),
-	windowSeconds: Number.parseInt(
-		process.env.RATE_LIMIT_WINDOW_SECONDS || "86400",
-		10,
-	),
-	bypassDefaultLimit: Number.parseInt(
-		process.env.RATE_LIMIT_BYPASS_DEFAULT_LIMIT || "200",
-		10,
-	),
-};
+// Never log provider bodies, validation details, prompts or image data.
+function failureCategory(error:unknown) {
+	if (error instanceof SyntaxError) return "invalid_json";
+	if (!(error instanceof Error)) return "unknown";
+	if (error.name==="ZodError") return "invalid_shape";
+	if (error.name==="TimeoutError") return "timeout";
+	if (error instanceof TypeError || error.message==="Assistant provider unavailable") return "provider";
+	return "invalid_response";
+}
 
-const rateLimit = buildRateLimit(rateLimitOptions);
-
-fastify.get("/api/chat/quota", async (request, reply) => {
-	let redis: Redis;
-	try {
-		redis = getRedis();
-	} catch (error) {
-		request.log.error(
-			{ err: error },
-			"quota route: REDIS_URL missing, failing closed",
-		);
-		return reply.status(503).send({
-			error: "rate_limit_unavailable",
-			message:
-				"Rate limiting is temporarily unavailable. Please retry shortly.",
-		});
-	}
-
-	const ip = getClientIp(request);
-	try {
-		const info = await peekRateLimit(redis, ip, rateLimitOptions);
-		reply.header("X-RateLimit-Limit", String(info.limit));
-		reply.header("X-RateLimit-Remaining", String(info.remaining));
-		reply.header("X-RateLimit-Reset", String(Math.floor(info.resetAt / 1000)));
-		return reply.send({
-			limit: info.limit,
-			remaining: info.remaining,
-			resetAt: new Date(info.resetAt).toISOString(),
-		});
-	} catch (error) {
-		request.log.error({ err: error, ip }, "quota route: redis error");
-		return reply.status(503).send({
-			error: "rate_limit_unavailable",
-			message:
-				"Rate limiting is temporarily unavailable. Please retry shortly.",
-		});
-	}
-});
-
-// Validate before charging quota or opening a stream.
-fastify.post("/api/chat", async (request, reply) => {
+fastify.post("/api/chat", {
+	bodyLimit: limits.maxRequestBytes + limits.maxVisuals * (limits.maxVisualBytes + 128),
+}, async (request, reply) => {
 	const input = chatRequest.safeParse(request.body);
 	if (!input.success)
 		return reply.status(400).send({ error: "Invalid assistant request" });
 	if (!fitsRequest(input.data))
 		return reply.status(413).send({ error: "Select a shorter passage." });
-	await rateLimit(request, reply);
-	if (reply.sent) return;
 	const controller = new AbortController();
 	reply.raw.once("close", () => controller.abort());
 	if (request.headers.accept === "application/x-ndjson") {
@@ -99,6 +51,10 @@ fastify.post("/api/chat", async (request, reply) => {
 			if (!controller.signal.aborted)
 				reply.raw.write(JSON.stringify(event) + "\n");
 		};
+		// Keep the proxy connection open while a long structured reply is validated.
+		const heartbeat = setInterval(() => {
+			if (!controller.signal.aborted) reply.raw.write("\n");
+		}, 10000);
 		try {
 			const result = await runWritingWorkflow(
 				input.data,
@@ -106,9 +62,12 @@ fastify.post("/api/chat", async (request, reply) => {
 				send,
 			);
 			send({ result });
-		} catch {
+		} catch (error) {
+			if (!controller.signal.aborted)
+				request.log.warn({category:failureCategory(error)}, "Assistant request failed");
 			send({ error: true });
 		} finally {
+			clearInterval(heartbeat);
 			reply.raw.end();
 		}
 		return;
@@ -122,9 +81,8 @@ fastify.post("/api/chat", async (request, reply) => {
 					"changes" in result ? result.changes[0]?.text : result.text,
 			};
 		return result;
-	} catch {
-		// Provider bodies and validation errors can contain private writing.
-		request.log.warn("Assistant request failed");
+	} catch (error) {
+		request.log.warn({category:failureCategory(error)}, "Assistant request failed");
 		return reply
 			.status(502)
 			.send({ error: "Assistant could not complete this request" });
@@ -133,23 +91,17 @@ fastify.post("/api/chat", async (request, reply) => {
 
 // Older clients expect a single final event with the plain-text draft.
 const streamQueue = new Map<string, ReturnType<typeof chatRequest.parse>>();
-fastify.post(
-	"/api/chat/stream/init",
-
-	async (request, reply) => {
-		const input = chatRequest.omit({ editable: true }).safeParse(request.body);
-		if (!input.success)
-			return reply.status(400).send({ error: "Invalid assistant request" });
-		if (!fitsRequest(input.data))
-			return reply.status(413).send({ error: "Select a shorter passage." });
-		await rateLimit(request, reply);
-		if (reply.sent) return;
-		const streamId = randomUUID();
-		streamQueue.set(streamId, input.data);
-		setTimeout(() => streamQueue.delete(streamId), 60000).unref();
-		return { streamId };
-	},
-);
+fastify.post("/api/chat/stream/init", async (request, reply) => {
+	const input = chatRequest.omit({ editable: true, visuals: true }).safeParse(request.body);
+	if (!input.success)
+		return reply.status(400).send({ error: "Invalid assistant request" });
+	if (!fitsRequest(input.data))
+		return reply.status(413).send({ error: "Select a shorter passage." });
+	const streamId = randomUUID();
+	streamQueue.set(streamId, input.data);
+	setTimeout(() => streamQueue.delete(streamId), 60000).unref();
+	return { streamId };
+});
 
 fastify.get("/api/chat/stream", async (request, reply) => {
 	const { streamId } = request.query as { streamId?: string };

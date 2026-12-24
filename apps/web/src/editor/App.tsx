@@ -1,4 +1,5 @@
-import { Download, Sparkles, LayoutGrid, Plus, PanelLeft as PanelIcon, Scan, Minimize2, Search } from "lucide-react";
+import { installPrint } from "./print";
+import { Printer, Download, Sparkles, LayoutGrid, Plus, PanelLeft as PanelIcon, Scan, Minimize2, Search } from "lucide-react";
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, FilePlus2, BookOpen, Baseline, History, RotateCcw, HardDrive } from "lucide-react";
 import { closeHistory } from "@tiptap/pm/history";
@@ -17,6 +18,7 @@ import { prepareImagesForDownload } from "./blocks/imageGeometry";
 import { renderDocument } from "./render";
 import { BUILT_IN_VIEWS, viewPage } from "./views";
 import { Chat } from "./Chat";
+import type { AttachedImage } from "./vision";
 import "./workspace.css";
 
 // A block still being created when the page closed (an empty drawing, formula
@@ -123,6 +125,8 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
   const [doc, setDoc] = useState<JSONContent>(blankDoc);
   const [pristine, setPristine] = useState(true);
   const instance = useRef<TiptapEditor | null>(null);
+  useEffect(()=>installPrint(()=>instance.current),[]);
+  const [image,setImage] = useState<AttachedImage>();
   const [switchCount, increment] = useState(0);
   const [resumeAt, setResumeAt] = useState<ReadingPosition>();
   const [request, setRequest] = useState<Replacement>();
@@ -452,12 +456,13 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
               onKeyDownCapture={()=>{ menuFromWriting.current=false; }}><span className="wavmo-mark" aria-hidden="true" /><ChevronDown size={13} /></Menu.Trigger>
             <Menu.Portal><Menu.Positioner align="start" sideOffset={16} className="file-position">
               <Menu.Popup finalFocus={false} className="menu-list" data-theme={appearance.prefs.theme}>
+                <Menu.Item onClick={newDoc}><Plus size={16}/>New document</Menu.Item>
                 <Menu.Group className="compact-actions">
-                  <Menu.Item onClick={newDoc}><Plus size={16}/>New document</Menu.Item>
                   <Menu.Item onClick={find}><Search size={16}/>Find and replace</Menu.Item>
                   <Menu.Item onClick={toggleFocus}><Scan size={16}/>Focus mode</Menu.Item>
                   <Menu.Separator className="menu-divider"/>
                 </Menu.Group>
+                <Menu.Item onClick={()=>window.print()}><Printer size={16}/>Print / Save as PDF</Menu.Item>
                 <Menu.Item onClick={download}><Download size={16}/>Download HTML</Menu.Item>
                 <Menu.Item onClick={() => setHistory(true)}><History size={16}/>Version history</Menu.Item>
                 <Menu.Separator className="menu-divider"/>
@@ -531,7 +536,7 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
         onChange={onChange} active={!library} showSample={() => replaceDoc(sampleDoc)}
         outline={outline && !focus} closeOutline={closeOutline} search={search} closeSearch={closeSearch} find={find} focus={focus} />
       </div>
-      {!centered && !library && chat && <Chat key={switchCount} version={saver.version} reviewSlot={reviewSlot} ask={ask} fileId={fileId} title={title} instance={instance} doc={doc}
+      {!centered && !library && chat && <Chat key={switchCount} image={image} setImage={setImage} version={saver.version} reviewSlot={reviewSlot} ask={ask} fileId={fileId} title={title} instance={instance} doc={doc}
         close={toggleChat} library={library} focusInput={focusChat.current} notify={setNotice} />}
     </div>
   );

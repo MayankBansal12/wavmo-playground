@@ -29,9 +29,12 @@ Open [Documents](http://localhost:3001/playground?workspace=documents) for the c
 - Select text to change its style. **Format** pins the controls. **Page** adjusts writing preferences on this device.
 - Choose **Journal entry** on a blank page to start with a dated heading and an empty paragraph.
 - Type `/` for blocks or `/draw` for a sketch. Click a diagram to edit it in place. Click back into a paragraph to keep writing. Escape clears a selected shape first. With no shape selected, Escape closes the canvas.
+- Type `/table` for an editable grid, or paste rectangular spreadsheet data, CSV or an HTML table. Tab moves between cells. The floating controls add rows and columns. The **Table** menu toggles headers and removes rows, columns or the table.
+- Paste Markdown headings, lists and pipe tables on an empty paragraph to turn them into editable blocks. Use Ctrl/Command+Shift+V to keep plain text.
 - **Outline** navigates headings and moves sections, including their nested content. **Back to passage** returns to your earlier selection.
 - Ctrl/Command+F opens search and replacement. Search includes diagram labels and formula source. Replace edits prose and code, leaving drawings and equations intact. When a word also occurs inside longer words, choose **Include** to replace those matches too. **Keep case** preserves sentence capitals and all-caps terms for lowercase replacements in prose. Ctrl/Command+Shift+Period toggles Focus mode.
 - Click the title to rename it. Enter or clicking away saves the name and Escape leaves it unchanged.
+- **Print / Save as PDF** in the Wavmo menu and Ctrl/Command+P print the document without chat or unaccepted changes. Interactive blocks print as placeholders.
 - In the Wavmo menu, **Download HTML** saves a standalone file. **Version history** keeps up to 20 writing checkpoints and copies from before the last 12 drawing edit sessions. Each includes the editable diagrams. Writing checkpoints are taken during substantial edits and before larger cuts. Restoring a copy affects the entire document.
 - Use the color menu to set spacing on selected paragraphs. **Page** sets defaults across documents in this browser.
 
@@ -60,25 +63,27 @@ The Next.js entry point lives in `apps/web/src/app`. The workspace, editor, draw
 
 **AI assistant** opens the current file’s conversation. Messages, drafts and saved suggestions live in this browser. Opening the panel does not contact the server. Use **Conversations and preferences** to start a fresh chat, return to an earlier one or set writing preferences for this document.
 
-- On a nonempty page, the first typed request without context asks whether to include the document. **Send without text** keeps it out of that conversation until you attach it. **Attach document** follows the current draft as you edit. Inspect the attachment by clicking its label, or remove it with ×.
-- **Ask about selection** pins just the passage. Try “Give me three alternatives” on a selected sentence, then **Use this** to preview one in place. **Reference another document** adds a read-only snapshot of its saved text (up to 40,000 characters).
-- Sending or regenerating includes the prompt, conversation ID, preferences, attached text and editable spans, and up to six recent turns with the same context. These can include accepted and rejected edits. After accepting a new draft, earlier planning messages from the same chat without any attachment can follow the new passage. Older history drops out first if the request is too large. Refining also includes the pending suggestion. Starting another chat clears the conversation context and keeps the file’s preferences.
-- Questions and brainstorming get answers in chat. Reviews can include quotes that jump to the exact passage. Proofreading proposes minimal corrections. For a rewrite, try **Tighten this passage** or **Tighten this draft**.
-- On a blank page, choose a starter and type your topic. Switching starters leaves your input alone. **Sketch an outline** and **Talk through an idea** stay in chat. **Write a first draft** opens a formatted preview on the page. On an existing document, quick actions such as **Proofread** run immediately on the attached passage or draft.
-- A first draft previews on a blank page or at the end of existing writing. **Continue writing at cursor** attaches up to 1,200 characters before and 300 after the cursor in a paragraph. Accepting new writing pins just the inserted text for follow-ups. Editing the document yourself clears this automatic attachment.
+- On a nonempty page, the first typed request without context asks whether to include the document. **Send without text** keeps it out of that conversation until you attach it. **Attach → Attach document** follows the current draft as you edit. Inspect the attachment by clicking its label, or remove it with ×.
+- Attached writing includes previews of its drawings and local photos. To share a screenshot separately, open **Attach** or paste an image into the message. Select the thumbnail to preview it. Remove it with × to stop sharing it on follow-ups.
+- **Ask about selection** pins just the passage. Try “Give me three alternatives” on a selected sentence, then **Use this** to preview one in place. **Attach → Reference another document** adds a read-only snapshot of its saved text (up to 40,000 characters).
+- Sending or regenerating includes the prompt, conversation ID, preferences, a map of authorized blocks and text runs, and up to six recent turns with the same context. These can include accepted and rejected edits. After accepting a new draft, earlier planning messages from the same chat without any attachment can follow the new passage. Older history drops out first if the request is too large. Refining also includes the pending suggestion. Starting another chat clears the conversation context and keeps the file’s preferences.
+- Questions and brainstorming get answers in chat. Reviews can include comments that jump to an exact phrase. **Fix this** opens a proposed change for that phrase when the feedback is actionable. Proofreading proposes minimal corrections. For a rewrite, try **Tighten this passage** or **Tighten this draft**.
+- On a blank page, choose a starter and type your topic. Switching starters leaves your input alone. **Sketch an outline** and **Talk through an idea** start in chat. **Add to document** previews the answer locally. **Write a first draft** opens a formatted preview on the page. On an existing document, quick actions such as **Proofread** run immediately on the attached passage or draft.
+- A first draft previews on a blank page or at the end of existing writing. With the document attached, ask for new material at a specific section. **Continue writing at cursor** attaches up to 1,200 characters before and 300 after the cursor in a paragraph. A whole document stays attached after acceptance. If the document was not shared, accepting a draft pins just the new passage for follow-ups. Editing the document yourself clears this automatic attachment.
 - **Shorter**, **More natural** and **Try again** send a refinement immediately. You can also type a follow-up. Use **Preview this version** to switch suggestions before accepting. On phones, **Refine** opens chat over the review.
-- Review shows additions in green and strikes through the words they replace. A short explanation stays in chat when available. Use the history icon to see the original and switch back. A blank page has no original to compare.
+- Review shows additions in green and strikes through the words they replace. A short explanation stays in chat when available. Use the eye icon to see the original and the sparkle to switch back. A blank page has no original to compare.
 - Click a change to select it, or use the arrows. On phones, tap a highlight or the change count to open individual controls. The checkmark applies one change and the cross rejects it. **Undo decision** restores a decision during review. **Accept all** applies the remaining changes in one undoable edit. **Discard all** dismisses the remaining suggestions and keeps anything already accepted. With focus in the review bar, Ctrl/Command+Enter accepts and Escape discards.
-- Each suggestion keeps a read-only comparison under **View changes**. **Review again** reopens unapplied edits when the source matches, including after undo restores the original. Newer writing stays protected. **Resume review** restores only undecided edits. Reviewing a detached source stays local until you explicitly reattach it. If another tab has already saved a newer conversation, your copy is saved separately in Conversations.
-- **Visualize this passage** adds an editable Mermaid diagram below the selection. Accept it and click the drawing to edit shapes in Excalidraw. While reviewing, try **Simplify diagram**.
+- If you return to writing while waiting for a response, choose **Review in editor** when you are ready. Each suggestion keeps a read-only comparison under **View changes**. **Review again** reopens unapplied edits when the source matches, including after undo restores the original. Newer writing stays protected. **Resume review** restores only undecided edits. Reviewing a detached source stays local until you explicitly reattach it. If another tab has already saved a newer conversation, your copy is saved separately in Conversations.
+- Select prose and choose **Turn into a table**, or attach a screenshot and ask for an editable table. In a table, click **Ask** to share that grid, or select cells first to share just those cells. Try “Sort by quantity, highest first, and show each row’s percentage of the total.” Review the changes before accepting. Totals, averages and shares are calculated once in the editor. Ask for a new calculation after changing values.
+- **Visualize this passage** adds an editable Mermaid diagram below the selection. Accept it and click the drawing to edit shapes in Excalidraw. Try “Move it before the example” while reviewing, or “Add a step to the flowchart” after accepting.
 - Ask for structured writing with inline or display equations, code examples, headings, lists, checklists, quotes and dividers. Try “Turn this passage into a checklist” or “Make this a centered heading and highlight June in mint.” Review a structured suggestion as a unit and undo it in one step.
 - Ordinary edits protect rich blocks. The assistant can revise an isolated equation, code block or generated diagram. Manually changed drawings remain protected.
 
 Draft previews flag missed word limits such as **under 100 words**. If you ask the assistant not to invent details, the preview reminds you to check the draft against your source. The assistant cannot browse the web or independently verify current facts.
 
-Ask for feedback only to keep a response read-only, or ask for an explanation alongside a rewrite. Changing paragraph structure or deleting whole spans still requires manual editing.
+Ask for feedback only to keep a response read-only, or ask for an explanation alongside a rewrite. A request to remove a whole block is limited to plain unmarked paragraphs or headings.
 
-The editor and server use a shared 96 KiB UTF-8 request budget, including space for span IDs, and a 16,000-character prompt limit. Proposed output is limited to 40,000 bytes and 8,192 model tokens. A shorter passage can help with long or heavily formatted documents. Invalid and oversized inputs are rejected before charging quota.
+The editor and server use a shared 96 KiB UTF-8 text budget, including space for span IDs, and a 16,000-character prompt limit. Proposed output is limited to 40,000 bytes and 8,192 model tokens. A shorter passage can help with long or heavily formatted documents. The server rejects invalid and oversized requests before calling the model. A request can also include up to four JPEG previews of up to 512,000 encoded bytes each. Wavmo imposes no per-IP message cap. Provider usage limits still apply. Protect the API and its web proxy with access controls before public deployment.
 
 The panel uses `POST /api/chat` on the existing server in `apps/server`. Next.js proxies requests to `INTERNAL_API_URL` (default `http://127.0.0.1:8000`). Set `NEXT_PUBLIC_API_URL` for a separate public endpoint. When chat is unavailable, the prompt stays editable.
 
@@ -95,12 +100,6 @@ OPENCODE_API_KEY=your_opencode_go_api_key
 OPENCODE_API_BASE_URL=https://opencode.ai/zen/go/v1
 PORT=8000
 CORS_ORIGIN=http://localhost:3001
-
-# Rate limiting (see "Rate Limiting" section below)
-REDIS_URL=redis://default:password@host:port
-RATE_LIMIT_DEFAULT=5
-RATE_LIMIT_WINDOW_SECONDS=86400
-RATE_LIMIT_BYPASS_DEFAULT_LIMIT=200
 ```
 
 All writing tasks use **DeepSeek V4.1 Flash** through OpenCode Go (`deepseek-v4.1-flash`). Each valid model request makes one call. There is no fallback model or environment override. See [How the writing assistant works](docs/writing-assistant.md) for the request, memory and review logic.
@@ -136,45 +135,3 @@ pnpm run check
 ```
 
 This will automatically format and lint your code.
-
-## Rate Limiting
-
-The chat endpoints (`/api/chat` and `/api/chat/stream/init`) are rate limited per client IP. Limits are stored in Redis under the key `rl:ip:<ip>` as a small JSON blob `{ count, windowStart }` that expires after the window.
-
-**Defaults:** 5 messages per 24h rolling window, anchored at the user's first message of the cycle.
-
-**Configurable via env** (see `apps/server/.env.example`):
-
-- `REDIS_URL` — required. Any Redis-compatible endpoint (Redis Cloud free tier works).
-- `RATE_LIMIT_DEFAULT` — default per-IP limit (default `5`).
-- `RATE_LIMIT_WINDOW_SECONDS` — window length in seconds (default `86400`).
-- `RATE_LIMIT_BYPASS_DEFAULT_LIMIT` — limit used for IPs in the bypass set that don't have a custom limit (default `200`).
-
-**Bypass / elevated users (per-IP override in Redis):**
-
-```bash
-# Grant bypass to an IP with a custom limit
-SADD rl:bypass:ips 1.2.3.4
-SET  rl:bypass:limit:1.2.3.4 500
-
-# Revoke
-SREM rl:bypass:ips 1.2.3.4
-DEL  rl:bypass:limit:1.2.3.4
-```
-
-If an IP is in the `rl:bypass:ips` set but has no `rl:bypass:limit:<ip>` key, it falls back to `RATE_LIMIT_BYPASS_DEFAULT_LIMIT`.
-
-**Failure mode:** if `REDIS_URL` is unset or Redis is unreachable, the server fails closed (returns `503`) rather than allowing unlimited traffic.
-
-**Response on limit hit:** HTTP `429` with `X-RateLimit-Limit`, `X-RateLimit-Remaining`, `X-RateLimit-Reset`, and `Retry-After` headers, plus a JSON body:
-
-```json
-{
-  "error": "rate_limit_exceeded",
-  "limit": 5,
-  "remaining": 0,
-  "resetAt": "2026-06-23T12:34:56.000Z"
-}
-```
-
-**Read-only quota endpoint:** `GET /api/chat/quota` returns the current `limit`, `remaining`, and `resetAt` for the caller's IP without incrementing the counter. The editor makes no quota request when you open the assistant.

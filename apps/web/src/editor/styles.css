@@ -217,8 +217,8 @@ ul[data-type="taskList"] input { width: 15px; height: 15px; accent-color: var(--
   display:inline-flex; gap:7px; align-items:center; justify-content:center; border-radius:9px;
   font-size:14px; font-weight:550; min-height:34px; padding:5px 11px; white-space:nowrap;
 }
-.file-position { z-index:60; }
-.menu-list,.appearance-panel,.slash-menu,.bubble {
+.file-position { z-index:64; }
+.menu-list,.appearance-panel,.slash-menu,.bubble,.table-tools {
   background:var(--faint); color:var(--text); border:1px solid transparent; box-shadow:var(--lift);
   font:14px/1.45 "DM Sans",system-ui,sans-serif; border-radius:var(--tray);
 }
@@ -457,7 +457,7 @@ ul[data-type="taskList"] input { width: 15px; height: 15px; accent-color: var(--
 .app .bubble .bubble-input { background:var(--panel); border-radius:10px; padding-inline:10px; }
 @media(pointer:coarse) { .menu-list [role=menuitem] { min-height:42px; } }
 
-.app:has(.desk-chat:focus-within,input.doc-name) .bubble:not(.docked) { visibility:hidden !important; }
+.app:has(.desk-chat:focus-within,input.doc-name) :is(.bubble:not(.docked),.table-tools) { visibility:hidden !important; }
 .bubble .ask-selection { color:var(--accent); }
 @media(max-width:400px) {
   .app .bubble:not(.docked) .primary-tools { gap:2px; }
@@ -487,3 +487,10 @@ ul[data-type="taskList"] input { width: 15px; height: 15px; accent-color: var(--
 
 .slash-menu.single { border-radius:12px; padding:3px; }
 .slash-menu.single button { padding:6px 10px; font-size:13px; }
+
+.writing-print { display:none; }
+@media print {
+  html:has(.desk),body:has(.desk) { height:auto !important; overflow:visible !important; background:white; color-scheme:light; }
+  body:has(.desk) > :not(.writing-print) { display:none !important; }
+  body > .writing-print { display:block !important; }
+}

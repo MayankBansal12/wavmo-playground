@@ -6,20 +6,23 @@ import { DOMSerializer, Fragment, Slice, type Mark, type Node } from "@tiptap/pm
 import { Plugin, PluginKey, Selection, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { diffWordsWithSpace } from "diff";
-import { Check, CheckCheck, ChevronDown, ChevronUp, History, MessageSquare, Undo2, Sparkles, X } from "lucide-react";
+import { Check, CheckCheck, ChevronDown, ChevronUp, Eye, MessageSquare, Undo2, Sparkles, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
+import type { Operation } from "../../../server/src/structured";
+import { documentMap, operationText, prepareOperations, type Patch } from "./documentMap";
+import { updateTable, type CellRange } from "./tablePlan";
 import { buildPlan, type Structure, type BlockPlan } from "./structuredReview";
 import { renderMath, svgDataUrl } from "./render";
 import { draftBlocks } from "./draftBlocks";
 import "./review.css";
 
-export type Source = { version:string; scope?:string; from:number; to:number };
+export type Source = { cells?:CellRange; version:string; scope?:string; from:number; to:number };
 type Span = { from:number; to:number; text:string; marks:readonly Mark[] };
 type Change = { id:number; text:string; before:string };
-export type Proposal = { structure?:Structure; source:Source; changes:Change[]; draft?:string; insert?:boolean; passage?:boolean; proofread?:boolean; fingerprint?:string };
-type Edit = Span & { id:number; offset:number; replacement:string; draft?:boolean };
-export type Review = { doc:Node; edits:Edit[]; proposal:Proposal; blocks?:Fragment; plan?:BlockPlan };
+export type Proposal = { parent?:{source:Source;passage?:boolean}; ops?:Operation[]; structure?:Structure; source:Source; changes:Change[]; draft?:string; insert?:boolean; passage?:boolean; proofread?:boolean; fingerprint?:string };
+type Edit = Span & { cell?:{r:number;c:number}; id:number; offset:number; replacement:string; draft?:boolean };
+export type Review = { patches?:Patch[]; doc:Node; edits:Edit[]; proposal:Proposal; blocks?:Fragment; plan?:BlockPlan };
 
 // Undo produces a fresh revision ID. Only allow replay if the full rich
 // document, including marks and non-text nodes, matches the saved source.
@@ -42,6 +45,7 @@ export function spansFor(doc:Node,{from,to}:Source) {
   if(isBlank(doc))
     return [{from:1,to:1,text:"",marks:[]}];
   doc.nodesBetween(from,to,(node,pos,parent)=>{
+    if(node.type.name==="table" && from<=pos && to>=pos+node.nodeSize) return false;
     if(node.isAtom && !node.isText) return false;
     if(!node.isText || !parent || !["paragraph","heading"].includes(parent.type.name) ||
       node.marks.some(mark=>mark.type.name==="code")) return;
@@ -59,13 +63,97 @@ export function canInsert(doc:Node,pos:number) {
     !point.marks().some(m=>m.type.name==="code" && point.nodeAfter?.marks.some(mark=>mark.eq(m)));
 }
 
+// Only independent cell replacements can be split. Sorting, calculations
+// and structural changes depend on the order and contents of the whole grid.
+function cellReview(doc:Node,proposal:Proposal,patch:Patch):Review|undefined {
+  const op=proposal.ops?.[0],table=patch.tableBefore;
+  if(!table || proposal.ops?.length!==1 || op?.op!=="table") return;
+  const edits:Edit[]=[];
+  const {top=0,left=0}=proposal.source.cells??{};
+  for(const [id,step] of op.steps.entries()) {
+    if(step.action!=="set") return;
+    const r=top+step.row-1,c=left+step.column-1;
+    if(edits.some(e=>e.cell?.r===r && e.cell.c===c)) return;
+    const text=table.child(r).child(c).textContent;
+    if(text!==step.text) edits.push({...patch.range,id,cell:{r,c},offset:0,marks:[],draft:true,text,replacement:step.text});
+  }
+  if(edits.length) return {doc,proposal,patches:[patch],plan:patch,blocks:patch.blocks,edits};
+}
+
 export async function prepareProposal(doc:Node,proposal:Proposal):Promise<Review> {
+  if(proposal.ops) {
+    if(proposal.source.scope && proposal.source.from===proposal.source.to && !canInsert(doc,proposal.source.from))
+      throw new Error("Choose a paragraph");
+    const patches=await prepareOperations(doc,proposal.source,proposal.ops,isBlank(doc));
+    const preview=new Transform(doc);
+    for(const {range,blocks} of [...patches].reverse()) preview.replace(range.from,range.to,new Slice(blocks,0,0));
+    preview.doc.check();
+    const first=patches.find(p=>p.blocks.size)??patches[0];
+    const cells=cellReview(doc,proposal,first);
+    if(cells) return cells;
+    return {doc,proposal,patches,blocks:first.blocks,plan:first,edits:[{...first.range,id:0,offset:0,marks:[],draft:true,
+      text:"",replacement:patches.map(p=>p.summary).filter(Boolean).join(". ")}]};
+  }
   if(!proposal.structure) return prepareReview(doc,proposal);
   const plan=await buildPlan(doc,proposal.source,proposal.structure,isBlank(doc));
   return {doc,proposal,blocks:plan.blocks,plan,edits:[{...plan.range,id:0,offset:0,marks:[],draft:true,
     // A partial selection can have private text on both sides in plan.blocks.
     // Decisions enter chat history, so use only the candidate itself.
     text:"",replacement:proposal.draft!}]};
+}
+
+// ProseMirror reuses immutable nodes when a different paragraph changes.
+// Rebind request-local IDs only when the exact target nodes still exist.
+// Text equality alone could silently target a duplicate paragraph.
+export function rebaseProposal(review:Pick<Review,"doc"|"proposal">,current:Node,version:string):Proposal|undefined {
+  const {proposal,doc}=review;
+  const {source:old,ops,changes}=proposal;
+  if(!old.scope || old.from===old.to || proposal.parent || proposal.insert ||
+    (!ops && !changes.length) || isBlank(doc)) return;
+  const before=documentMap(doc,old);
+  const nodes=current.content.content;
+  const starts:number[]=[];
+  current.forEach((_,start)=>starts.push(start));
+  const locate=(i:number)=>{
+    const node=before[i]?.node;
+    if(!node) return -1;
+    const pos=nodes.indexOf(node);
+    return pos>=0 && nodes.lastIndexOf(node)===pos?pos:-1;
+  };
+  const source={...old,version,to:current.content.size};
+  if(proposal.passage) {
+    const first=locate(0);
+    if(first<0 || before.some((e,i)=>e.node!==nodes[first+i])) return;
+    const shift=starts[first]-before[0].start;
+    source.from+=shift;
+    source.to=old.to+shift;
+    return {...proposal,source};
+  }
+  if(old.from!==0 || old.to!==doc.content.size || old.cells) return;
+  if(ops) {
+    const updated:Operation[]=[];
+    for(const op of ops) {
+      if(op.op==="move" || op.op==="insert") return;
+      const start=Number(op.id.slice(1))-1;
+      const end="to" in op && op.to?Number(op.to.slice(1))-1:start;
+      const index=locate(start);
+      if(index<0 || before.slice(start,end+1).some((e,i)=>nodes[index+i]!==e.node)) return;
+      updated.push({...op,id:"b"+(index+1),...("to" in op && op.to?{to:"b"+(index+end-start+1)}:{})});
+    }
+    return {...proposal,ops:updated,source};
+  }
+  const spans=spansFor(doc,old),newSpans=spansFor(current,source);
+  const updated:Change[]=[];
+  for(const change of changes) {
+    const span=spans[change.id];
+    const i=doc.resolve(span.from).index(0),index=locate(i);
+    if(index<0) return;
+    const pos=starts[index]+span.from-before[i].start;
+    const id=newSpans.findIndex(s=>s.from===pos && s.text===change.before);
+    if(id<0) return;
+    updated.push({...change,id});
+  }
+  return {...proposal,changes:updated,source};
 }
 
 export function prepareReview(doc:Node,proposal:Proposal):Review {
@@ -219,8 +307,8 @@ function partsFor(text:string,replacement:string,proofread=false) {
 export function SavedDiff({proposal}:{proposal:Proposal}) {
   const [open,setOpen]=useState(false);
   return <details className="saved-diff" onToggle={e=>setOpen(e.currentTarget.open)}>
-    <summary>{proposal.structure?.placement==="format"?"View formatting":proposal.structure?"View source":proposal.draft && !proposal.insert ? "View draft" : "View changes"}</summary>
-    {open && (proposal.structure?<pre>{proposal.draft}</pre>:proposal.draft ? proposal.insert ? <ins>{proposal.draft}</ins> :
+    <summary>{proposal.ops?"View proposal":proposal.structure?.placement==="format"?"View formatting":proposal.structure?"View source":proposal.draft && !proposal.insert ? "View draft" : "View changes"}</summary>
+    {open && (proposal.ops || proposal.structure?<pre>{proposal.draft}</pre>:proposal.draft ? proposal.insert ? <ins>{proposal.draft}</ins> :
       <div className="assistant-prose"><Markdown skipHtml
         allowedElements={["p","strong","em","ol","ul","li","blockquote","code","br","h1","h2","h3"]}
         unwrapDisallowed>{proposal.draft}</Markdown></div> :
@@ -263,9 +351,53 @@ function previewContent(doc:Node,blocks:Fragment) {
   return result;
 }
 
-function preview({doc,edits,blocks,plan,proposal}:Review,mode:Mode,active:number):Preview {
+function preview({doc,edits,blocks,plan,proposal,patches}:Review,mode:Mode,active:number):Preview {
   const decorations:Decoration[]=[];
   const original=mode==="Original";
+  if(patches) {
+    if(original) return DecorationSet.empty;
+    for(const patch of patches) {
+      const {from,to}=patch.range;
+      const hide=isBlank(doc) || patch.style || (patch.blocks.size &&
+        (patch.inserted.from!==from || patch.inserted.to!==from+patch.blocks.size));
+      if(from!==to) doc.nodesBetween(from,to,(node,pos)=>{
+        const attrs=hide?{class:"ai-empty-source"}:{"data-edit":"0",class:node.isAtom?"ai-replaced-block":"ai-removed"};
+        decorations.push(Decoration.node(pos,pos+node.nodeSize,attrs));
+        return false;
+      });
+      if(patch.blocks.size) decorations.push(Decoration.widget(to,()=>{
+        const el=document.createElement("div");
+        if(edits.length===1) el.dataset.edit="0";
+        el.className="ai-added ai-draft ai-target";
+        el.setAttribute("aria-label",patch.summary);
+        el.append(previewContent(doc,patch.blocks));
+        if(patch.tableBefore) {
+          const before=patch.tableBefore,after=patch.blocks.firstChild!;
+          const layout=!before.sameMarkup(after);
+          el.querySelectorAll("tr").forEach((row,r)=>{
+            Array.from(row.cells).forEach((td,c)=>{
+              const old=before.maybeChild(r)?.maybeChild(c);
+              const cell=after.child(r).child(c);
+              if(!layout && old?.eq(cell)) return;
+              td.classList.add("ai-cell");
+              const i=edits.findIndex(e=>e.cell?.r===r && e.cell.c===c);
+              if(i>=0) {
+                td.dataset.edit=String(i);
+                td.classList.toggle("ai-current",i===active && edits.length>1);
+              }
+              if(!patch.reordered && old && old.textContent!==cell.textContent && old.textContent) {
+                const removed=document.createElement("del");
+                removed.textContent=old.textContent;
+                td.prepend(removed);
+              }
+            });
+          });
+        }
+        return el;
+      },{side:-1}));
+    }
+    return DecorationSet.create(doc,decorations);
+  }
   if(blocks) {
     if(original) return DecorationSet.empty;
     const blank=isBlank(doc);
@@ -319,9 +451,25 @@ function preview({doc,edits,blocks,plan,proposal}:Review,mode:Mode,active:number
 // available in the saved proposal, even after some changes were accepted.
 export function decide(editor:Editor,review:Review,accept:boolean,index:number|undefined,version:()=>string) {
   const {doc,edits,proposal,blocks}=review;
-  if(proposal.insert && !canInsert(doc,proposal.source.to)) throw new Error("Choose a paragraph");
+  if((proposal.insert || (proposal.ops && proposal.source.scope && proposal.source.from===proposal.source.to)) && !canInsert(doc,proposal.source.to)) throw new Error("Choose a paragraph");
   const selected=index===undefined ? edits : [edits[index]];
   const pending=index===undefined ? [] : edits.filter((_,i)=>i!==index);
+  const op=proposal.ops?.[0],patch=review.patches?.[0];
+  if(pending.length && selected[0].cell && op?.op==="table" && patch?.tableBefore) {
+    const {from,to}=patch.range;
+    const table=accept?updateTable(doc,patch.tableBefore,[op.steps[selected[0].id]],proposal.source.cells):patch.tableBefore;
+    const ops=[{...op,steps:pending.map(e=>op.steps[e.id])}];
+    const updated=updateTable(doc,table,ops[0].steps,proposal.source.cells);
+    if(accept) {
+      editor.view.dispatch(closeHistory(editor.state.tr.replaceWith(from,to,table).setMeta("preventAutolink",true)));
+      editor.view.dispatch(closeHistory(editor.state.tr));
+    }
+    const source={...proposal.source,version:version(),to:proposal.source.to+table.nodeSize-(to-from)};
+    return cellReview(editor.state.doc,{...proposal,ops,source,draft:operationText(ops)},{
+      ...patch,tableBefore:table,blocks:Fragment.from(updated),range:{from,to:from+table.nodeSize},
+      inserted:{from,to:from+updated.nodeSize},
+    })!;
+  }
   if(!accept) return {...review,edits:pending};
 
   const {schema,tr}=editor.state;
@@ -335,7 +483,9 @@ export function decide(editor:Editor,review:Review,accept:boolean,index:number|u
       const paragraphs=blocks ?? Fragment.fromArray(replacement.split("\n").map(line=>
         schema.nodes.paragraph.create(proposal.insert?doc.resolve(from).parent.attrs:blank?doc.firstChild?.attrs:null,
           line?schema.text(line,marks):undefined)));
-      if(review.plan) tr.replace(from,to,new Slice(review.plan.blocks,0,0));
+      if(review.patches) {
+        for(const patch of [...review.patches].reverse()) tr.replace(patch.range.from,patch.range.to,new Slice(patch.blocks,0,0));
+      } else if(review.plan) tr.replace(from,to,new Slice(review.plan.blocks,0,0));
       else if(proposal.insert) tr.replace(from,from,new Slice(paragraphs,1,1));
       else tr.replaceWith(blank?0:from,doc.content.size,paragraphs);
     } else {
@@ -347,7 +497,7 @@ export function decide(editor:Editor,review:Review,accept:boolean,index:number|u
   }
   const first=selected[0];
   // Lists and quotes end outside their last text block.
-  tr.setSelection(review.plan ? Selection.near(tr.doc.resolve(review.plan.inserted.to),-1) :
+  tr.setSelection(review.plan ? Selection.near(tr.doc.resolve(review.patches ? tr.mapping.map(review.plan.range.from,1) : review.plan.inserted.to),-1) :
     first.draft && !proposal.insert ? Selection.atEnd(tr.doc) :
     TextSelection.create(tr.doc,tr.mapping.map(first.to)));
   editor.view.dispatch(tr.scrollIntoView());
@@ -358,7 +508,7 @@ export function decide(editor:Editor,review:Review,accept:boolean,index:number|u
   // the beginning of the next, which share a ProseMirror position.
   const remaining=pending.map(edit=>edit.from<first.to || (edit.from===first.to && edit.id<first.id) ? edit : {...edit,
     from:edit.from+delta,to:edit.to+delta,offset:edit.offset+(edit.id===first.id?delta:0)});
-  return {doc:editor.state.doc,edits:remaining,proposal:{source,passage:proposal.passage,proofread:proposal.proofread,changes:[...changes.values()].filter(c=>c.before!==c.text)}};
+  return {doc:editor.state.doc,edits:remaining,proposal:{source,parent:proposal.parent,passage:proposal.passage,proofread:proposal.proofread,changes:[...changes.values()].filter(c=>c.before!==c.text)}};
 }
 
 export function ReviewBar({editor,review,finish,refine,busy,undoDecision}:{
@@ -425,12 +575,14 @@ export function ReviewBar({editor,review,finish,refine,busy,undoDecision}:{
   },[editor,review,index,mode]);
   useLayoutEffect(()=>{
     if(editor.isDestroyed) return;
-    const change=editor.view.dom.querySelector<HTMLElement>('[data-edit="'+index+'"]');
+    const cell=editor.view.dom.querySelector<HTMLElement>('.ai-cell[data-edit="'+index+'"]');
+    if(cell) cell.scrollIntoView({block:"nearest",inline:"nearest"});
+    const change=cell??editor.view.dom.querySelector<HTMLElement>('.ai-target')??editor.view.dom.querySelector<HTMLElement>('[data-edit="'+index+'"]');
     const pane=editor.view.dom.closest(".write-pane");
     if(!pane) return;
     // Original mode has no widget for newly inserted text.
     const line=change?.offsetWidth ? change.getBoundingClientRect() : editor.view.coordsAtPos(review.edits[index].from);
-    if(review.edits[index].draft && mode!=="Original") {
+    if(!cell && review.edits[index].draft && mode!=="Original") {
       pane.scrollTop+=line.top-pane.getBoundingClientRect().top-24;
       return;
     }
@@ -458,7 +610,7 @@ export function ReviewBar({editor,review,finish,refine,busy,undoDecision}:{
     {!firstDraft && <button className="review-compare" aria-pressed={mode==="Original"}
       title={mode==="Proposed"?"Show original":"Show suggestion"} aria-label={mode==="Proposed"?"Show original":"Show suggestion"}
       onClick={()=>setMode(mode==="Proposed"?"Original":"Proposed")}>
-      {mode==="Proposed"?<History size={16}/>:<Sparkles size={16}/>}
+      {mode==="Proposed"?<Eye size={16}/>:<Sparkles size={16}/>}
     </button>}
     {count>1 && <button className="review-count" aria-label="Review individual changes" aria-expanded={expanded}
       onClick={()=>expand(!expanded)}>{index+1}/{count}{expanded?<ChevronUp size={13}/>:<ChevronDown size={13}/>}</button>}

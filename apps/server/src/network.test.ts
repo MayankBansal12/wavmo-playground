@@ -562,63 +562,198 @@ test("restoring the original title retains the revised body without repeating th
 	expect(result).toMatchObject({changes:[{id:1,text:"Wordy."}]});
 });
 
-const chart = {type:"diagram", text:"flowchart TD\nA[Draft] --> B[Review]"};
-const structure = {kind:"blocks",explanation:"This shows the steps.",blocks:[chart]};
+const chart = {type:"diagram" as const,text:"flowchart TD\nA[Draft] --> B[Review]"};
+const lesson={
+  ...request,editable:["Title","Example","Python"],
+  targets:[{type:"h1",content:[0]},{type:"paragraph",content:[1]},{type:"h2",content:[2]}],
+};
+const proposal=(...ops:unknown[])=>({kind:"proposal",ops});
+const insert={op:"insert" as const,after:"b2",blocks:[chart]};
 
-test("one DeepSeek call for a structured proposal, with server-controlled placement",async()=>{
-	const calls=fixture(structure);
-	const text={...request,structure:"replace" as const,selection:true};
-	for(const userPrompt of ["Draw a flowchart", "Visualize this", "Can you draw a diagram?", "Explain this with a diagram"]) {
-		expect(await runWritingWorkflow({...text,userPrompt})).toMatchObject({...structure,placement:"after"});
-	}
-	expect(calls).toHaveLength(4);
-	expect(calls[0]?.body.messages[0]?.content).toContain("flowchart");
-	expect(JSON.parse(calls[0]!.body.messages[1]!.content)).toMatchObject({currentDocument:request.currentDocument,editable:[]});
-	expect(await runWritingWorkflow({...text,userPrompt:"Turn this into a flowchart"})).toMatchObject({placement:"replace"});
-	expect(await runWritingWorkflow({...text,blockKind:"diagram",userPrompt:"Make it simpler"})).toMatchObject({placement:"replace"});
+test("one model call can target the middle of the authorized document regardless of phrasing",async()=>{
+  const calls=fixture(proposal(insert));
+  for(const userPrompt of ["Under the example add a diagram", "Visualize this before Python", "Incluye un diagrama aquí"]) {
+    expect(await runWritingWorkflow({...lesson,userPrompt})).toMatchObject(proposal(insert));
+  }
+  expect(calls).toHaveLength(3);
+  const body=JSON.parse(calls[0]!.body.messages[1]!.content);
+  expect(body.document).toEqual(lesson.targets.map((item,i)=>({id:"b"+(i+1),...item})));
+  expect(body.editable).toEqual(lesson.editable.map((text,id)=>({id,text})));
+  expect(body.currentDocument).toBeUndefined();
+  expect(calls[0]!.body.messages[0]!.content).toContain("flowchart");
 });
 
-test("structured refinement remains in place, including on an empty page",async()=>{
-	const calls=fixture(structure);
-	const userPrompt="Simplify it";
-	const refining={kind:"blocks" as const,blocks:[{type:"diagram" as const,text:chart.text}],placement:"after" as const};
-	expect(await runWritingWorkflow({userPrompt,refining,editable:[],structure:"after"})).toMatchObject({placement:"after"});
-	expect(JSON.parse(calls[0]!.body.messages[1]!.content).refining).toEqual(refining);
-	fixture({kind:"answer",text:"It has two steps."});
-	expect(await runWritingWorkflow({userPrompt:"Why this diagram?",refining,structure:"after"})).toMatchObject({kind:"answer"});
+test("pending material can be retargeted or discussed without editing",async()=>{
+  const refining={kind:"proposal" as const,ops:[insert]};
+  const moved=proposal({...insert,after:"b1"});
+  const calls=fixture(moved);
+  expect(await runWritingWorkflow({...lesson,userPrompt:"Move it above the example",refining})).toMatchObject(moved);
+  expect(JSON.parse(calls[0]!.body.messages[1]!.content).refining).toEqual(refining);
+  fixture({kind:"answer",text:"It has two steps."});
+  expect(await runWritingWorkflow({...lesson,userPrompt:"Why this diagram?",refining})).toMatchObject({kind:"answer"});
 });
 
-test("only structured formatting operations can change appearance",async()=>{
-	const input={...request,structure:"replace" as const,userPrompt:"Highlight this in yellow"};
-	fixture({...structure,blocks:[{type:"format",highlight:"Yellow",bold:true}]});
-	expect(await runWritingWorkflow(input)).toMatchObject({placement:"format"});
-	for(const invalid of [structure,{...structure,blocks:[{type:"format",ink:"url(bad)"}]},
-		{...structure,blocks:[{type:"format",bold:true,text:"rewrite"}]}]) {
-		fixture(invalid);
-		await expect(runWritingWorkflow(input)).rejects.toThrow();
-	}
+test("mixed changes can include structure, movement, wording and allowlisted formatting",async()=>{
+  const mixed=proposal({op:"format",id:"b1",highlight:"Yellow",bold:true},
+    {op:"edit",id:"b2",text:"Example with $x$"},{op:"move",id:"b3",after:"start"});
+  fixture(mixed);
+  expect(await runWritingWorkflow(lesson)).toMatchObject(mixed);
+  for(const invalid of [{ink:"url(bad)"},{bold:true,text:"rewrite"},{heading:4}]) {
+    fixture(proposal({op:"format",id:"b1",...invalid}));
+    await expect(runWritingWorkflow(lesson)).rejects.toThrow();
+  }
 });
 
 test("block proposals cannot bypass consent, cursor, read-only or validation limits",async()=>{
-	fixture(structure);
-	for(const userPrompt of ["Turn this into a diagram","How would I draw a diagram?","Draw this. Feedback only."]) {
-		expect(await runWritingWorkflow({...request,userPrompt,structure:"after"})).toMatchObject({kind:"answer"});
-	}
-	await expect(runWritingWorkflow({userPrompt:"Draw a diagram",structure:"after",cursor:{before:"A",after:""}})).rejects.toThrow();
-	for(const invalid of [
-		{...structure,placement:"replace"},{...structure,blocks:[{type:"html",text:"<script>"}]},
-		{...structure,blocks:[{...chart,svg:"<svg>"}]},{...structure,blocks:[]},
-		{...structure,blocks:Array(4).fill(chart)}, {...structure,blocks:[{type:"math",text:"x".repeat(2001)}]},
-	]) {
-		fixture(invalid);
-		await expect(runWritingWorkflow({userPrompt:"Draw a diagram",structure:"after"})).rejects.toThrow();
-	}
+  fixture(proposal(insert));
+  for(const userPrompt of ["Draw a diagram. Feedback only.","Don't change anything, just comment."]) {
+    expect(await runWritingWorkflow({...lesson,userPrompt})).toMatchObject({kind:"answer"});
+  }
+  const cursor={before:"A",after:"B"};
+  await expect(runWritingWorkflow({...lesson,cursor})).rejects.toThrow();
+  await expect(runWritingWorkflow({...lesson,targets:[]})).rejects.toThrow();
+  fixture(proposal({...insert,after:"cursor"}));
+  expect(await runWritingWorkflow({userPrompt:"Add a diagram here",targets:[],cursor})).toMatchObject({kind:"proposal"});
+  await expect(runWritingWorkflow(lesson)).rejects.toThrow();
+  for(const invalid of [
+    {...insert,placement:"replace"},{...insert,blocks:[{type:"html",text:"<script>"}]},
+    {...insert,blocks:[{...chart,svg:"<svg>"}]},{...insert,blocks:[]},
+    {...insert,blocks:Array(4).fill(chart)}, {...insert,blocks:[{type:"math",text:"x".repeat(2001)}]},
+    {...insert,after:"b4"},{op:"replace",id:"b2",to:"b1",blocks:[]},{op:"edit",id:"b0",text:"No"},
+  ]) {
+    fixture(proposal(invalid));
+    await expect(runWritingWorkflow(lesson)).rejects.toThrow();
+  }
 });
 
-test("a new technical lesson may use native blocks without a second call or replacing the reference", async()=>{
-	const calls=fixture(structure);
-	expect(await runWritingWorkflow({...request,userPrompt:"Write a lesson about publishing",structure:"replace"})).toMatchObject({placement:"after"});
+test("new documents and selected drawings have distinct valid targets",async()=>{
+  const draft=proposal({...insert,after:"end",blocks:[{type:"markdown",text:"# Publishing"},chart]});
+  const calls=fixture(draft);
+  expect(await runWritingWorkflow({userPrompt:"Write a lesson",targets:[],reference:"A reference."})).toMatchObject(draft);
+  expect(calls).toHaveLength(1);
+  const replacement=proposal({op:"replace",id:"b1",blocks:[chart]});
+  fixture(replacement);
+  expect(await runWritingWorkflow({userPrompt:"Add another step",selection:true,editable:[],
+    targets:[{type:"diagram",content:[chart.text]}]})).toMatchObject(replacement);
+});
+
+test("outline, critique, proofreading and a direct answer remain available on the same snapshot",async()=>{
+  for(const result of [
+    {kind:"answer",text:"1. Title"},
+    {kind:"review",text:"Be clearer.",notes:[{id:1,quote:"Example",comment:"Give a concrete value."}]},
+    {kind:"proofread",changes:[{id:1,text:"Example."}]},
+    {kind:"answer",text:"Yes."}
+  ]) {
+    fixture(result);
+    expect(await runWritingWorkflow(lesson)).toMatchObject(result);
+  }
+});
+
+test("review comments resolve unique quotes without trusting model indices",async()=>{
+  fixture({kind:"review",text:"Clarify the ask.",notes:[
+    {quote:"Example",comment:"Give a number."},
+    {id:1,quote:"Python",comment:"Name the version."},
+    {id:"b1",quote:"Title",comment:"Be specific."},
+    {quote:"invented",comment:"No."},
+  ]});
+  const result=await runWritingWorkflow(lesson);
+  expect("notes" in result && result.notes?.map(n=>n.id)).toEqual([1,2,0]);
+  fixture({kind:"review",text:"Check it.",notes:[{quote:"Title",comment:"Which one?"}]});
+  expect(await runWritingWorkflow({...lesson,editable:["Title","Title","Python"]})).toEqual({kind:"review",text:"Check it."});
+});
+
+test("only an explicitly blank page collapses a missing block anchor to the empty boundary",async()=>{
+  fixture(proposal(insert));
+  const input={userPrompt:"Put that outline on the page",targets:[],editable:[""]};
+  expect(await runWritingWorkflow({...input,blank:true})).toMatchObject(proposal({...insert,after:"end"}));
+  await expect(runWritingWorkflow(input)).rejects.toThrow();
+});
+
+test("review shortcuts never offer invented costs, preserve feedback and allow grounded wording",async()=>{
+  const quote="Tools can be borrowed or something.";
+  const input={...lesson,editable:[quote,"It fixes everything.","Cost: £13."]};
+  fixture({kind:"review",text:"Be specific.",notes:[
+    {quote,comment:"Which tools?",replacement:"A circular saw will cost $60."},
+    {quote:"It fixes everything.",comment:"Qualify this.",replacement:"It could help."},
+    {quote:"Cost: £13.",comment:"Make it a sentence.",replacement:"It costs £13."},
+  ]});
+  const result=await runWritingWorkflow(input);
+  expect("notes" in result && result.notes?.map(n=>n.replacement)).toEqual([undefined,"It could help.","It costs £13."]);
+});
+
+test("vision uses the same completion and labels pixels without duplicating them in the text",async()=>{
+	const {chatRequest}=await import("./network");
+	const calls=fixture({kind:"answer",text:"A drawing."});
+	const data="data:image/jpeg;base64,/9j/4ADA/9k=";
+	const input=chatRequest.parse({
+		userPrompt:"What did I draw?",targets:[{type:"protectedDrawing",content:["[Drawing]"]}],
+		visuals:[{source:"b1",data},{source:"upload",data}],
+	});
+	await runWritingWorkflow(input);
 	expect(calls).toHaveLength(1);
-	fixture({text:"A quiet evening."});
-	expect(await runWritingWorkflow({userPrompt:"Write a story",structure:"after"})).toMatchObject({kind:"draft"});
+	const message:unknown=calls[0]!.body.messages[1]!.content;
+	expect(message).toEqual([{type:"text",text:expect.any(String)},
+		{type:"image_url",image_url:{url:data}},{type:"image_url",image_url:{url:data}}]);
+	const text=(message as {text:string}[])[0]!.text;
+	expect(JSON.parse(text).visuals).toEqual(["b1","upload"]);
+	expect(text).not.toContain("base64");
+});
+
+test("visual limits and scope checks reject URLs, hidden targets and duplicate sources",async()=>{
+	const {chatRequest,fitsRequest}=await import("./network");
+	const data="data:image/jpeg;base64,/9j/4ADA/9k=";
+	const visual={source:"b1",data};
+	const input={userPrompt:"What is this?",targets:[{type:"image",content:[]}],visuals:[visual]};
+	for(const invalid of ["https://invalid.invalid/image.jpg","data:image/svg+xml;base64,/9j/4ADA/9k=",
+		"data:image/jpeg;base64,/9j/4ADA","data:image/jpeg;base64,/9j/"+("A".repeat(512000))+"/9k="])
+		expect(chatRequest.safeParse({...input,visuals:[{source:"upload",data:invalid}]}).success).toBe(false);
+	expect(chatRequest.safeParse({...input,visuals:Array(5).fill(visual)}).success).toBe(false);
+	expect(fitsRequest(input)).toBe(true);
+	expect(fitsRequest({...input,targets:[]})).toBe(false);
+	expect(fitsRequest({...input,targets:[{type:"paragraph",content:[]}]})).toBe(false);
+	expect(fitsRequest({...input,cursor:{before:"",after:""}})).toBe(false);
+	expect(fitsRequest({...input,visuals:[visual,visual]})).toBe(false);
+	expect(fitsRequest({...input,visuals:[{source:"screen",data},{source:"upload",data}]})).toBe(false);
+	expect(fitsRequest({...input,editable:["अ".repeat(40000)]})).toBe(false);
+});
+
+test("plain visual advice stays in chat and incomplete proposals are never applied",async()=>{
+	const input={userPrompt:"Any advice?",targets:[],visuals:[{source:"page",data:"data:image/jpeg;base64,/9j/4ADA/9k="}]};
+	const text="Give the drawing more room.";
+	const calls=fixture(text);
+	expect(await runWritingWorkflow(input)).toEqual({kind:"answer",text});
+	expect(calls[0]?.body).toMatchObject({response_format:{type:"json_object"}});
+	fixture('{"kind":"proposal","ops":[');
+	await expect(runWritingWorkflow(input)).rejects.toThrow();
+});
+
+test("one request can create a native table or edit a scoped grid",async()=>{
+  const rows=[["Item","Count"],["Pens","12"]];
+  const create=proposal({op:"insert",after:"end",blocks:[{type:"table",rows,steps:[{action:"summary",method:"sum",columns:[2]}]}]});
+  const calls=fixture(create);
+  expect(await runWritingWorkflow({userPrompt:"Make an inventory table",blank:true,targets:[],editable:[""]})).toMatchObject(create);
+  expect(calls).toHaveLength(1);
+  const edit=proposal({op:"table",id:"b1",steps:[{action:"set",row:1,column:1,text:"7"}]});
+  const edits=fixture(edit);
+  const target={type:"table",content:[],rows:[["12"]],partial:true};
+  expect(await runWritingWorkflow({userPrompt:"Change this to 7",targets:[target],editable:[]})).toMatchObject(edit);
+  expect(edits).toHaveLength(1);
+  expect(JSON.parse(edits[0]!.body.messages.at(-1)!.content).document).toEqual([{...target,id:"b1"}]);
+});
+
+test("table operations reject invalid grids, wrong targets and structural changes to a selection",async()=>{
+  const {chatRequest}=await import("./network");
+  const input={userPrompt:"Change the table",targets:[{type:"table",rows:[["a","b"]],content:[],partial:true}],editable:[]};
+  for(const rows of [[["a"],["b","c"]],[Array(25).fill("a")],Array(100).fill(Array(16).fill("x"))]) {
+    expect(chatRequest.safeParse({...input,targets:[{type:"table",content:[],rows}]}).success).toBe(false);
+    fixture(proposal({op:"insert",after:"end",blocks:[{type:"table",rows}]}));
+    await expect(runWritingWorkflow({...input,targets:[]})).rejects.toThrow();
+  }
+  for(const step of [{action:"transpose"},{action:"deleteColumn",column:1},{action:"set",row:0,column:1,text:"x"}]) {
+    fixture(proposal({op:"table",id:"b1",steps:[step]}));
+    await expect(runWritingWorkflow(input)).rejects.toThrow();
+  }
+  fixture(proposal({op:"table",id:"b1",steps:[{action:"style",bold:true}]}));
+  await expect(runWritingWorkflow(lesson)).rejects.toThrow();
+  expect(await runWritingWorkflow({...input,readOnly:true})).toMatchObject({kind:"answer"});
 });

@@ -67,3 +67,14 @@
 .reply :is(.suggestion-summary,.suggestion-glimpse) + .suggestion-label {
   margin-top:7px; color:var(--muted); font-size:12px; font-weight:450;
 }
+
+.snapshot-chip>button:first-child { display:flex; align-items:center; gap:9px; font-size:13px; background:none; border:0; }
+.visual-notice { color:var(--muted); line-height:1.5; font-size:12px; display:block; margin:4px 0 7px; }
+.snapshot-chip { margin-bottom:8px; color:var(--muted); }
+.snapshot-chip>button:first-child { padding:0; }
+.snapshot-chip>button:first-child:hover { color:var(--accent); }
+.snapshot-chip button img { border:1px solid var(--line); background:white; border-radius:7px; width:55px; height:40px; object-fit:contain; }
+.snapshot-chip .bare-icon { margin-left:auto; }
+.snapshot-chip dialog { border:none; border-radius:16px; background:var(--panel); color:var(--text); padding:8px; }
+.snapshot-chip dialog::backdrop { background:#0008; }
+.snapshot-chip dialog img { display:block; max-width:85vw; max-height:80dvh; }

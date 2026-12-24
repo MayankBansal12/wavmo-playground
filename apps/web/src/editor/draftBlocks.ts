@@ -25,6 +25,11 @@ export function checkedLatex(text:string,display:boolean) {
   } catch { throw new BlockError("I couldn’t render an equation. Try a simpler formula. Your document is unchanged."); }
 }
 
+const inlineMath=/`[^`\n]*`|(?<![\\$])\$([^$\s](?:[^$\n]*[^$\s])?)\$(?![\d$])/gu;
+export function hasInlineMath(text:string) {
+  return Array.from(text.matchAll(inlineMath)).some(match=>!!match[1]);
+}
+
 export function draftBlocks(doc:Node,text:string,blank:boolean,structured=false) {
   const schema=doc.type.schema;
   const attrs=blank ? doc.firstChild?.attrs : null;
@@ -32,7 +37,7 @@ export function draftBlocks(doc:Node,text:string,blank:boolean,structured=false)
   const formulas:string[]=[];
   if(structured) {
     if(/[\uE000\uE001]/.test(text)) throw new BlockError("Unsupported characters in the proposal.");
-    text=text.replace(/`[^`\n]*`|(?<![\\$])\$([^$\s](?:[^$\n]*[^$\s])?)\$(?![\d$])/gu,(match,tex)=>{
+    text=text.replace(inlineMath,(match,tex)=>{
       if(!tex) return match;
       return "\uE000"+(formulas.push(checkedLatex(tex,false))-1)+"\uE001";
     });
