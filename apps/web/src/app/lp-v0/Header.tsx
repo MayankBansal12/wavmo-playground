@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { containMenus } from "./menu";
 import { goTo } from "./navigation";
+import { Ink } from "@/components/Ink";
 import { Wordmark, Arrow } from "./Wordmark";
 import styles from "./header.module.css";
 
@@ -40,7 +41,7 @@ export function Header() {
   },[]);
   return (
     <header className={styles.header} data-shown={shown} data-position={position} inert={!shown}>
-      <a href="#top" onClick={e=>{e.preventDefault();goTo("top")}} aria-label="wavmo home"><Wordmark/></a>
+      <a href="#top" onClick={e=>{e.preventDefault();goTo("top")}} aria-label="inkwrite home"><Ink size={24}/><Wordmark/></a>
       <a href="/playground">start writing <Arrow/></a>
     </header>
   );

@@ -29,7 +29,7 @@ export const growthWidget = `<style>
 export const sampleDoc: JSONContent = {
   type: "doc",
   content: [
-    h(1, "Welcome to Wavmo"),
+    h(1, "Welcome to Inkwrite"),
     p(text("A calm place to write. Everything on this page is editable, so try things here.")),
     h(2, "Write the way you think"),
     {
@@ -39,7 +39,7 @@ export const sampleDoc: JSONContent = {
         li(text("Type "), text("/", "code"), text(" to add tables, math, drawings, images, code and HTML.")),
         li(text("Select text to change its font or size, make it "), text("bold", "bold"), text(", "), text("italic", "italic"), text(" or a link.")),
         li(text("Click the document title to rename it, or open the grid to find your other documents.")),
-        li(text("Start fresh any time from the "), text("Wavmo", "bold"), text(" menu, top left.")),
+        li(text("Start fresh any time from the "), text("Inkwrite", "bold"), text(" menu, top left.")),
       ],
     },
     h(2, "Math"),

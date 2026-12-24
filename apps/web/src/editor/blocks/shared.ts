@@ -101,7 +101,7 @@ export function setBlockAttrs(editor: Editor, pos: number, attrs: Record<string,
 }
 
 // Enter on a selected block opens its editor.
-const EDIT_EVENT = "wavmo:edit";
+const EDIT_EVENT = "inkwrite:edit";
 
 export function editSelectedNode(editor: Editor, typeName: string) {
   const { selection } = editor.state;
@@ -149,7 +149,7 @@ export function useSourceBackup(editor:Editor, getPos:()=>number|undefined, key:
       if(!node || node.attrs[key]===value.trim()) return;
       checkpointAttrs(event, editor, pos, { [key]: value.trim() });
     };
-    window.addEventListener("wavmo:checkpoint",save);
-    return ()=>window.removeEventListener("wavmo:checkpoint",save);
+    window.addEventListener("inkwrite:checkpoint",save);
+    return ()=>window.removeEventListener("inkwrite:checkpoint",save);
   },[editor,getPos,key,value]);
 }

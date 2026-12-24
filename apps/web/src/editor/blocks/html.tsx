@@ -13,8 +13,8 @@ export function Embed({ html }: { html: string }) {
   const [height, setHeight] = useState(120);
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
-      if (e.source === frame.current?.contentWindow && typeof e.data?.wavmoEmbedHeight === "number") {
-        setHeight(Math.min(e.data.wavmoEmbedHeight, MAX_EMBED_HEIGHT));
+      if (e.source === frame.current?.contentWindow && typeof e.data?.inkwriteEmbedHeight === "number") {
+        setHeight(Math.min(e.data.inkwriteEmbedHeight, MAX_EMBED_HEIGHT));
       }
     };
     window.addEventListener("message", onMessage);

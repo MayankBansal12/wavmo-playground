@@ -2,6 +2,7 @@ import type { JSONContent } from "@tiptap/react";
 // A tiny key-value store on IndexedDB: documents with images and drawings
 // quickly outgrow localStorage's few megabytes.
 const db = new Promise<IDBDatabase>((resolve, reject) => {
+  // Keep the original database name so existing documents and history stay accessible.
   const req = indexedDB.open("wavmo-editor", 1);
   req.onupgradeneeded = () => req.result.createObjectStore("kv");
   req.onsuccess = () => resolve(req.result);

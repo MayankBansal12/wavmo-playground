@@ -203,8 +203,8 @@ export function Open({ instance }: { instance: RefObject<Instance | null> }) {
       window.location.assign("/playground");
     } catch {
       setBusy(false);
-      window.alert("Wavmo couldn't save this document. Check that browser storage is enabled and try again.");
+      window.alert("Inkwrite couldn't save this document. Check that browser storage is enabled and try again.");
     }
   }
-  return <button className={styles.open} disabled={busy} onClick={open}>open in wavmo <Arrow /></button>;
+  return <button className={styles.open} disabled={busy} onClick={open}>open in inkwrite <Arrow /></button>;
 }

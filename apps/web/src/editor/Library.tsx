@@ -228,7 +228,7 @@ export function Library({theme,current,activeDoc,currentName,navigate,openMatch,
   const newDoc = () => void navigate(undefined,undefined,folder||undefined);
   return <div className="library">
     <header className="shelf-bar">
-      <button title="Back to writing" aria-label="Back to document" onClick={back}><ArrowLeft size={16}/><span className="wavmo-mark"/><span>{currentName}</span></button>
+      <button title="Back to writing" aria-label="Back to document" onClick={back}><ArrowLeft size={16}/><span className="inkwrite-mark"/><span>{currentName}</span></button>
       <label><Search size={16}/><input type="search" aria-label="Search documents" placeholder="Search" value={query}
         ref={searchBox} onChange={e=>search(e.target.value)}
         onKeyDown={e=>{

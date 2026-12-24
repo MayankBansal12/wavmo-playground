@@ -16,7 +16,7 @@ export function syncTextSelection(editor: Editor | null) {
   }
 }
 
-export const LINK_EVENT = "wavmo:link";
+export const LINK_EVENT = "inkwrite:link";
 
 // Ctrl/Cmd+K opens the link box for the selected text, and typing
 // [text](url) turns into a link, as in Markdown.

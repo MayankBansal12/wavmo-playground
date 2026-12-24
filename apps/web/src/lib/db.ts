@@ -22,12 +22,12 @@ type ChatRow = {
 	updatedAt: number;
 };
 
-class WavmoDB extends Dexie {
+class InkwriteDB extends Dexie {
 	document!: Table<DocumentRow, "current">;
 	chat!: Table<ChatRow, "current">;
 
 	constructor() {
-		super("wavmo");
+		super("wavmo"); // Keep the original browser database for existing users.
 		this.version(1).stores({
 			document: "id",
 			chat: "id",
@@ -35,14 +35,14 @@ class WavmoDB extends Dexie {
 	}
 }
 
-let _db: WavmoDB | null = null;
+let _db: InkwriteDB | null = null;
 
-function getDB(): WavmoDB {
+function getDB(): InkwriteDB {
 	if (typeof window === "undefined") {
-		throw new Error("WavmoDB is only available in the browser");
+		throw new Error("InkwriteDB is only available in the browser");
 	}
 	if (!_db) {
-		_db = new WavmoDB();
+		_db = new InkwriteDB();
 	}
 	return _db;
 }

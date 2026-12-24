@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 const Workspace = dynamic(() => import("@/editor/App").then(module => module.App), {
   ssr: false,
   loading: () => <div className="starting-page" role="status" aria-label="Opening document">
-    <span className="wavmo-mark"/><i/><i/>
+    <span className="inkwrite-mark"/><i/><i/>
   </div>,
 });
 

@@ -6,9 +6,7 @@ import { flushSync } from "react-dom";
 import type { Editor as Instance } from "@tiptap/react";
 import { Footer } from "./Footer";
 import player from "./player.module.css";
-import Image from "next/image";
 import { Character } from "./Character";
-import pool from "./pool.webp";
 import { Ambient } from "./Ambient";
 import { useGaze } from "./gaze";
 import { soon } from "./soon";
@@ -61,16 +59,15 @@ function Takeaway(){
       {!live && <textarea ref={field} className={turn.initial} aria-label="Your draft" placeholder="Start with anything…"/>}
       {loaded && <loaded.Draft field={field} instance={instance} shown={live} takeOver={takeOver}/>}
     </div>
-    {loaded && live ? <loaded.Open instance={instance}/> : <button className={turn.open} disabled>open in wavmo <Arrow/></button>}
+    {loaded && live ? <loaded.Open instance={instance}/> : <button className={turn.open} disabled>open in inkwrite <Arrow/></button>}
   </>;
 }
 
-function Pair() {
-  const pair=useRef<HTMLDivElement>(null);
-  useGaze(pair);
-  return <div ref={pair} className={styles.pair} aria-hidden="true">
+function DeskInk() {
+  const mascot=useRef<HTMLDivElement>(null);
+  useGaze(mascot);
+  return <div ref={mascot} className={styles.mascot} aria-hidden="true">
     <Character />
-    <div><Image alt="" src={pool} unoptimized /><Character orb /></div>
   </div>;
 }
 export function Ending() {
@@ -81,7 +78,7 @@ export function Ending() {
       <div className={styles.note}>
         <p>I love writing, but I haven't been writing much lately. When I open editor online I found myself staring at the blank page and that made me want to write less.</p>
         <p>I could never really find an editor that made me want to write more so built my own.</p>
-        <p>If you feel the need to brain dump your thoughts or write a big research paper or a work document - Wavmo could be a place to start.</p>
+        <p>If you feel the need to brain dump your thoughts or write a big research paper or a work document - Inkwrite could be a place to start.</p>
         <p>— Mayank</p>
       </div>
     </section>
@@ -95,7 +92,7 @@ export function Ending() {
         <button type="button" data-start={name} aria-pressed="false" suppressHydrationWarning>{starterLabels[name]}</button>
         {i===0?", ":i===1?" or ":"."}
       </span>)}</p>
-      <div className={turn.turn}><Pair /><Takeaway /></div>
+      <div className={turn.turn}><DeskInk /><Takeaway /></div>
     </section>
     <Footer/>
   </>;

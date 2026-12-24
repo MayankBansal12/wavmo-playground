@@ -1,9 +1,9 @@
 import { useId } from "react";
-import cast from "./cast.json";
+import ink from "@/components/ink.json";
 
-export function Character({ orb = false, hero = false }: { orb?: boolean; hero?:boolean }) {
-  const { width, height, cut, cx, cy, gap } = cast[Number(orb)];
-  const size = hero ? 4.6 : orb ? 5.8 : 9;
+export function Character({ hero = false }: { hero?: boolean }) {
+  const { width, height, cut, cx, cy, gap } = ink;
+  const size = hero ? 4.6 : 6;
   const id = useId();
   return (
     <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true"
@@ -18,10 +18,10 @@ export function Character({ orb = false, hero = false }: { orb?: boolean; hero?:
           <feComposite in2="paper" operator="arithmetic" k2=".25" k3=".88"/>
         </filter>
       </defs>
-      <path d={cut} filter={`url(#${id})`} fill={orb ? "var(--marigold)" : "var(--ink)"} />
+      <path d={cut} filter={`url(#${id})`} fill="var(--ink)" />
       {/* The outer group looks toward the pointer (gaze.ts); the inner one blinks. */}
       <g data-gaze>
-        <g data-eyes fill={orb ? "var(--ink)" : "var(--paper)"}>
+        <g data-eyes fill="var(--paper)">
           {[cx, cx + gap].map(x => <ellipse key={x} cx={x} cy={cy} rx={size} ry={size * 1.35} />)}
         </g>
       </g>

@@ -6,30 +6,18 @@
 .note p { margin:0; }
 .note p+p { margin-top:18px; }
 .note p:last-child { font:26px/36px Kalam,cursive; margin-top:24px; }
-.pair {
+.mascot {
   --size:72px;
   position:absolute;
   bottom:100%;
   left:36px;
-  right:36px;
   display:flex;
   align-items:end;
-  justify-content:space-between;
   pointer-events:none;
 }
-.pair > svg { height:var(--size); width:auto; overflow:visible; }
-.pair > svg > path { stroke:#fff6df; stroke-width:4.375px; vector-effect:none; stroke-linejoin:round; }
-.pair div { position:relative; padding-bottom:calc(var(--size)*.125); }
-.pair div svg { display:block; width:auto; height:calc(var(--size)*.5); filter:drop-shadow(0 0 9px #ffd77a99); }
-.pair img {
-  position:absolute;
-  left:50%;
-  top:100%;
-  translate:-50% -50%;
-  width:200%;
-  height:auto;
-}
+.mascot > svg { height:var(--size); width:auto; overflow:visible; }
+.mascot > svg > path { stroke:#fff6df; stroke-width:4.375px; vector-effect:none; stroke-linejoin:round; }
 @media (max-width:600px) {
   .note { font:17px/29px Lora,serif; }
-  .pair { left:20px; right:20px; }
+  .mascot { left:20px; }
 }

@@ -3,7 +3,7 @@ import { Playground } from "./Playground";
 import "./playground.css";
 
 export const metadata: Metadata = {
-  title: "Design playground · Wavmo",
+  title: "Design playground · Inkwrite",
   robots: { index: false },
 };
 

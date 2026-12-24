@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-27 0 210 210">
+  <style>
+    path { fill:#2b2f8f }
+    g { fill:#fbf6ea }
+    @media (prefers-color-scheme: dark) {
+      path { fill:#b5b9ff }
+      g { fill:#202136 }
+    }
+  </style>
+  <path d="M98 1 Q104 0 103 12 Q103 29 113 47 Q119 61 130 75 C142 94 156 117 155 140 Q156 162 140 182 Q123 202 99 206 Q77 212 55 207 Q37 204 22 191 C9 178 1 164 1 143 Q0 123 13 102 Q23 85 40 66 Q59 44 66 32 Q86 6 98 1Z"/>
+  <g>
+    <ellipse cx="94" cy="115" rx="10" ry="13.5"/>
+    <ellipse cx="121" cy="115" rx="10" ry="13.5"/>
+  </g>
+</svg>

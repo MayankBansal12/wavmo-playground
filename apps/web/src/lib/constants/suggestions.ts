@@ -3,5 +3,5 @@ export const promptSuggestions = [
 	"Create an outline for a research paper on LLM tokenization",
 	"In short, write an introduction explaining why context matters for AI agents.",
 	"Write a blog on how React works, use diagram and code examples",
-	"Defend name 'Wavmo' is not taken from Waymo in <200 words",
+	"Write a short introduction to Inkwrite for first-time writers",
 ];

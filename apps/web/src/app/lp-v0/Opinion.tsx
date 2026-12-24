@@ -3,7 +3,7 @@ import type { Editor as Instance } from "@tiptap/react";
 import type { Transaction } from "@tiptap/pm/state";
 import { Slice } from "@tiptap/pm/model";
 import { closeHistory } from "@tiptap/pm/history";
-import { Character } from "./Character";
+import { Ink } from "@/components/Ink";
 import { question, answer } from "./recording";
 import styles from "./opinion.module.css";
 
@@ -157,16 +157,16 @@ export function Opinion({ editor }: { editor?: Instance }) {
   }
 
   return <aside className={styles.panel} aria-label="Assistant">
-    <div><Character />you</div>
+    <div>you</div>
     <p>{question}</p>
-    <div><Character orb />wavmo</div>
+    <div><Ink size={17}/>Ink</div>
     <p>{answer}</p>
     {editor && <div className={styles.decide} role="status">
       {choice === null ? <>
         <button ref={before} className={styles.use} onClick={() => decide("used")}>use this</button>
         <button className={styles.keep} onClick={() => decide("kept")}>keep mine</button>
       </> : <>
-        <span>{choice === "used" ? "Used wavmo's version." : "Kept yours."}</span>
+        <span>{choice === "used" ? "Used Ink's version." : "Kept yours."}</span>
         {(choice === "kept" || intact) && <button ref={after} className={styles.undo} onClick={back}>undo</button>}
       </>}
     </div>}

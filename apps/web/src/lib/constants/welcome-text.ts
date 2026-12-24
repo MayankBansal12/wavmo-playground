@@ -1,4 +1,4 @@
-export const welcomeText = `# Welcome to Wavmo
+export const welcomeText = `# Welcome to Inkwrite
 
 An Agent that helps you write **better documents**. Get started using the **Agent Chat** in the right panel.
 

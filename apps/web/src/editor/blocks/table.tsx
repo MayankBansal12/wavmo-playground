@@ -1,3 +1,4 @@
+import { Ink } from "@/components/Ink";
 import { Extension } from "@tiptap/core";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { useEditorState, type Editor } from "@tiptap/react";
@@ -7,7 +8,7 @@ import { closeHistory } from "@tiptap/pm/history";
 import { TextSelection } from "@tiptap/pm/state";
 import { Fragment, Slice, type ResolvedPos } from "@tiptap/pm/model";
 import { Menu } from "@base-ui/react/menu";
-import { ChevronDown, Columns3, Rows3, Sparkles } from "lucide-react";
+import { ChevronDown, Columns3, Rows3 } from "lucide-react";
 import { grid } from "../../../../server/src/table";
 import "./table.css";
 
@@ -119,6 +120,6 @@ export function TableTools({editor,ask}:{editor:Editor;ask?:()=>void}) {
         </Menu.Popup>
       </Menu.Positioner></Menu.Portal>
     </Menu.Root>
-    {ask && <button title={label} aria-label={label} onClick={selected?ask:selectTable}><Sparkles/>Ask</button>}
+    {ask && <button title={label} aria-label={label} onClick={selected?ask:selectTable}><Ink size={16}/>Ask</button>}
   </BubbleMenu>;
 }

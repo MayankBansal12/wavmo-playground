@@ -391,7 +391,7 @@ function SelectionMenu({ ask, editor, pinned }: { ask?:()=>void; editor: TiptapE
   // field. Show the same range without changing the underlying document.
   useEffect(()=>{
     if(!CSS.highlights || active.empty) return;
-    const name="wavmo-passage";
+    const name="inkwrite-passage";
     const mark=()=>{
       CSS.highlights.delete(name);
       if(editor.isDestroyed || editor.view.hasFocus()) return;

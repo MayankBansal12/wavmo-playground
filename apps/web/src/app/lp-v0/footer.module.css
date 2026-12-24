@@ -72,20 +72,14 @@
 .footer a[href]::after { background:radial-gradient(circle, #a9dcff 0 .8px, transparent 1.1px) 0 0 / 3px 3px, #62b6ec; }
 .footer a span { display:grid; place-items:center; width:37px; height:37px; background:var(--ink); color:var(--paper); border-radius:50%; }
 .footer a svg { width:20px; }
-.pair {
+.mascot {
   position:absolute;
   bottom:14%;
   right:calc(50% + 142px);
   display:flex;
   align-items:flex-end;
-  gap:12px;
 }
-.pair svg { height:68px; width:auto; }
-.pair svg+svg {
-  height:35px;
-  margin-bottom:9px;
-  filter:drop-shadow(0 0 8px #ffec88) drop-shadow(0 0 24px #ffb532);
-}
+.mascot svg { height:68px; width:auto; }
 .footer small {
   position:absolute;
   bottom:14px;
@@ -118,8 +112,8 @@
 }
 /* Never stretched (round 10). Between phone and 1440 the painting keeps its
    1440 × 580 size, centred and cropped at the sides; the sky's canvas takes
-   the same box, and the pair keeps its offset from the centre. Above 1440 the
-   footer keeps the painting's proportions, so it scales evenly, and the pair
+   the same box, and Ink keeps its offset from the centre. Above 1440 the
+   footer keeps the painting's proportions, so it scales evenly, and Ink
    is placed and sized in proportion. At 1440 neither applies. */
 @media(min-width:651px) and (max-width:1439px) {
   .footer, .footer::before { background-size:auto 100%; }
@@ -127,16 +121,14 @@
 }
 @media(min-width:1441px) {
   .footer { container-type:inline-size; height:auto; aspect-ratio:1440 / 580; padding-top:9.028%; }
-  .pair { right:calc(50% + 9.861cqw); gap:.833cqw; }
-  .pair svg { height:4.722cqw; }
-  .pair svg+svg { height:2.431cqw; margin-bottom:.625cqw; }
-}
+  .mascot { right:calc(50% + 9.861cqw); }
+  .mascot svg { height:4.722cqw; }
+  }
 @media(max-width:650px) {
   .footer { height:538px; background-color:#5e4c5b; background-image:url("data:image/webp;base64,UklGRpQAAABXRUJQVlA4IIgAAABwBACdASoMACAAPrVInkmnJCKhMAgA4BaJagCdMoR4GIGvixTpuOWiITBFJAD+/FinpZfthX2vxqDW7lr1PZZafZnHmMFuRT82Sa7j2w3vPG4aJglkRX4fZ4x133lVBs4eZeII4Yn/XtnSMzVxvgxAtmoeKq0lCbCwdv6+CrNTRrhxSJzr3XAA"); }
   .footer[data-near]::before, :global(#top:not([data-painting])) .footer::before { background-image:url("./day-dusk-phone.webp"); }
-  .pair { right:calc(50% + 84px); gap:6px; }
-  .pair svg { height:46px; }
-  .pair svg+svg { height:23px; }
+  .mascot { right:calc(50% + 84px); }
+  .mascot svg { height:46px; }
   .mark { width:205px; margin-top:26px; }
   .footer p { font-size:clamp(14px,4.3vw,17px); line-height:22px; margin:12px 0 20px; }
   .footer a[href] { font-size:15px; padding:4px 4px 4px 14px; gap:11px; }

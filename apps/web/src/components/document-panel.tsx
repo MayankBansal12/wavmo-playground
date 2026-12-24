@@ -28,7 +28,7 @@ export function DocumentPanel({
 	return (
 		<Card className="flex h-full w-full flex-col">
 			<CardHeader className="flex flex-row items-center justify-between p-2">
-				<h2 className="px-2 font-semibold text-lg">Wavmo</h2>
+				<h2 className="px-2 font-semibold text-lg">Inkwrite</h2>
 				<div className="flex items-center gap-2">
 					<ModeToggle />
 					<Tooltip>

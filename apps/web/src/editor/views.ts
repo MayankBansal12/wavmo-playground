@@ -175,17 +175,17 @@ export function viewPage(docHtml: string, css: string) {
 <style>${fontFaces}${BASE_CSS}</style><style id="view">${css.replace(/<\/style/gi, "<\\/style")}</style></head>
 <body>${docHtml}
 <script>addEventListener("keydown",function(e){
-if(parent!==window && e.key==="Escape")parent.postMessage({wavmoEscape:true},"*");
-if(parent!==window && (e.ctrlKey||e.metaKey) && e.code==="Backslash"){e.preventDefault();parent.postMessage({wavmoWrite:true},"*")}
+if(parent!==window && e.key==="Escape")parent.postMessage({inkwriteEscape:true},"*");
+if(parent!==window && (e.ctrlKey||e.metaKey) && e.code==="Backslash"){e.preventDefault();parent.postMessage({inkwriteWrite:true},"*")}
 });
 addEventListener("message",function(e){var d=e.data||{};
-if(typeof d.wavmoCss==="string"&&e.source===parent){
+if(typeof d.inkwriteCss==="string"&&e.source===parent){
   var blocks=document.querySelector(".doc").children;
   var bottom=scrollY>0&&document.documentElement.scrollHeight-innerHeight-scrollY<8;
   var block=d.anchor ? blocks[d.anchor.index] : Array.from(blocks).find(function(el){return el.getBoundingClientRect().bottom>innerHeight*.45});
   var y=d.anchor ? innerHeight*d.anchor.ratio : block?.getBoundingClientRect().top;
   var position=block&&(d.anchor ? d.anchor.index>0 : scrollY>0);
-  document.getElementById("view").textContent=d.wavmoCss;
+  document.getElementById("view").textContent=d.inkwriteCss;
   function align(){
     if(bottom&&!d.anchor)scrollTo(0,document.documentElement.scrollHeight);
     else if(position)scrollBy(0,block.getBoundingClientRect().top-y);
@@ -195,7 +195,7 @@ if(typeof d.wavmoCss==="string"&&e.source===parent){
   document.fonts.ready.then(function(){if(Math.abs(scrollY-at)<2)align()});
   return
 }
-if(!d.wavmoEmbedHeight)return;
-document.querySelectorAll("figure.embed iframe").forEach(function(f){if(f.contentWindow===e.source)f.style.height=Math.min(d.wavmoEmbedHeight,${MAX_EMBED_HEIGHT})+"px"})})<\/script>
+if(!d.inkwriteEmbedHeight)return;
+document.querySelectorAll("figure.embed iframe").forEach(function(f){if(f.contentWindow===e.source)f.style.height=Math.min(d.inkwriteEmbedHeight,${MAX_EMBED_HEIGHT})+"px"})})<\/script>
 </body></html>`;
 }

@@ -5,6 +5,7 @@
 }
 [data-theme="Dark"] {
   color-scheme: dark;
+  --ink-body:#b5b9ff; --ink-eyes:#202136;
   --bg: #1a1c20; --panel: #282b30; --text: #e3e5ea; --line: #41454e; --faint: #32353c;
   --muted: #a3a9b5; --accent: #9fb5ff; --accent-soft: #334466;
 }

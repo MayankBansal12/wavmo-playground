@@ -50,7 +50,7 @@ export function Demo() {
       setWaiting(player.readyState<3);
       startFilm(player,films,phone).catch(()=>setWaiting(false));
     }}>▸ watch the 1-minute demo</a>
-    <dialog ref={modal} aria-label="Watch Wavmo in action" className={styles.modal}
+    <dialog ref={modal} aria-label="Watch Inkwrite in action" className={styles.modal}
       onClick={e=>{if(e.target===e.currentTarget)e.currentTarget.close()}}
       onClose={()=>video.current?.pause()}>
       <button className={styles.close} type="button" aria-label="Close demo" onClick={()=>modal.current!.close()}><X size={19}/></button>
@@ -73,7 +73,7 @@ export function Demo() {
           onWaiting={()=>setWaiting(true)} onStalled={event=>{if(!event.currentTarget.paused)setWaiting(true);}}
           onPause={()=>{setPlaying(false);setWaiting(false);}} onLoadedMetadata={event=>setDuration(event.currentTarget.duration)}
           onTimeUpdate={event=>setElapsed(event.currentTarget.currentTime)}
-          aria-label="Writing in Wavmo, with captions"/>
+          aria-label="Writing in Inkwrite, with captions"/>
       </div>
     </dialog>
   </>;

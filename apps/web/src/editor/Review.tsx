@@ -1,3 +1,4 @@
+import { Ink } from "@/components/Ink";
 import { Extension, type Editor } from "@tiptap/core";
 import { Transform } from "@tiptap/pm/transform";
 import { plainText } from "./VersionHistory";
@@ -6,7 +7,7 @@ import { DOMSerializer, Fragment, Slice, type Mark, type Node } from "@tiptap/pm
 import { Plugin, PluginKey, Selection, TextSelection } from "@tiptap/pm/state";
 import { Decoration, DecorationSet } from "@tiptap/pm/view";
 import { diffWordsWithSpace } from "diff";
-import { Check, CheckCheck, ChevronDown, ChevronUp, Eye, MessageSquare, Undo2, Sparkles, X } from "lucide-react";
+import { Check, CheckCheck, ChevronDown, ChevronUp, Eye, MessageSquare, Undo2, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import type { Operation } from "../../../server/src/structured";
@@ -610,7 +611,7 @@ export function ReviewBar({editor,review,finish,refine,busy,undoDecision}:{
     {!firstDraft && <button className="review-compare" aria-pressed={mode==="Original"}
       title={mode==="Proposed"?"Show original":"Show suggestion"} aria-label={mode==="Proposed"?"Show original":"Show suggestion"}
       onClick={()=>setMode(mode==="Proposed"?"Original":"Proposed")}>
-      {mode==="Proposed"?<Eye size={16}/>:<Sparkles size={16}/>}
+      {mode==="Proposed"?<Eye size={16}/>:<Ink size={16}/>}
     </button>}
     {count>1 && <button className="review-count" aria-label="Review individual changes" aria-expanded={expanded}
       onClick={()=>expand(!expanded)}>{index+1}/{count}{expanded?<ChevronUp size={13}/>:<ChevronDown size={13}/>}</button>}

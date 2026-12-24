@@ -169,6 +169,6 @@ const EMBED_CSP = [
 export function embedDocument(html: string) {
   return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="${EMBED_CSP}"><style>html,body{margin:0}</style>${html}
 <script>(function(){var last=0;function post(){var h=Math.min(${MAX_EMBED_HEIGHT},Math.max(16,Math.ceil(document.documentElement.getBoundingClientRect().height)));
-if(h!==last){last=h;parent.postMessage({wavmoEmbedHeight:h},"*")}}
+if(h!==last){last=h;parent.postMessage({inkwriteEmbedHeight:h},"*")}}
 new ResizeObserver(post).observe(document.documentElement);addEventListener("load",post);post()})()<\/script>`;
 }

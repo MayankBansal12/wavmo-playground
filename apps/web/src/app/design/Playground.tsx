@@ -69,7 +69,7 @@ export function Playground() {
   };
   return <div className="app study" style={appearance.style} data-theme={appearance.prefs.theme}>
     <header className="study-head" onPointerDownCapture={() => syncTextSelection(instance.current)}>
-      <a href="/" title="Return to Wavmo"><span className="wavmo-mark"/> Wavmo <ArrowUpRight size={14}/></a>
+      <a href="/" title="Return to Inkwrite"><span className="inkwrite-mark"/> Inkwrite <ArrowUpRight size={14}/></a>
       <span>Design playground</span>
       <div>
         {doc && <>

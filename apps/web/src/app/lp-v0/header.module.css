@@ -20,7 +20,7 @@
 }
 .header[data-shown=true] { transform:none; visibility:visible; opacity:1; }
 .header a { display:inline-flex; align-items:center; gap:8px; min-height:44px; font:500 15px/20px "DM Sans",sans-serif; }
-.header svg { height:17px; }
+.header svg[role="img"] { height:17px; }
 .header a:last-child { color:var(--ink); }
 .header a:last-child svg { width:17px; }
 .header a:hover { color:var(--ink); text-decoration:underline; text-underline-offset:3px; }

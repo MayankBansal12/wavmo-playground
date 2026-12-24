@@ -5,7 +5,7 @@ const shot = async (page: Page, name: string) => shots && page.screenshot({ path
 
 async function openSample(page: Page) {
   await page.goto("/playground");
-  await expect(page.locator(".prose h1")).toHaveText("Welcome to Wavmo");
+  await expect(page.locator(".prose h1")).toHaveText("Welcome to Inkwrite");
 }
 
 test.beforeEach(async ({ page }) => openSample(page));
@@ -188,7 +188,7 @@ test("a reload right after typing keeps the words; reset is not undone by a late
 
   await newLine(page);
   await page.keyboard.type("old text");
-  await page.getByRole("button", { name: "Wavmo" }).click();
+  await page.getByRole("button", { name: "Inkwrite" }).click();
   await page.getByRole("menuitem", { name: "Clear document…" }).click();
   await page.getByRole("dialog").getByRole("button",{name:"Start fresh"}).click();
   await page.waitForTimeout(600);
@@ -305,7 +305,7 @@ test("dropped images keep their order; unreadable ones say so", async ({ page })
 // Round two (Astra 6.3 review)
 
 async function blankDoc(page: Page) {
-  await page.getByRole("button", { name: "Wavmo" }).click();
+  await page.getByRole("button", { name: "Inkwrite" }).click();
   await page.getByRole("menuitem", { name: "Clear document…" }).click();
   await page.getByRole("dialog").getByRole("button",{name:"Start fresh"}).click();
   await expect(page.locator(".prose > *")).toHaveCount(1);
@@ -579,7 +579,7 @@ test("selection formatting persists in HTML download and reload", async ({ page 
   await page.getByTitle("Align center").click();
   await expect(first).toHaveCSS("text-align", "center");
   await expect(first.locator("u")).toBeVisible();
-  await page.getByRole("button",{name:"Wavmo"}).click();
+  await page.getByRole("button",{name:"Inkwrite"}).click();
   const download = page.waitForEvent("download");
   await page.getByRole("menuitem", { name: "Download HTML" }).click();
   const { readFile } = await import("node:fs/promises");
@@ -717,7 +717,7 @@ test("two tabs keep both edits and offer a recoverable separate draft", async ({
   await expect(lastText(page)).toHaveText("alpha");
   await other.getByRole("button", {name:"Open latest"}).click();
   await expect(lastText(other)).toHaveText("alpha");
-  await other.getByRole("button", { name: "Wavmo" }).click();
+  await other.getByRole("button", { name: "Inkwrite" }).click();
   await other.getByRole("menuitem", { name: "Version history" }).click();
   await other.getByRole("button", { name: /Separate draft.*beta/ }).click();
   await other.getByRole("button", { name: "Restore this version" }).click();
@@ -732,7 +732,7 @@ test("replacement undo and persistent recovery restore previous writing", async 
   await expect(prose(page)).toContainText("My irreplaceable text");
   await blankDoc(page);
   await page.reload();
-  await page.getByRole("button", {name:"Wavmo"}).click();
+  await page.getByRole("button", {name:"Inkwrite"}).click();
   await page.getByRole("menuitem", {name:"Restore previous document"}).click();
   await page.getByRole("dialog").getByRole("button",{name:"Restore"}).click();
   await expect(page.locator(".replace-notice")).toContainText("Version restored");
@@ -813,7 +813,7 @@ test("three writers can access both separate drafts after switching back to late
   await a.bringToFront();
   await a.getByRole("button", {name:"Open latest"}).click();
   await expect(lastText(a)).toHaveText("main entry");
-  await a.getByRole("button", {name:"Wavmo"}).click();
+  await a.getByRole("button", {name:"Inkwrite"}).click();
   await a.getByRole("menuitem", {name:"Version history"}).click();
   await a.getByRole("button", {name:/blue berry/}).click();
   const preview = a.frameLocator("dialog iframe");
@@ -822,7 +822,7 @@ test("three writers can access both separate drafts after switching back to late
   await a.keyboard.press("Escape");
   await expect(lastText(a)).toHaveText("main entry");
   for (const value of ["green apple", "blue berry", "main entry"]) {
-    await a.getByRole("button", {name:"Wavmo"}).click();
+    await a.getByRole("button", {name:"Inkwrite"}).click();
     await a.getByRole("menuitem", {name:"Version history"}).click();
     await a.getByRole("button", {name:new RegExp(value)}).first().click();
     await expect(preview.locator(".changed")).toContainText(value);
@@ -891,7 +891,7 @@ test("separate draft excerpts identify edits when another writer changed an earl
   await other.keyboard.type(" with notes");
   await expect(other.getByRole("status")).toContainText("saved separately");
   await page.bringToFront();
-  await page.getByRole("button", {name:"Wavmo"}).click();
+  await page.getByRole("button", {name:"Inkwrite"}).click();
   await page.getByRole("menuitem", {name:"Version history"}).click();
   await page.getByRole("button", {name:/Separate draft.*Math with notes/}).click();
   await expect(page.frameLocator("dialog iframe").locator(".changed")).toHaveText("Math with notes");
@@ -900,7 +900,7 @@ test("separate draft excerpts identify edits when another writer changed an earl
 test("copying a saved version preserves formulas and labels without replacing the writing", async ({page,context}) => {
   await context.grantPermissions(["clipboard-read","clipboard-write"]);
   await blankDoc(page);
-  await page.getByRole("button", {name:"Wavmo"}).click();
+  await page.getByRole("button", {name:"Inkwrite"}).click();
   await page.getByRole("menuitem", {name:"Version history"}).click();
   await page.getByRole("button", {name:/Before replacement/}).click();
   await page.getByRole("button", {name:"Copy text"}).click();
@@ -915,7 +915,7 @@ test("copying a saved version preserves formulas and labels without replacing th
 test("history on a narrow screen keeps the selected copy and explanation in view", async ({page}) => {
   await page.setViewportSize({width:375, height:812});
   const open = async () => {
-    await page.getByRole("button", {name:"Wavmo"}).click();
+    await page.getByRole("button", {name:"Inkwrite"}).click();
     await page.getByRole("menuitem", {name:"Version history"}).click();
   };
   await open();
@@ -937,7 +937,7 @@ test("history on a narrow screen keeps the selected copy and explanation in view
 test("dismissing the file menu or cancelling a replacement resumes typing", async ({page}) => {
   await newLine(page);
   await page.keyboard.type("Here");
-  const file = page.getByRole("button",{name:"Wavmo"});
+  const file = page.getByRole("button",{name:"Inkwrite"});
   await file.click();
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -956,7 +956,7 @@ test("history returns to the precise caret after keyboard navigation", async ({p
   await page.keyboard.type("Original");
   for (const key of ["Home","End"]) {
     await page.keyboard.press(key);
-    await page.getByRole("button",{name:"Wavmo"}).click();
+    await page.getByRole("button",{name:"Inkwrite"}).click();
     await page.getByRole("menuitem",{name:"Version history"}).click();
     await page.getByRole("button",{name:"Close version history"}).click();
     await page.keyboard.type(key);
@@ -1011,7 +1011,7 @@ test("formatting-only conflicts name the change and preserve both styles", async
   }
   await expect(other.getByRole("status")).toContainText("saved separately");
   await page.bringToFront();
-  await page.getByRole("button",{name:"Wavmo"}).click();
+  await page.getByRole("button",{name:"Inkwrite"}).click();
   await page.getByRole("menuitem",{name:"Version history"}).click();
   await page.getByRole("button",{name:/Formatting changed · Italic/}).click();
   await expect(page.frameLocator("dialog iframe").locator(".changed em")).toBeVisible();
@@ -1179,7 +1179,7 @@ test("reloading after scrolling away keeps the reading position without a hidden
   await prose(page).locator("h1").click();
   await page.keyboard.press("End");
   await page.keyboard.type(" again");
-  await expect(prose(page).locator("h1")).toContainText("Wavmo again");
+  await expect(prose(page).locator("h1")).toContainText("Inkwrite again");
 });
 
 test("outline moves a complete section with its subsections in a single undo", async ({page}) => {
@@ -1303,7 +1303,7 @@ test("phone outline, search and focus controls fit and accept immediate typing",
   await page.getByTitle("Show replacement").tap();
   await expect(page.getByRole("button",{name:"Replace all"})).toBeInViewport({ratio:1});
   await page.getByTitle("Close search").tap();
-  await page.getByRole("button",{name:"Wavmo"}).tap();
+  await page.getByRole("button",{name:"Inkwrite"}).tap();
   await page.getByRole("menuitem",{name:"Focus mode"}).tap();
   await expect(prose(page)).toBeFocused();
   await page.keyboard.type("Hello ");
