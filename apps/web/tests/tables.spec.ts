@@ -253,7 +253,9 @@ test("the table controls stay outside the grid and can attach a single cell",asy
   await expect(table(p).locator("td")).toHaveCount(4);
   await p.keyboard.press("Control+z");
   await expect(table(p).locator("td")).toHaveCount(6);
-  await table(p).locator("td").nth(1).click();
+  // A second fast click at the same coordinates selects the word and
+  // opens the text toolbar. Place the caret at a distinct point in B2.
+  await table(p).locator("td").nth(1).click({position:{x:14,y:12}});
   await options.click();
   await p.getByRole("menuitem",{name:"Ask about this cell"}).click();
   await expect(p.locator(".attached-paper")).toContainText("Cell B2");
