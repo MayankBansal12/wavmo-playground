@@ -29,7 +29,7 @@ export async function readModelStream(
 		if (reported) return;
 		if (textOffset === undefined) {
 			const json = content.trimStart().replace(/^```(?:json)?\s*/i, "");
-			if (/^\{\s*"kind"\s*:\s*"(edit|proofread|insert|draft|blocks)"/.test(json)) {
+			if (/^\{\s*"kind"\s*:\s*"(edit|proofread|insert|draft|proposal)"/.test(json)) {
 				reported = true;
 				progress({ preparing: true });
 				return;

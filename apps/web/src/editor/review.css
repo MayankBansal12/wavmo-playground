@@ -78,3 +78,5 @@
 .prose .ai-draft pre code { padding:0; }
 .prose .ai-replaced-block { opacity:.5; outline:2px solid #cf4848; }
 .saved-diff pre { white-space:pre-wrap; overflow-wrap:anywhere; font:13px/1.6 var(--mono); }
+.prose .ai-target { box-shadow:-3px 0 var(--accent); padding-left:12px; }
+.prose .ai-target :is(.katex-display,.math-render) { padding-block:.25em; }

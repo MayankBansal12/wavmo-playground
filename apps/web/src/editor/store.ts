@@ -178,6 +178,7 @@ export function summarize(doc:JSONContent) {
   const math:string[]=[];
   for (const block of doc.content ?? []) {
     const text = collectText(block,math).trim();
+    if(!parts.length && block.type==="table") parts.push("Table");
     if(!parts.length && block.type==="mathBlock" && text) parts.push("Equation");
     if (text) parts.push(text.slice(0,300));
     if (parts.join(" ").length >= 300) break;

@@ -1,3 +1,4 @@
+import {attach as attachToChat} from "./attach";
 import { expect, test, type Page } from "@playwright/test";
 
 const button=(p:Page,name:string)=>p.getByRole("button",{name,exact:true});
@@ -12,7 +13,7 @@ async function ask(p:Page,prompt="Rewrite this",attach=false) {
   await button(p,"AI assistant").click();
   const message=p.getByLabel("Message");
   await expect(message).toBeEditable();
-  if(attach) await button(p,"Attach document").click();
+  if(attach) await attachToChat(p,"Attach document");
   await message.fill(prompt);
   await message.press("Enter");
 }
@@ -55,7 +56,7 @@ test("exact repeated passage, reversible preview, focus, one undo and autosave",
   await p.keyboard.press("Shift+Home");
   await ask(p);
   await expect(p.locator(".ai-added").first()).toBeVisible();
-  expect(sent).toMatchObject({currentDocument:"Too long.",editable:["Too long."]});
+  expect(sent).toMatchObject({targets:[{type:"paragraph",content:[0]}],editable:["Too long."]});
   await button(p,"Show original").click();
   await expect(prose(p).locator("p")).toHaveText(["Too long.","Too long."]);
   await button(p,"Show suggestion").click();

@@ -1,3 +1,4 @@
+import {attach as attachToChat} from "./attach";
 import {expect,test,type Page} from "@playwright/test";
 
 const btn=(p:Page,name:string)=>p.getByRole("button",{name,exact:true});
@@ -19,6 +20,8 @@ async function setup(p:Page,text:string,replies:unknown[]){
 }
 
 async function send(p:Page,prompt:string) {
+  // The panel opens before IndexedDB has restored its previous turns.
+  await expect(message(p)).toBeEnabled();
   const n=await p.locator(".chat-turn").count();
   await message(p).fill(prompt);
   await message(p).press("Enter");
@@ -55,7 +58,7 @@ test("refining an isolated passage retains versions and scoped decisions",async(
 test("refinements contain only pending changes and a failed retry keeps the preview",async({page:p})=>{
   const calls=await setup(p,"I really like the blue sky.",[edit("I like the red sky."),{kind:"edit",changes:[]}]);
   await btn(p,"AI assistant").click();
-  await btn(p,"Attach document").click();
+  await attachToChat(p,"Attach document");
   await send(p,"Make edits");
   await btn(p,"Reject change").click();
   await message(p).fill("More natural");
@@ -116,7 +119,7 @@ test("clickable feedback highlights the exact source and stays in chat",async({p
     {id:0,quote:"clear",comment:"Be more precise."},{id:0,quote:"missing",comment:"Invalid"}
   ]}]);
   await btn(p,"AI assistant").click();
-  await btn(p,"Attach document").click();
+  await attachToChat(p,"Attach document");
   await send(p,"Review");
   await expect(p.locator(".review-note")).toHaveCount(1);
   await p.locator(".review-note").click();
@@ -132,7 +135,7 @@ test("reference attachment is explicit, read-only and detachable",async({page:p}
   await btn(p,"Create document").click();
   await expect(editor(p)).toHaveText("");
   await btn(p,"AI assistant").click();
-  await btn(p,"Reference another document").click();
+  await attachToChat(p,"Reference another document");
   await btn(p,"Reference notes").click();
   await send(p,"What does this say?");
   expect(calls[0].reference).toBe("Reference notes");
@@ -147,7 +150,7 @@ test("phone can refine a suggestion and return to writing",async({page:p})=>{
   await p.setViewportSize({width:375,height:700});
   await setup(p,"Before",[edit("After"),edit("Better")]);
   await btn(p,"AI assistant").click();
-  await btn(p,"Attach document").click();
+  await attachToChat(p,"Attach document");
   await send(p,"Rewrite");
   await btn(p,"Refine").click();
   await expect(message(p)).toBeFocused();
@@ -161,7 +164,7 @@ test("phone can refine a suggestion and return to writing",async({page:p})=>{
 test("an interrupted stream keeps the prompt and the previous version",async({page:p})=>{
   await setup(p,"Before",[edit("After")]);
   await btn(p,"AI assistant").click();
-  await btn(p,"Attach document").click();
+  await attachToChat(p,"Attach document");
   await send(p,"Rewrite");
   await p.route("**/api/chat",route=>route.fulfill({
     contentType:"application/x-ndjson",body:'{"text":"Unfinished"}\n'
@@ -191,7 +194,7 @@ test("follow-ups to new prose include just the inserted paragraphs and six recen
 
 const attach=async(p:Page)=>{
   await btn(p,"AI assistant").click();
-  await btn(p,"Attach document").click();
+  await attachToChat(p,"Attach document");
 };
 const proofread=(text:string)=>({...edit(text),kind:"proofread"});
 
@@ -317,7 +320,7 @@ test("undo refreshes the original scope and marks previous acceptance undone",as
   await p.keyboard.press("Control+z");
   await expect(p.locator(".suggestion-label")).toHaveText("Undone");
   await send(p,"Try again");
-  expect(calls[1].currentDocument).toBe("The teh town.");
+  expect(calls[1]).not.toHaveProperty("currentDocument");
   expect(calls[1].editable).toEqual(["The teh town."]);
   expect(calls[1].history[0]).toMatchObject({outcome:"Undone",decisions:[]});
 });
@@ -382,13 +385,13 @@ test("a long reply opens at the start and renders safe emphasis",async({page:p})
   await send(p,"Tell me more");
   await expect(p.locator(".assistant-prose strong")).toBeInViewport();
   await p.setViewportSize({width:360,height:280});
-  await btn(p,"Attach document").click();
+  await attachToChat(p,"Attach document");
   await expect.poll(()=>p.locator(".chat-thread").evaluate(el=>el.clientHeight)).toBeGreaterThan(45);
 });
 
 test("oversized multilingual contexts are stopped before the network",async({page:p})=>{
   const calls=await setup(p,"",[]);
-  await p.keyboard.insertText("写".repeat(20000));
+  await p.keyboard.insertText("写".repeat(34000));
   await attach(p);
   await message(p).fill("Review");
   await message(p).press("Enter");
@@ -402,7 +405,7 @@ test("a draft made with a removed reference reopens locally until explicitly sha
   await btn(p,"Create document").click();
   await expect(editor(p)).toHaveText("");
   await btn(p,"AI assistant").click();
-  await btn(p,"Reference another document").click();
+  await attachToChat(p,"Reference another document");
   await btn(p,"Private source").click();
   await send(p,"Draft from reference");
   await btn(p,"Discard").click();
@@ -422,7 +425,7 @@ for(const kind of ["draft","reference"] as const) test("undo keeps derived "+kin
     await btn(p,"Create document").click();
     await expect(editor(p)).toHaveText("");
     await btn(p,"AI assistant").click();
-    await btn(p,"Reference another document").click();
+    await attachToChat(p,"Reference another document");
     await btn(p,"Hidden value ORANGE").click();
   } else await attach(p);
   await send(p,"Write the draft");
@@ -494,7 +497,12 @@ for(const width of [375,1280]) test(`a selection appears once, then collapses fo
   await btn(p,"AI assistant").click();
   const chat=p.locator(".desk-chat");
   await expect(chat).not.toContainText("Current document");
-  await expect(btn(p,"Attach document")).toHaveCount(0);
+  await btn(p,"Attach").click();
+  const menu=p.getByRole("menu",{name:"Attach"});
+  await expect(menu).toBeVisible();
+  await expect(menu.getByRole("menuitem",{name:"Attach document"})).toHaveCount(0);
+  await p.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
   await btn(p,"Close assistant").click();
   await editor(p).click();
   await p.keyboard.type("A single passage.");
@@ -517,7 +525,7 @@ for(const width of [375,1280]) test(`a selection appears once, then collapses fo
   await expect(message(p)).toBeFocused();
   await expect(quote).toHaveCount(0);
   await send(p,"A new question");
-  expect(calls.map(c=>c.currentDocument)).toEqual(["A single passage.","A single passage.",undefined]);
+  expect(calls.map(c=>c.editable[0])).toEqual(["A single passage.","A single passage.",undefined]);
 });
 
 test("changing starters keeps only the chosen request and the writer's topic",async({page:p})=>{
@@ -664,7 +672,7 @@ test("a question about my memo offers the right context before making a call",as
   expect(calls).toHaveLength(0);
   await btn(p,"Send with document").click();
   await expect(p.locator(".reply")).toContainText("Add an example.");
-  expect(calls[0].currentDocument).toBe("The memo is here.");
+  expect(calls[0].editable).toEqual(["The memo is here."]);
   await btn(p,"Remove context").click();
   await message(p).fill("Review my memo");
   await message(p).press("Enter");
@@ -688,7 +696,7 @@ test("an attached document stays current through typing, undo and redo",async({p
   await editor(p).focus();
   await p.keyboard.press("Control+Shift+z");
   await send(p,"And now?");
-  expect(calls.map(c=>c.currentDocument)).toEqual(["Intro.","Intro. New.","Intro.","Intro. New."]);
+  expect(calls.map(c=>c.editable[0])).toEqual(["Intro.","Intro. New.","Intro.","Intro. New."]);
   expect(calls[3].editable).toEqual(["Intro. New."]);
   expect(calls[3].history).toHaveLength(3);
 });
@@ -742,11 +750,13 @@ test("a pinned passage follows edits above it, without sharing its surroundings"
   await p.keyboard.type("Public.");
   await p.keyboard.press("Shift+Home");
   await btn(p,"AI assistant").click();
-  await editor(p).focus();
-  await p.keyboard.press("Control+Home");
-  await p.keyboard.insertText("Secret ");
+  await expect(p.locator(".attached-paper")).toContainText("Public.");
+  await editor(p).locator("p").first().click();
+  await p.keyboard.press("End");
+  await p.keyboard.insertText(" Secret.");
+  await expect(editor(p).locator("p")).toHaveText(["Private. Secret.","Public."]);
   await send(p,"How does it read?");
-  expect(calls[0].currentDocument).toBe("Public.");
+  expect(calls[0].targets).toEqual([{type:"paragraph",content:[0]}]);
   expect(calls[0].editable).toEqual(["Public."]);
   expect(JSON.stringify(calls)).not.toContain("Private");
   expect(JSON.stringify(calls)).not.toContain("Secret");

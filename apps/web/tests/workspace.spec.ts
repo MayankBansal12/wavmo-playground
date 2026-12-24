@@ -1,3 +1,4 @@
+import {attach as attachToChat} from "./attach";
 import { expect, test, type Page } from "@playwright/test";
 
 const button = (p:Page,name:string) => p.getByRole("button",{name,exact:true});
@@ -89,7 +90,7 @@ test("chat shares only explicitly attached text and keeps the writer in control"
   const calls:Record<string,string>[]=[];
   await p.route("**/api/chat", async route=>{
     calls.push(route.request().postDataJSON());
-    await route.fulfill({json:{finalDocument:"A different sentence."}});
+    await route.fulfill({json:{kind:"answer",text:"A different sentence."}});
   });
   await p.goto("/playground?start=blank");
   await expect(write(p)).toBeFocused();
@@ -104,7 +105,7 @@ test("chat shares only explicitly attached text and keeps the writer in control"
   await expect(p.locator(".chat-compose blockquote")).toHaveText(passage);
   await button(p,"Send message").click();
   await expect(p.locator(".reply")).toHaveText("A different sentence.");
-  expect(calls[0].currentDocument).toBe(passage);
+  expect(calls[0].editable).toEqual([passage]);
   await expect(write(p)).toHaveText("Private notes. Review this.");
   await input.fill("One more thought");
   await button(p,"Close assistant").click();
@@ -186,7 +187,9 @@ test("the assistant can find a repeated word locally and keep the exact passage 
   await p.keyboard.type("I sat by the the window.");
   await button(p,"AI assistant").click();
   await p.getByRole("button",{name:/Repeated word/}).click();
-  await expect(button(p,"Attach selection")).toBeVisible();
+  await button(p,"Attach").click();
+  await expect(p.getByRole("menuitem",{name:"Attach selection"})).toBeVisible();
+  await p.keyboard.press("Escape");
   expect(await p.evaluate(()=>getSelection()?.toString())).toBe("the the");
   await p.route("**/api/chat",route=>route.fulfill({json:{kind:"answer",text:"No change needed."}}));
   await button(p,"Tighten this passage").click();
@@ -603,8 +606,9 @@ test("a technical passage keeps inline LaTeX when attached to the assistant", as
   await expect(p.locator(".attached-paper")).toContainText("6 words");
   const calls:string[]=[];
   await p.route("**/api/chat", async route=>{
-    calls.push(route.request().postDataJSON().currentDocument);
-    await route.fulfill({json:{finalDocument:"OK"}});
+    const {targets,editable}=route.request().postDataJSON();
+    calls.push(targets[0].content.map((part:string|number)=>typeof part==="string"?part:editable[part]).join(""));
+    await route.fulfill({json:{kind:"answer",text:"OK"}});
   });
   await p.getByLabel("Message").fill("Explain");
   await button(p,"Send message").click();
@@ -667,7 +671,7 @@ test("outline and assistant count compounds once and separate words at a dash",a
   await button(p,"Outline").click();
   await expect(p.locator(".word-count")).toHaveText("5 words");
   await button(p,"AI assistant").click();
-  await button(p,"Attach document").click();
+  await attachToChat(p,"Attach document");
   await expect(p.locator(".attached-paper summary")).toContainText("5 words");
 });
 

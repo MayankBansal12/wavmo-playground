@@ -3,11 +3,12 @@ import { canInsert, spansFor, type Source, type Proposal, type Review } from "./
 
 export type Passage = {source?:Source; text:string; preview?:string; math?:string[]; words?:number};
 export type Attachment = Passage & {label:string; generated?:boolean; passage?:boolean; cursor?:{before:string; after:string}};
-export type Note = {id:number;quote:string;comment:string};
+export type Note = {id:number;quote:string;comment:string;replacement?:string};
 export type Turn = {
+  visualNotice?:string;
   optionFingerprint?:string; options?:string[]; optionRuns?:string[][]; selectedOption?:number; introduction?:string;
   draftLimits?:{maxWords?:number;verifyFacts:boolean};
-  prompt:string; displayPrompt?:string; reply:string; kind?:"blocks"|"draft"|"edit"|"proofread"|"review"|"insert"|"answer";
+  prompt:string; displayPrompt?:string; reply:string; kind?:"proposal"|"blocks"|"draft"|"edit"|"proofread"|"review"|"insert"|"answer";
   proposal?:Proposal; pending?:Proposal; residual?:Proposal; outcome?:"Undone"|"Accepted"|"Discarded"|"Draft changed"|"Partially accepted";
   explanation?:string; originScope?:string; insertedScope?:string; decisions?:string[]; scope?:string; notes?:Note[]; source?:Source;
 };
@@ -38,8 +39,8 @@ export function switchConversation(thread:Thread,next=fresh()):Thread {
 
 // A scope token is local only. Changing or removing an attachment starts
 // a separate context, even if two selections have identical text.
-export function scopeKey(context?:Attachment,reference?:Conversation["reference"]) {
-  return JSON.stringify([context?.source?.scope ?? (context?"legacy":"chat"),reference?.id]);
+export function scopeKey(context?:Attachment,reference?:Conversation["reference"],snapshot?:string) {
+  return JSON.stringify([context?.source?.scope ?? (context?"legacy":"chat"),reference?.id,...(snapshot?[snapshot]:[])]);
 }
 
 // A decision is not permission. Derived prose belongs to the scope that
@@ -90,6 +91,7 @@ export function pendingProposal(review:Review):Proposal {
 
 export function refining(review:Review) {
   const proposal=pendingProposal(review);
+  if(proposal.ops) return {kind:"proposal",ops:proposal.ops};
   if(proposal.structure) return {kind:"blocks",...proposal.structure};
   if(proposal.draft) return {kind:proposal.insert?"insert":"draft",draft:proposal.draft};
   return {kind:proposal.proofread?"proofread":"edit",changes:proposal.changes.map(({id,text})=>({id,text}))};
