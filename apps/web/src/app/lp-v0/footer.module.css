@@ -72,8 +72,6 @@
 .footer a[href]::after { background:radial-gradient(circle, #a9dcff 0 .8px, transparent 1.1px) 0 0 / 3px 3px, #62b6ec; }
 .footer a span { display:grid; place-items:center; width:37px; height:37px; background:var(--ink); color:var(--paper); border-radius:50%; }
 .footer a svg { width:20px; }
-/* Round 11: the draft is above the footer, so the arrow points up. */
-.footer a[href="#your-turn"] svg { rotate:-45deg; }
 .pair {
   position:absolute;
   bottom:14%;

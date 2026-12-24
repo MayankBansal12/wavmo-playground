@@ -5,6 +5,8 @@ import type { Node as ProseNode } from "@tiptap/pm/model";
 import { AllSelection, TextSelection } from "@tiptap/pm/state";
 import TaskItem from "@tiptap/extension-task-item";
 import TaskList from "@tiptap/extension-task-list";
+import { markdownPaste } from "./structuredReview";
+import { tableExtensions, TableTools, spreadsheet } from "./blocks/table";
 import { Placeholder } from "@tiptap/extensions";
 import { EditorContent, useEditor, useEditorState, type Editor as TiptapEditor, type JSONContent } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
@@ -24,6 +26,7 @@ import { safeUrl } from "./render";
 import { Outline, OutlineReturn, WordCount } from "./Outline";
 import { Find, FindHighlights, revealMatch } from "./Find";
 import "./writing.css";
+import { SuggestionPreview } from "./Review";
 import { Starters } from "./Starters";
 import { insertDrawing, SlashCommand, SlashMenu } from "./slash";
 
@@ -40,6 +43,7 @@ export const extensions = [
   }),
   TextAlign.configure({ types: ["heading", "paragraph"] }),
   ...typography, lineSpacing,
+  ...tableExtensions,
   TaskList,
   TaskItem.configure({ nested: true }),
   BlockBoundaries,
@@ -51,6 +55,7 @@ export const extensions = [
   Drawing,
   HtmlBlock,
   SlashCommand,
+  SuggestionPreview,
   FindHighlights,
   OutlineReturn,
   LinkShortcuts,
@@ -176,6 +181,8 @@ export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChang
       attributes: { class: "prose", spellcheck: "true" },
       scrollThreshold: { top:18, bottom:42, left:0, right:0 },
       scrollMargin: { top:42, bottom:80, left:0, right:0 },
+      // A null parser result delegates ordinary text to ProseMirror.
+      clipboardTextParser:(text,context,plain)=>(plain?null:spreadsheet(text,context)??markdownPaste(text,context)) as import("@tiptap/pm/model").Slice,
       handleKeyDown(view, event) {
         if ((event.ctrlKey || event.metaKey) && ["b","i","u"].includes(event.key.toLowerCase())) startCaption(view, true);
         return false;
@@ -358,6 +365,7 @@ export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChang
                   draw={() => insertDrawing(editor, editor.state.selection)} sample={showSample} />
               </div>}
             {!search && !pinned && <SelectionMenu ask={ask} editor={editor} pinned={false} />}
+            {!search && <TableTools editor={editor} ask={ask}/>}
             <SlashMenu />
           </div>
         </div>

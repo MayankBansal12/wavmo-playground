@@ -7,7 +7,7 @@ const button = (p: Page, name: string) => p.getByRole("button", { name, exact: t
 const paragraph = (text: string) => ({ type: "paragraph", content: [{ type: "text", text }] });
 
 async function seed(p: Page, blocks: JSONContent[]) {
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(prose(p)).toBeFocused();
   await p.evaluate(content => new Promise<void>((resolve, reject) => {
     const req = indexedDB.open("wavmo-editor");
@@ -171,7 +171,7 @@ async function interruptWrite(p: Page, mode: "abort" | "hold-abort" | "hold-comm
 }
 
 test("navigation retries a failed autosave against the committed revision", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(prose(p)).toBeFocused();
   await interruptWrite(p);
   await p.keyboard.insertText("Retry me");
@@ -225,7 +225,7 @@ test("a retry after another tab commits still saves a separate draft", async ({ 
   await p.keyboard.insertText(" draft");
   await expect(p.locator(".save-error")).toContainText("Couldn't save");
   const other = await context.newPage();
-  await other.goto("/");
+  await other.goto("/playground?start=blank");
   await expect(prose(other)).toBeFocused();
   await other.keyboard.press("End");
   await other.keyboard.insertText(" shared");
@@ -238,7 +238,7 @@ test("a retry after another tab commits still saves a separate draft", async ({ 
 });
 
 test("a second leave retries the write that blocked the first leave", async ({ page: p }) => {
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(prose(p)).toBeFocused();
   await interruptWrite(p);
   await p.keyboard.insertText("Don't leave me");
@@ -259,7 +259,7 @@ test("unreadable stored blocks never fall back to an editable blank page", async
 });
 
 test("pagehide recovery recognizes an earlier write that committed during unload", async ({page: p, context}) => {
-  await p.goto("/");
+  await p.goto("/playground?start=blank");
   await expect(prose(p)).toBeFocused();
   await interruptWrite(p, "hold-commit");
   await p.keyboard.insertText("Earlier");
@@ -277,7 +277,7 @@ test("pagehide recovery recognizes an earlier write that committed during unload
   // Recreate the session at unload without triggering a second pagehide retry.
   const reopened = await context.newPage();
   await reopened.addInitScript(value => sessionStorage.setItem("wavmo.unsaved", value), backup);
-  await reopened.goto("/");
+  await reopened.goto("/playground?start=blank");
   await expect(prose(reopened)).toHaveText("Earlier and later");
   await expect(reopened.locator(".conflict")).toHaveCount(0);
   expect((await stored(reopened))[0].content?.[0].text).toBe("Earlier and later");

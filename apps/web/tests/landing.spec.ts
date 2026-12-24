@@ -1,23 +1,54 @@
 import { expect, test, type Page } from "@playwright/test";
 
+for (const width of [1280, 390]) {
+  test(`Start writing opens the editable sample and resumes edits at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    const start = page.getByRole("main").getByRole("link", { name: "start writing" });
+    await expect(page.locator('a[href="/playground"]')).toHaveCount(3);
+    await start.click();
+    await expect(page).toHaveURL(/\/playground$/);
+    const title = page.locator(".prose h1");
+    await expect(title).toHaveText("Welcome to Wavmo", { timeout: 20000 });
+    await expect(title).toBeInViewport();
+    await title.click();
+    await page.keyboard.press("End");
+    await page.keyboard.type(" today");
+    await expect(title).toHaveText("Welcome to Wavmo today");
+    await page.goto("/");
+    await start.click();
+    await expect(title).toHaveText("Welcome to Wavmo today");
+  });
+}
+
+test("Open in Wavmo keeps the landing page draft", async ({ page }) => {
+  await page.goto("/");
+  const draft = page.locator("#your-turn .prose");
+  await draft.fill("A note from the landing page", {timeout: 20000});
+  await page.getByRole("button", {name:"open in wavmo"}).click();
+  await expect(page).toHaveURL(/\/playground$/);
+  await expect(page.locator(".prose")).toHaveText("A note from the landing page");
+});
+
+
 // The landing page (/lp-v0). Run against a production build, for example
 // BASE_URL=http://127.0.0.1:3450 npx playwright test tests/landing.spec.ts
 
 const answer = "The lamp is lower and off to the side now, so the light falls on the page, not the screen. It feels like a place I'd want to write again.";
 
-async function writeFromTheHero(page: Page, text: string) {
+async function writeInLandingDraft(page: Page, text: string) {
   await page.goto("/lp-v0");
-  await page.locator("main").getByRole("link", { name: /start writing/ }).click();
+  await page.locator("#your-turn textarea:visible, #your-turn .prose:visible").first().click();
   await page.keyboard.type(text);
   // The editor takes over from the plain field without losing a key.
   await page.waitForFunction(() => (window as { __pen?: { live: boolean } }).__pen?.live);
   await expect(page.locator("#your-turn .prose")).toHaveText(text);
 }
 
-test("start writing in the hero, then open in wavmo: same words, same look", async ({ page }) => {
-  await writeFromTheHero(page, "Travel light, write often.");
+test("write in the landing draft, then open in wavmo: same words, same look", async ({ page }) => {
+  await writeInLandingDraft(page, "Travel light, write often.");
   await page.getByRole("button", { name: /open in wavmo/ }).click();
-  await page.waitForURL("**/");
+  await page.waitForURL("**/playground");
   const editor = page.locator(".prose");
   await expect(editor).toHaveText("Travel light, write often.");
   await expect(page.locator("[data-theme]").first()).toHaveAttribute("data-theme", "Sepia");
@@ -29,9 +60,9 @@ test("an appearance someone already chose is never changed", async ({ page }) =>
   const chosen = JSON.stringify({ font: "Mono", custom: "", size: 22, spacing: "Loose", width: "Normal", theme: "Dark" });
   await page.goto("/lp-v0");
   await page.evaluate(value => localStorage.setItem("wavmo.appearance", value), chosen);
-  await writeFromTheHero(page, "Mine.");
+  await writeInLandingDraft(page, "Mine.");
   await page.getByRole("button", { name: /open in wavmo/ }).click();
-  await page.waitForURL("**/");
+  await page.waitForURL("**/playground");
   await expect(page.locator(".prose")).toHaveText("Mine.");
   expect(await page.evaluate(() => localStorage.getItem("wavmo.appearance"))).toBe(chosen);
   await expect(page.locator("[data-theme]").first()).toHaveAttribute("data-theme", "Dark");
@@ -128,4 +159,14 @@ test("three ways to start switch, toggle off, and step back for the visitor's wo
   await page.keyboard.press("Backspace");
   await expect(research).toBeVisible();
   expect(await box()).toBe(top);
+});
+
+test("the public homepage shares a working social preview", async ({ page, request }) => {
+  await page.goto("/");
+  const image = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(image).toMatch(/^https:\/\//);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", image!);
+  const asset = await request.get(new URL(image!).pathname);
+  expect(asset.ok()).toBe(true);
+  expect(asset.headers()["content-type"]).toContain("image/jpeg");
 });

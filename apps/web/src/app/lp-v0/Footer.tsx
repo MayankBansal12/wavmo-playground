@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import { Character } from "./Character";
-import { goTo } from "./navigation";
 import { Arrow, Wordmark } from "./Wordmark";
 import layers from "./layers.json";
 import mark from "./wordmark.json";
@@ -128,7 +127,7 @@ export function Footer(){
     <NightSky/>
     <Mark/>
     <p>write something you&apos;d want to read again.</p>
-    <a href="#your-turn" onClick={e=>{e.preventDefault();goTo("your-turn")}}>
+    <a href="/playground">
       start writing <span><Arrow/></span>
     </a>
     <div className={styles.pair} aria-hidden><Character/><Character orb/></div>

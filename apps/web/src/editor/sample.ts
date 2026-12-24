@@ -36,7 +36,7 @@ export const sampleDoc: JSONContent = {
       type: "bulletList",
       content: [
         li(text("Markdown works as you type: "), text("# heading", "code"), text(", "), text("- list", "code"), text(", "), text("[ ] to-do", "code"), text(", "), text("> quote", "code"), text(", "), text("**bold**", "code"), text(".")),
-        li(text("Type "), text("/", "code"), text(" for every block: math, drawings, images, code and HTML.")),
+        li(text("Type "), text("/", "code"), text(" to add tables, math, drawings, images, code and HTML.")),
         li(text("Select text to change its font or size, make it "), text("bold", "bold"), text(", "), text("italic", "italic"), text(" or a link.")),
         li(text("Click the document title to rename it, or open the grid to find your other documents.")),
         li(text("Start fresh any time from the "), text("Wavmo", "bold"), text(" menu, top left.")),
@@ -48,7 +48,7 @@ export const sampleDoc: JSONContent = {
       { type: "mathInline", attrs: { latex: "\\varphi = \\frac{1+\\sqrt{5}}{2}" } },
       text(", or start a line with "),
       text("$$", "code"),
-      text(" for one on its own line. Click any formula to edit it."),
+      text(" followed by a space for one on its own line. Click any formula to edit it."),
     ),
     { type: "mathBlock", attrs: { latex: "\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}" } },
     h(2, "Code"),
