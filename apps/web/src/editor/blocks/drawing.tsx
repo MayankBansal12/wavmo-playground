@@ -7,7 +7,7 @@ import { svgDataUrl } from "../render";
 import type { ExcalidrawFreeDrawElement } from "@excalidraw/excalidraw/element/types";
 import { FirstStroke } from "./FirstStroke";
 import type { DrawingHandle } from "./DrawingEditor";
-import { captionPlugin, editSelectedNode, exitAfter, setBlockAttrs, useEditRequest } from "./shared";
+import { captionPlugin, checkpointAttrs, editSelectedNode, exitAfter, setBlockAttrs, useEditRequest } from "./shared";
 
 export const loadDrawingEditor = () => import("./DrawingEditor");
 const DrawingEditor = lazy(loadDrawingEditor);
@@ -33,7 +33,7 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
   const svg = String(node.attrs.svg ?? "");
   const label=decorations.find(mark=>mark.spec.label)?.spec.label;
   const previewUrl=useMemo(()=>svgDataUrl(markedPreview(svg,label)),[svg,label]);
-  const [open, setOpen] = useState(!svg);
+  const [open, setOpen] = useState(!svg && !node.attrs.scene);
   const [expanded, setExpanded] = useState(false);
   const handle = useRef<DrawingHandle>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -145,23 +145,27 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
         editor.view.focus();
         editor.commands.scrollIntoView();
       }
-      const result = exportTask ? await exportTask : null;
-      if (finish) {
+      let result = exportTask ? await exportTask : null;
+      while (finish) {
+        if (needsExport && !result && node.attrs.scene) throw new Error("Canvas unavailable");
         // Decode first so the SVG has its final height when we restore the
         // position of the paragraph the writer clicked.
         if (result?.svg && result.svg !== svg) {
           const img = new Image();
           img.src = svgDataUrl(result.svg);
           await img.decode().catch(() => {});
-          if (editor.isDestroyed || token !== generation.current) return;
         }
+        if (editor.isDestroyed || token !== generation.current) return;
+        // The canvas is still interactive during export and decode. Close only
+        // when the exported scene includes every change accepted meanwhile.
+        if (!dirty.current) break;
+        dirty.current = false;
+        result = await handle.current?.save() ?? null;
       }
       const pos = getPos();
       if (pos === undefined || editor.isDestroyed || token !== generation.current) return;
       if (finish) {
         if (write) layoutStart.current = stage.current?.clientHeight ?? null;
-        setOpen(false);
-        setExpanded(false);
         if (!(result ? result.svg : svg)) {
           deleteNode();
           if (moveCursor) editor.view.focus();
@@ -176,6 +180,10 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
           editor.view.dispatch(editor.state.tr.setSelection(new GapCursor(editor.state.doc.resolve(pos + 1))));
         }
         saved.current = true;
+      }
+      if (finish) {
+        setOpen(false);
+        setExpanded(false);
       }
     } catch {
       dirty.current = true;
@@ -226,8 +234,7 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
       const pos = getPos();
       const scene = startup.current.length ? {elements:startup.current, files:{}} : handle.current?.snapshot();
       if (pos === undefined || !scene || editor.isDestroyed) return;
-      const tr = editor.state.tr.setNodeMarkup(pos, undefined, { scene, svg: "" });
-      (event as CustomEvent).detail.current = tr.doc.toJSON();
+      checkpointAttrs(event, editor, pos, { scene, svg: "" });
     };
     const outside = (e: Event) => {
       finishedLabel.current = false;
@@ -297,8 +304,9 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
             onClick={() => { const pos = getPos(); if (pos !== undefined) editor.chain().focus().setNodeSelection(pos).run(); }}>
             <GripVertical size={16} />
           </button>
-          <img src={previewUrl} alt="Drawing" onPointerEnter={loadDrawingEditor} draggable={false} onClick={edit} />
-          <div className="drawing-actions" onPointerEnter={loadDrawingEditor}>
+          {svg && <img src={previewUrl} alt="Drawing" onPointerEnter={loadDrawingEditor} draggable={false} onClick={edit} />}
+          <div className="drawing-actions" onPointerEnter={loadDrawingEditor}
+            style={svg ? undefined : { position: "static", opacity: 1 }}>
             <button title="Edit drawing" onClick={edit}><Pencil size={14}/> Edit</button>
             <button title="Open expanded" onClick={() => {
               edit(); setExpanded(true);

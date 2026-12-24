@@ -56,7 +56,7 @@ export function NameDialog({title,value,close,save,folders}: {
 const examples = ["Journal","Research","Engineering"];
 type Filter = "All"|"Starred"|"Archive";
 type Props = {
-  theme?:string; current:string; activeDoc:JSONContent; currentName:string;
+  theme?:string; current?:string; activeDoc:JSONContent; currentName:string;
   navigate:(id?:string,initial?:JSONContent,folder?:string,name?:string)=>Promise<void>;
   openMatch:(id:string,query:string)=>void; back:()=>void; changed:(info:FileInfo)=>void; error:string|null;
 };
@@ -258,7 +258,7 @@ export function Library({theme,current,activeDoc,currentName,navigate,openMatch,
             <Menu.Trigger className="folder-toggle" aria-label="Folders" title="Folders" aria-pressed={!!folder}><Folder size={15}/><span>Folders</span><ChevronDown size={13}/></Menu.Trigger>
             <Menu.Portal><Menu.Positioner sideOffset={6} className="file-position">
               <Menu.Popup className="menu-list" data-theme={theme}>
-                <Menu.Item onClick={()=>edit({file:all.find(f=>f.id===current)!,move:true})} disabled={!items.length}><FolderInput size={15}/>Move current document</Menu.Item>
+                <Menu.Item onClick={()=>edit({file:all.find(f=>f.id===current)!,move:true})} disabled={!current || !items.length}><FolderInput size={15}/>Move current document</Menu.Item>
                 {folders.length>0 && <Menu.Separator className="menu-divider"/>}
                 {folders.map(name=><Menu.Item key={name} onClick={()=>{show("All");setFolder(name);search("");}}><Folder size={15}/>{name}{name===folder && <Check size={14}/>}</Menu.Item>)}
               </Menu.Popup>

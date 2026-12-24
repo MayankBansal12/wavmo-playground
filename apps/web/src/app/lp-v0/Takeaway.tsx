@@ -3,11 +3,13 @@ import type { Editor as Instance, JSONContent } from "@tiptap/react";
 import { Editor } from "@/editor/Editor";
 import { Arrow } from "./Wordmark";
 import { navigating } from "./navigation";
-import { docFromText, draftKey, positionAt } from "./draft";
+import { docFromText, draftKey, positionAt, slashFirst } from "./draft";
+import { starters, type Starter } from "./starters";
 import styles from "./turn.module.css";
 
 const noop = () => {};
-type Saved = { doc?: JSONContent; text?: string; head?: number; scroll?: number };
+type Saved = { doc?: JSONContent; text?: string; head?: number; scroll?: number; starter?: Starter };
+const blank: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 function saved(): Saved | null {
   try { return JSON.parse(localStorage.getItem(draftKey) || "null"); } catch { return null; }
 }
@@ -37,6 +39,10 @@ export function Draft({ field, instance, shown, takeOver }: {
 }) {
   const [draft] = useState(() => initialDraft(field.current?.value ?? window.__pen?.text ?? ""));
   const done = useRef(false);
+  // The way to start on the page, and that start as the editor holds it, so
+  // any edit (theirs) can be told apart from it (round 11).
+  const starter = useRef<Starter | undefined>(undefined);
+  const untouched = useRef("");
 
   useEffect(() => {
     let frame = 0;
@@ -57,6 +63,10 @@ export function Draft({ field, instance, shown, takeOver }: {
         editor.commands.setTextSelection({ from, to });
       }
       done.current = true;
+      // A way to start chosen before the editor was in charge (pen.ts); the
+      // field then holds nothing of theirs.
+      const chosen = pen?.starter as Starter | undefined;
+      if (chosen && starters[chosen]) begin(editor, chosen);
       const keys = pen ? pen.take() : [];
       // Focus moves to the editor if it was in the field, if keys were held,
       // or if the draft was asked for and focus is on nothing editable.
@@ -71,6 +81,7 @@ export function Draft({ field, instance, shown, takeOver }: {
         else if (run === "\b") editor.commands.keyboardShortcut("Backspace");
         else if (run) editor.view.dispatch(editor.view.state.tr.insertText(run));
       }
+      judge(editor);
       preserve(editor);
     }
     frame = requestAnimationFrame(arrive);
@@ -98,19 +109,56 @@ export function Draft({ field, instance, shown, takeOver }: {
       const insert = () => view.state.tr.insertText(text, from, to);
       if (!view.someProp("handleTextInput", fn => fn(view, from, to, text, insert))) view.dispatch(insert());
     }
+    // A way to start, chosen once the editor is in charge (pen.ts sends it).
+    function choose(event: Event) {
+      const current = editor(), name = (event as CustomEvent<Starter>).detail;
+      if (!current || current.isDestroyed || !starters[name] || target.hasAttribute("data-written")) return;
+      if (starter.current === name) {
+        current.commands.setContent(blank, { emitUpdate: false });
+        current.view.dispatch(current.state.tr);
+        starter.current = undefined;
+      } else begin(current, name);
+      const pane = current.view.dom.closest(".write-pane");
+      if (pane) pane.scrollTop = 0;
+      judge(current);
+      preserve(current);
+    }
     const target = document.getElementById("your-turn")!;
     target.addEventListener("take-pen", focus);
     target.addEventListener("beforeinput", typeDuringScroll, true);
+    target.addEventListener("starter", choose);
     return () => {
       target.removeEventListener("take-pen", focus);
       target.removeEventListener("beforeinput", typeDuringScroll, true);
+      target.removeEventListener("starter", choose);
     };
   }, [shown, instance]);
+
+  function begin(editor: Instance, name: Starter) {
+    editor.commands.setContent(starters[name], { emitUpdate: false });
+    // The placeholder decides on the state before setContent; one more
+    // (empty) transaction lets it see the page is no longer empty.
+    editor.view.dispatch(editor.state.tr);
+    starter.current = name;
+    untouched.current = JSON.stringify(editor.getJSON());
+  }
+  // The choices step back once the page holds anything the visitor wrote,
+  // and return when it is empty again (CSS on the section's marks).
+  function judge(editor: Instance) {
+    const section = document.getElementById("your-turn");
+    if (starter.current && JSON.stringify(editor.getJSON()) !== untouched.current) starter.current = undefined;
+    const name = editor.isEmpty ? undefined : starter.current;
+    if (!section) return;
+    if (name) section.dataset.starter = name;
+    else delete section.dataset.starter;
+    section.toggleAttribute("data-written", !name && !editor.isEmpty);
+    for (const b of Array.from(section.querySelectorAll("[data-start]"))) b.setAttribute("aria-pressed", String(b.getAttribute("data-start") === name));
+  }
 
   function preserve(editor: Instance) {
     const scroll = editor.view.dom.closest(".write-pane")?.scrollTop ?? 0;
     try {
-      localStorage.setItem(draftKey, JSON.stringify({ doc: editor.getJSON(), text: textOf(editor), head: editor.state.selection.head, scroll }));
+      localStorage.setItem(draftKey, JSON.stringify({ doc: editor.getJSON(), text: textOf(editor), head: editor.state.selection.head, scroll, starter: starter.current }));
     } catch {}
   }
 
@@ -118,9 +166,26 @@ export function Draft({ field, instance, shown, takeOver }: {
   return <div className="app" aria-hidden={!shown || undefined}
     style={shown ? undefined : { position: "absolute", inset: 0, visibility: "hidden" }}>
     <Editor instance={instance as React.MutableRefObject<Instance | null>} initial={draft.doc} resumeAt={draft} active
-      onChange={() => { const editor = instance.current; if (editor && done.current) preserve(editor); }} pinned={false} focus={false}
-      outline={false} closeOutline={noop} search={false} closeSearch={noop} find={noop} showSample={noop}/>
+      onChange={() => { const editor = instance.current; if (editor && done.current) { judge(editor); preserve(editor); } }} pinned={false} focus={false}
+      outline={false} closeOutline={noop} search={false} closeSearch={noop} find={noop} showSample={noop} slashFirst={slashFirst}/>
   </div>;
+}
+
+// Round 11. The page opens in the app as it looked here: Lora on cream
+// becomes the app's Serif on Sepia, at the size and nearest line spacing
+// the draft was written in. Only when this browser has no appearance saved;
+// an existing preference is never changed.
+const appearanceKey = "wavmo.appearance";
+const spacings: Record<string, number> = { Tight: 1.4, Normal: 1.7, Loose: 2 };
+function keepTheLook(editor: Instance) {
+  try {
+    if (localStorage.getItem(appearanceKey) !== null) return;
+    const style = getComputedStyle(editor.view.dom.querySelector("p") ?? editor.view.dom);
+    const size = Math.round(parseFloat(style.fontSize)) || 18;
+    const ratio = (parseFloat(style.lineHeight) || size * 1.6) / size;
+    const spacing = Object.keys(spacings).reduce((a, b) => Math.abs(spacings[b] - ratio) < Math.abs(spacings[a] - ratio) ? b : a);
+    localStorage.setItem(appearanceKey, JSON.stringify({ font: "Serif", size: Math.min(32, Math.max(14, size)), spacing, theme: "Sepia" }));
+  } catch { /* Storage off: the app keeps its defaults. */ }
 }
 
 export function Open({ instance }: { instance: RefObject<Instance | null> }) {
@@ -131,6 +196,7 @@ export function Open({ instance }: { instance: RefObject<Instance | null> }) {
     setBusy(true);
     try {
       const doc = editor.getJSON();
+      keepTheLook(editor);
       const { createFile } = await import("@/editor/store");
       const id = await createFile(doc);
       sessionStorage.setItem("wavmo.current", id);

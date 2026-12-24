@@ -36,6 +36,10 @@
   padding:0 20px 62px 0;
 }
 .player[data-id=opinion] .sheet { height:268px; }
+/* Round 11: live, the decision takes the place of "try it", and the page
+   the room below it, so the card keeps its height. */
+.player[data-id=opinion][data-live=true] .card { padding-bottom:20px; }
+.player[data-id=opinion][data-live=true] .sheet { height:310px; }
 .sheet :global(.app) {
   --text:var(--body);
   --bg:transparent;
@@ -303,8 +307,8 @@
   .player[data-id=equation] .sheet { height:382px; }
   .player[data-id=opinion] .card { grid-template-columns:minmax(0,1fr); padding:0 0 66px; }
   .player[data-id=opinion] .sheet { height:248px; }
-  .player[data-id=opinion][data-live=true] .sheet { height:auto; }
-  .player[data-id=opinion][data-live=true] :global(.app) { height:auto; max-height:248px; }
+  /* A fixed page while live (round 11): deciding never resizes the card. */
+  .player[data-id=opinion][data-live=true] .sheet { height:262px; }
   .player[data-id=opinion][data-live=true] :global(.app .editor) { padding-bottom:20px; }
   .player[data-id=opinion] .light { width:100%; }
   .player .try { right:16px; }
@@ -313,4 +317,5 @@
   .player[data-id=lamp] .sheet { height:calc(264px + var(--sketch-h) + var(--lamp-h)); }
   .player[data-id=equation] .sheet { height:442px; }
   .player[data-id=opinion] .sheet { height:318px; }
+  .player[data-id=opinion][data-live=true] .sheet { height:300px; }
 }

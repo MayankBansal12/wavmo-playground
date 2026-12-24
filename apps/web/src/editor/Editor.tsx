@@ -133,11 +133,13 @@ function matchingPosition(doc: ProseNode, from: ReadingPosition) {
 type Props = { jump?:React.MutableRefObject<string>; ask?:()=>void; resumeAt?: ReadingPosition; instance: React.MutableRefObject<TiptapEditor | null>; pinned: boolean; initial: JSONContent; onChange: (doc: JSONContent, change?:{before:JSONContent; size:number; from:number; index:number; removed:number}) => void; active: boolean; showSample: () => void;
   outline: boolean; closeOutline: () => void; focus: boolean;
   search: boolean; closeSearch: () => void; find: () => void;
+  /** Block titles the / menu lists first when nothing is typed. Defaults to the app's own order. */
+  slashFirst?: string[];
 };
 
-export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChange, active, showSample, outline, closeOutline, search, closeSearch, find, focus }: Props) {
+export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChange, active, showSample, outline, closeOutline, search, closeSearch, find, focus, slashFirst }: Props) {
   const editor = useEditor({
-    extensions,
+    extensions: slashFirst ? extensions.map(extension => extension === SlashCommand ? SlashCommand.configure({ first: slashFirst }) : extension) : extensions,
     content: initial,
     immediatelyRender: false,
     onSelectionUpdate: ({editor}) => {

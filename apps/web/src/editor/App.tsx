@@ -3,12 +3,12 @@ import { Printer, Download, Sparkles, LayoutGrid, Plus, PanelLeft as PanelIcon, 
 import { Menu } from "@base-ui/react/menu";
 import { ChevronDown, FilePlus2, BookOpen, Baseline, History, RotateCcw, HardDrive } from "lucide-react";
 import { closeHistory } from "@tiptap/pm/history";
-import type { Editor as TiptapEditor, JSONContent } from "@tiptap/react";
+import { getSchema, type Editor as TiptapEditor, type JSONContent } from "@tiptap/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Appearance, useAppearance } from "./Appearance";
 import { loadDrawingEditor } from "./blocks/drawing";
 import { syncTextSelection } from "./links";
-import { Editor, readingPosition, type ReadingPosition, type WritingPosition } from "./Editor";
+import { Editor, extensions, readingPosition, type ReadingPosition, type WritingPosition } from "./Editor";
 import { blankDoc, sampleDoc } from "./sample";
 import { VersionHistory } from "./VersionHistory";
 import { saveVersion, previousDocument, ensureFile, editFile, createFile, summarize, type FileInfo } from "./store";
@@ -38,8 +38,12 @@ function withoutEmptyBlocks(node: JSONContent): JSONContent {
 
 async function recoverSketches(node: JSONContent) {
   if (node.type === "drawing" && !node.attrs?.svg && node.attrs?.scene?.elements?.length) {
-    const { drawingSvg } = await loadDrawingEditor();
-    node.attrs.svg = await drawingSvg(node.attrs.scene);
+    try {
+      const { drawingSvg } = await loadDrawingEditor();
+      node.attrs.svg = await drawingSvg(node.attrs.scene);
+    } catch {
+      // The scene is the original. A missing preview must not hide the document.
+    }
   }
   if (node.content) await Promise.all(node.content.map(recoverSketches));
 }
@@ -121,7 +125,7 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
   const [file, setFile] = useState<FileInfo>();
   const [renaming, rename] = useState(false);
   const navigating = useRef(false);
-  const [loaded, setLoaded] = useState(false);
+  const [opening, setOpening] = useState<"loading" | "ready" | "failed">("loading");
   const [doc, setDoc] = useState<JSONContent>(blankDoc);
   const [pristine, setPristine] = useState(true);
   const instance = useRef<TiptapEditor | null>(null);
@@ -171,6 +175,7 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
       await Promise.resolve();
       if (cancelled) return;
       const [stored, backup] = await Promise.all([saver.open(), previousDocument(fileId)]);
+      if (stored !== undefined && stored?.type !== "doc") throw new Error("Invalid saved document");
       const info = await ensureFile(fileId, stored ?? blankDoc);
       if (cancelled) return;
       setFile(info);
@@ -178,13 +183,16 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
       if (stored) await recoverSketches(stored);
       if (cancelled) return;
       if (stored) {
-        setDoc(withoutEmptyBlocks(stored));
+        const content = withoutEmptyBlocks(stored);
+        // Tiptap otherwise warns and silently substitutes an empty document.
+        getSchema(extensions).nodeFromJSON(content);
+        setDoc(content);
         setResumeAt(saver.resume());
         setPristine(false);
       }
+      setOpening("ready");
     }
-    open().catch(e => setError(`Couldn't open saved work: ${e?.message ?? e}`))
-      .finally(() => { if (!cancelled) setLoaded(true); });
+    open().catch(() => { if (!cancelled) setOpening("failed"); });
     return () => { cancelled = true; };
   }, []);
 
@@ -338,7 +346,7 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
     if (destination === fileId) return returnToPage();
     navigating.current = true;
     try {
-      await saver.leave();
+      if (opening === "ready") await saver.leave();
       const next = destination ?? await createFile(initial, {folder,name});
       open(next);
       showLibrary(false);
@@ -431,17 +439,23 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
   const chatButton = <button className="brand chat-toggle" aria-label="AI assistant" title="AI assistant" aria-expanded={chat}
     onMouseDown={e => e.preventDefault()} onClick={toggleChat}><Sparkles size={17}/><span>AI assistant</span></button>;
   const newDoc = () => void navigate();
-  if (!loaded) return <div className="opening-document" role="status">Opening document…</div>;
+  if (opening === "failed" && !library) return <div className="opening-document" role="alert">
+    Couldn’t open this document.
+    <button onClick={() => window.location.reload()}>Retry</button>
+    <button onClick={browse}>All documents</button>
+  </div>;
+  if (opening === "loading") return <div className="opening-document" role="status">Opening document…</div>;
 
   return (
     <div className={`app desk mode-write${centered ? " focused-writing" : ""}${library ? " browsing" : ""}`}
       data-theme={appearance.prefs.theme} style={appearance.style}>
       {!centered && !library && <Rail create={newDoc} outline={outline} find={find} focus={toggleFocus}
         toggleOutline={() => { if (!outline && innerWidth < 1270) showChat(false); setOutline(!outline); }} />}
-      {library && <Library theme={appearance.prefs.theme} current={fileId} activeDoc={doc} currentName={title} navigate={navigate} back={returnToPage}
+      {library && <Library theme={appearance.prefs.theme} current={opening === "ready" ? fileId : undefined} activeDoc={doc}
+        currentName={opening === "ready" ? title : "Back"} navigate={navigate} back={returnToPage}
         openMatch={(id,term)=>{jump.current=term; void navigate(id);}}
         changed={info => {if (info.id === fileId) setFile(info);}} error={error} />}
-      <div className="desk-main" hidden={library}>
+      {opening === "ready" && <div className="desk-main" hidden={library}>
       <header className="topbar" onPointerDownCapture={() => syncTextSelection(instance.current)}>
         <div className="topbar-side">
           <Menu.Root modal={false} onOpenChange={(open, {reason}) => {
@@ -535,7 +549,7 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
       <Editor jump={jump} ask={askSelection} key={switchCount} resumeAt={resumeAt} instance={instance} pinned={pinned && !focus && !library} initial={doc}
         onChange={onChange} active={!library} showSample={() => replaceDoc(sampleDoc)}
         outline={outline && !focus} closeOutline={closeOutline} search={search} closeSearch={closeSearch} find={find} focus={focus} />
-      </div>
+      </div>}
       {!centered && !library && chat && <Chat key={switchCount} image={image} setImage={setImage} version={saver.version} reviewSlot={reviewSlot} ask={ask} fileId={fileId} title={title} instance={instance} doc={doc}
         close={toggleChat} library={library} focusInput={focusChat.current} notify={setNotice} />}
     </div>

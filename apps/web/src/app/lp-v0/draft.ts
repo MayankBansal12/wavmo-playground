@@ -8,6 +8,8 @@ export type Pen = {
   armed: boolean;
   live: boolean;
   composing: boolean;
+  /** A way to start (starters.ts) chosen, or restored, before the editor is in charge. */
+  starter: string | undefined;
   take: () => string[];
 };
 
@@ -32,3 +34,6 @@ export function positionAt(text: string, offset: number) {
   }
   return position - 1;
 }
+
+/** The / menu on this page leads with the blocks the page has just shown. */
+export const slashFirst = ["Drawing", "Math", "HTML", "Image"];

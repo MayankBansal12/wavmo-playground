@@ -21,9 +21,16 @@ import "./rest.module.css";
 import moment from "./moment.module.css";
 import styles from "./page.module.css";
 
+const title = "wavmo — an editor that makes you want to write";
+const description = "One page holds your words, maths, drawings, code and small models that actually run.";
+// Round 11. The preview image is opengraph-image.jpg and twitter-image.jpg
+// beside this page (Next's file convention, so the URL is absolute on the
+// deployed domain), composed by lp-v0/assets/share/share.cjs.
 export const metadata: Metadata = {
-  title: "wavmo — an editor that makes you want to write",
-  description: "One page holds your words, maths, drawings, code and small models that actually run.",
+  title,
+  description,
+  openGraph: { title, description, type: "website", siteName: "wavmo" },
+  twitter: { card: "summary_large_image", title, description },
 };
 
 // Loads the inline DM Sans and Lora (InlineFonts), the last face declared for
