@@ -68,13 +68,13 @@ function Painting() {
   </div>;
 }
 
-/** The wordmark's ordered-dither dissolve runs once per session (see page.tsx). */
+/** The wordmark's fade runs once per session (see page.tsx). */
 function useDissolve() {
   useEffect(() => {
     const page = document.getElementById("top")!;
     if (page.hasAttribute("data-dissolved")) return;
     try { sessionStorage.setItem("wavmo.dissolved", "1"); } catch {}
-    // Swap the print for the plain mark once the last rank is in.
+    // Keep the page animation in sync with the hero.
     let active = true;
     dissolveDone().then(() => { if (active) page.setAttribute("data-dissolved", ""); });
     return () => { active = false; };
@@ -118,14 +118,14 @@ export function Hero() {
       </picture>
       <Painting />
       <Plane />
-      <h1 id="name"><Wordmark /><span data-print aria-hidden="true" /></h1>
+      <h1 id="name"><Wordmark /></h1>
       <p>an editor that makes you want to write</p>
       <p className={styles.detail}>words, maths, drawings and little models that run, on one page.</p>
       <div className={styles.actions}>
-        <a className={styles.start} href="/playground">
+        <a className={styles.start} href={process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI ? "/docs" : "/playground"}>
           start writing <span><Arrow /></span>
         </a>
-        <div className={styles.free}><span>free for individuals · assistant included</span><Demo/></div>
+        <div className={styles.free}><Demo/></div>
       </div>
       <Cast />
     </section>

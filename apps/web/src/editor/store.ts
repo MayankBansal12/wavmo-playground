@@ -254,21 +254,67 @@ export async function createFile(doc:JSONContent, patch:FilePatch={}) {
   return id;
 }
 
+type LocalVersion = {
+  doc: JSONContent;
+  index: number;
+  kind: "drawing" | "writing";
+  token: string;
+  date: number;
+};
+
+// The main autosave holds the page *after* a cut. Preserve any unfinished
+// history transaction separately so a reload can still recover the old text.
+export async function saveVersion(id:string, doc:JSONContent, index:number, kind:LocalVersion["kind"]) {
+  const version = {doc, index, kind, token:crypto.randomUUID(), date:Date.now()};
+  const key = docKey(id, "wavmo.version.") + version.token;
+  const backup = () => {
+    try { sessionStorage.setItem(key, JSON.stringify(version)); } catch { /* IndexedDB is primary. */ }
+  };
+  window.addEventListener("pagehide", backup);
+  try {
+    await commitVersion(id, version);
+    try { sessionStorage.removeItem(key); } catch { /* Already committed. */ }
+  } catch (error) {
+    backup();
+    throw error;
+  } finally {
+    window.removeEventListener("pagehide", backup);
+  }
+}
+
+export async function recoverVersions(id: string) {
+  const prefix = docKey(id, "wavmo.version.");
+  let keys: string[];
+  try { keys = Object.keys(sessionStorage).filter(key => key.startsWith(prefix)); }
+  catch { return; }
+  for (const key of keys) {
+    let version: LocalVersion | null;
+    try { version = JSON.parse(sessionStorage.getItem(key) ?? "null"); }
+    catch { continue; }
+    if (!version || key !== prefix + version.token || !/^[a-f0-9-]{36}$/.test(version.token) ||
+        !["drawing","writing"].includes(version.kind) || version.doc?.type !== "doc") continue;
+    await commitVersion(id, version);
+    sessionStorage.removeItem(key);
+  }
+}
+
 // Keep a bounded series of whole-document checkpoints. Automatic pruning
 // never touches conflict drafts or copies made before a replacement.
-export async function saveVersion(id:string, doc:JSONContent, index:number, kind:"drawing"|"writing") {
+async function commitVersion(id:string, {doc,index,kind,token,date}:LocalVersion) {
   const tx = (await db).transaction("kv","readwrite");
   const store = tx.objectStore("kv");
   const key = docKey(id,"historyIndex");
   const list = store.get(key);
   list.onsuccess = () => {
     const prefix = kind+"-";
-    const snapshot = prefix + crypto.randomUUID();
-    const entry:DraftInfo = {id:snapshot,date:Date.now(),title:describe(doc).title,index,
+    const snapshot = prefix + token;
+    // The previous tab may have committed after its pagehide backup.
+    if (list.result?.some((item: DraftInfo) => item.id === snapshot)) return;
+    const entry:DraftInfo = {id:snapshot,date,title:describe(doc).title,index,
       preview:kind==="drawing" ? blockText(doc.content?.[index-1] ?? {}).slice(0,80) || "Drawing"
         : blockText(doc.content?.[index] ?? {}).slice(-90)};
     let count=0;
-    const entries:DraftInfo[] = [entry,...(list.result ?? [])];
+    const entries:DraftInfo[] = [entry,...(list.result ?? [])].sort((a,b)=>b.date-a.date);
     store.put(doc,snapshot);
     store.put(entries.filter(item=>{
       if(!item.id.startsWith(prefix) || ++count<=(kind==="drawing" ? 12 : 20)) return true;

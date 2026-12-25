@@ -26,7 +26,10 @@ test("trying a different writing surface never rewrites the editor or its prefer
   await page.getByRole("button", { name: "Reset example" }).click();
   await expect(prose.locator("h1")).toHaveText("A room with an echo");
   await page.getByTitle("Return to Inkwrite").click();
-  await page.getByRole("main").getByRole("link", { name: "start writing" }).click();
+  const start = page.getByRole("main").getByRole("link", { name: "start writing" });
+  const cloud = (await start.getAttribute("href")) === "/docs";
+  await start.click();
+  if (cloud) await page.getByRole("link", { name: /Try the playground/ }).click();
   await expect(page).toHaveURL(/\/playground$/);
   await expect(page.locator(".app")).toHaveAttribute("data-theme", "Light");
   await expect(prose).toHaveText("Keep this draft.");

@@ -12,7 +12,7 @@ const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": 
 
 export const safeUrl = (url: string) => (/^(https?:|mailto:|#|\/)/i.test(url.trim()) ? url : "");
 // Same formats the editor stores (see blocks/image.ts). SVG is safe here: images never run scripts.
-const safeImage = (src: string) => (/^(https?:|data:image\/(png|jpeg|gif|webp|svg\+xml);)/i.test(src) ? src : "");
+const safeImage = (src: string) => (/^(\/media\/[a-z0-9]+$|https?:|data:image\/(png|jpeg|gif|webp|svg\+xml);)/i.test(src) ? src : "");
 
 export function svgDataUrl(svg: string) {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;

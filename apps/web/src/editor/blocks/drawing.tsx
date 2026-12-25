@@ -7,7 +7,7 @@ import { svgDataUrl } from "../render";
 import type { ExcalidrawFreeDrawElement } from "@excalidraw/excalidraw/element/types";
 import { FirstStroke } from "./FirstStroke";
 import type { DrawingHandle } from "./DrawingEditor";
-import { captionPlugin, checkpointAttrs, editSelectedNode, exitAfter, setBlockAttrs, useEditRequest } from "./shared";
+import { captionPlugin, newDrawings, checkpointAttrs, editSelectedNode, exitAfter, setBlockAttrs, useEditRequest } from "./shared";
 
 export const loadDrawingEditor = () => import("./DrawingEditor");
 const DrawingEditor = lazy(loadDrawingEditor);
@@ -33,7 +33,8 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
   const svg = String(node.attrs.svg ?? "");
   const label=decorations.find(mark=>mark.spec.label)?.spec.label;
   const previewUrl=useMemo(()=>svgDataUrl(markedPreview(svg,label)),[svg,label]);
-  const [open, setOpen] = useState(!svg && !node.attrs.scene);
+  const [open, setOpen] = useState(() => editor.isEditable && !svg && !node.attrs.scene &&
+    (newDrawings.has(node) || !editor.extensionManager.extensions.some(ext => ext.name === "inkwritePresence")));
   const [expanded, setExpanded] = useState(false);
   const handle = useRef<DrawingHandle>(null);
   const container = useRef<HTMLDivElement>(null);
@@ -52,6 +53,7 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
   const anchor = useRef<{ element: Element; y: number } | null>(null);
   const from = useRef<DOMRect | null>(null);
   const edit = useCallback(() => {
+    if (!editor.isEditable) return;
     const preview = wrapper.current?.querySelector("img")?.getBoundingClientRect();
     if (preview) {
       layoutStart.current = wrapper.current?.clientHeight ?? null;
@@ -304,6 +306,7 @@ function DrawingView({ node, editor, getPos, deleteNode, selected, decorations }
             onClick={() => { const pos = getPos(); if (pos !== undefined) editor.chain().focus().setNodeSelection(pos).run(); }}>
             <GripVertical size={16} />
           </button>
+          {!svg && <span className="cloud-drawing-pending">Drawing in progress…</span>}
           {svg && <img src={previewUrl} alt="Drawing" onPointerEnter={loadDrawingEditor} draggable={false} onClick={edit} />}
           <div className="drawing-actions" onPointerEnter={loadDrawingEditor}
             style={svg ? undefined : { position: "static", opacity: 1 }}>

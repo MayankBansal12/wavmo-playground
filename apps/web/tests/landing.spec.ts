@@ -8,8 +8,22 @@ for (const width of [1280, 390]) {
     const hero = page.locator('section[aria-labelledby="name"]');
     await expect(hero.locator("[data-eyes]")).toHaveCount(1);
     const start = page.getByRole("main").getByRole("link", { name: "start writing" });
-    await expect(page.locator('a[href="/playground"]')).toHaveCount(3);
-    await start.click();
+    const destination = await start.getAttribute("href");
+    expect(["/docs", "/playground"]).toContain(destination);
+    await expect(page.locator(`a[href="${destination}"]`)).toHaveCount(3);
+    async function startLocally() {
+      await start.click();
+      if (destination === "/docs") {
+        await expect(page.getByRole("textbox", {name:"Email address"})).toBeVisible();
+        await expect(page.locator('input[type="password"]')).toHaveCount(0);
+        await expect(page.getByRole("link", { name: "Continue with Google" })).toBeVisible();
+        await page.getByText("More options").click();
+        await expect(page.getByRole("link", {name:"GitHub"})).toBeVisible();
+        await expect(page.getByRole("link", {name:"Apple"})).toBeVisible();
+        await page.getByRole("link", {name:/Try the playground/}).click();
+      }
+    }
+    await startLocally();
     await expect(page).toHaveURL(/\/playground$/);
     const title = page.locator(".prose h1");
     await expect(title).toHaveText("Welcome to Inkwrite", { timeout: 20000 });
@@ -21,7 +35,7 @@ for (const width of [1280, 390]) {
     await page.keyboard.type(" today");
     await expect(title).toHaveText("Welcome to Inkwrite today");
     await page.goto("/");
-    await start.click();
+    await startLocally();
     await expect(title).toHaveText("Welcome to Inkwrite today");
   });
 }

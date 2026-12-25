@@ -3,7 +3,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
 	typedRoutes: true,
 	devIndicators: false,
-	allowedDevOrigins: process.env.DEV_ORIGIN_HOST ? [process.env.DEV_ORIGIN_HOST] : [],
+	allowedDevOrigins: ["127.0.0.1", ...(process.env.DEV_ORIGIN_HOST ? [process.env.DEV_ORIGIN_HOST] : [])],
+	experimental: process.env.DEV_ORIGIN_HOST ? {
+		serverActions: { allowedOrigins: [process.env.DEV_ORIGIN_HOST] },
+	} : {},
 	turbopack: {
 		rules: {
 			"**/@excalidraw/excalidraw/dist/*/chunk-*.js": {

@@ -8,10 +8,13 @@
 		"start": "next start",
 		"postinstall": "node scripts/editor-assets.mjs",
 		"test": "playwright test",
+		"test:cloud": "vitest run cloud-tests",
+		"test:cloud:live": "node --env-file=.env.local scripts/cloud-smoke.mjs",
 		"check-types": "tsc --noEmit"
 	},
 	"dependencies": {
 		"@base-ui/react": "^1.9.0",
+		"@convex-dev/prosemirror-sync": "0.3.0",
 		"@excalidraw/excalidraw": "^0.18.1",
 		"@excalidraw/mermaid-to-excalidraw": "^2.2.2",
 		"@fontsource-variable/dm-sans": "^5.3.1",
@@ -49,13 +52,17 @@
 		"@tiptap/starter-kit": "^3.35.2",
 		"@tiptap/suggestion": "^3.35.2",
 		"@vercel/analytics": "^1.6.1",
+		"@workos-inc/authkit-nextjs": "^4.7.0",
 		"babel-plugin-react-compiler": "^1.0.0",
+		"boring-avatars": "^2.0.4",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
+		"convex": "1.52.0",
 		"dexie": "^4.0.10",
 		"dexie-react-hooks": "^1.1.7",
 		"diff": "^9.0.0",
 		"html-to-image": "1.11.13",
+		"iron-session": "8.0.4",
 		"katex": "^0.16.47",
 		"lowlight": "^3.3.0",
 		"lucide-react": "^1.91.0",
@@ -63,6 +70,7 @@
 		"motion": "^12.23.26",
 		"next": "^16.5.1",
 		"next-themes": "^0.4.6",
+		"prosemirror-collab": "^1.3.1",
 		"prosemirror-markdown": "^1.13.4",
 		"prosemirror-model": "^1.25.9",
 		"radix-ui": "^1.4.2",
@@ -90,7 +98,10 @@
 		"@types/node": "^20",
 		"@types/react": "^19.3.3",
 		"@types/react-dom": "^19.3.0",
+		"@workos-inc/node": "12.6.0",
+		"convex-test": "^0.0.76",
 		"tailwindcss": "^4.1.10",
-		"typescript": "^5.9.3"
+		"typescript": "^5.9.3",
+		"vitest": "^5.1.2"
 	}
 }

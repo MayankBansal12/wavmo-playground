@@ -22,16 +22,8 @@
 .hero h1 { margin: clamp(65px, 5.42vw, 88px) 0 0; }
 .hero h1 { position: relative; }
 .hero h1 svg { display: block; width: min(58vw,600px); }
-/* The first-load dissolve: the mark on its 106 × 20
-   grid as a once-through animated image, a Bayer rank every 40 ms. Animated
-   images advance from their first paint, off the main thread. */
-.hero h1 [data-print] {
-  display: none;
-  position: absolute;
-  inset: 0;
-  background: url("data:image/webp;base64,UklGRnIFAABXRUJQVlA4WAoAAAASAAAAaQAAEwAAQU5JTQYAAAD/////AQBBTk1GSAAAAAAAAAAAAGgAABAAACgAAAJWUDhMLwAAAC9oAAQQDzAg0zEz8x/wIBOw2BrQv65Lgoj+T4AgM9y76rh1VwJyrBYtJJVjdyEgAEFOTUZIAAAAAQAAAQAAZAAAEAAAKAAAAFZQOEwwAAAAL2QABBAPMCDTMTPzH/BA1LaNEgYpf7r32hGI6P8iSDyUO1us0rW7ZlWhceNnowtrQU5NRkoAAAABAAAAAABkAAAQAAAoAAAAVlA4TDEAAAAvZAAEEA8wINMxM/Mf8FDQto2UMkj50929CCL6vwhBhoSfXLYfu1RVEv3ZWbs/27UBAEFOTUZKAAAAAAAAAQAAaAAAEAAAKAAAAFZQOEwxAAAAL2gABBAPMCDTMTPzH/BA1LaNEgYNf7r32hGI6P8iCPIYt0zVIrttDQ02/NanVG2DGQBBTk1GUgAAAAAAAAAAAGkAABEAACgAAABWUDhMOQAAAC9pQAQQDzAg0zEz8x/wYNC2kaQoSKryZ7nf3SCI6P8E8OjJZbIBIbWUyWKAIEEGiwWCpDJYxDaYFABBTk1GTgAAAAMAAAEAAGEAABEAACgAAABWUDhMNgAAAC9hQAQQDzAg0zEz8x/wYNC2kaQoSKLyZ3n/IYjo/wTw1LNOfjpPV0z+KkOlmPxVPFL8WKQgDEFOTUZQAAAAAwAAAAAAYQAAEQAAKAAAAFZQOEw3AAAAL2FABBAPMCDTMTPzH/Bg0LaRpChIovKHufciiOj/BPDUQx1+OkWtGb8VjwXyVxkqxeSvokvKCQBBTk1GSgAAAAAAAAMAAGkAAA0AACgAAABWUDhMMQAAAC9pQAMQDzAg0zEz8x/wYNC2kSQrSKrhz/MeBBH9Tw9dYpedP9Mw2eXHNG0yvya1aQ4AQU5NRkoAAAAAAAAAAABpAAAQAAAoAAAAVlA4TDEAAAAvaQAEEA8wINMxM/Mf8FDQto0UBUlV/jR3L4GI/i+CDPJNH7caIEgeN3Z2fdzYBhMEAEFOTUZKAAAAAwAAAQAAYQAAEAAAKAAAAFZQOEwyAAAAL2EABBAPMCDTMTPzH/BA1LaNoiCJyp/l3WsIIvqfIK84nF/NyZUMlQK5Eh/FoUhBOQFBTk1GTgAAAAMAAAAAAGEAABAAACgAAABWUDhMNQAAAC9hAAQQDzAg0zEz8x/wYNA2kqMoSKLlz/LKFwQR/Z8AkLX4tbtx+anHQvmrDCrFyF/FlUIBAEFOTUZOAAAAAAAAAQAAaQAAEAAAKAAAAFZQOEw1AAAAL2kABBAPMCDTMTPzH/Bw2LZtIBGaJMj+a97dfyaI6H/mkeMmMdtal2kwMnKYFiPjNGl3NBYAQU5NRlAAAAAAAAAAAABoAAARAAAoAAAAVlA4TDgAAAAvaEAEEA8wINMxM/Mf8GDQtpGkhEHDn+79RyCi/0KCRBtTuFnw2Ph2Q7WRfcsaGmz4F/c1aw1mAkFOTUZQAAAAAQAAAQAAZAAAEQAAKAAAAFZQOEw3AAAAL2RABBAPMCDTMTPzH/Bg0LaRpIRByh/u/Ycgov8TwNMuPPx061Rt/HXMKrTx17GOaPx2DDWMAQBBTk1GUAAAAAEAAAAAAGQAABEAACgAAABWUDhMOAAAAC9kQAQQDzAg0zEz8x/wcNA2kiSlGCT84e53Nwgi+j8BvB/ebZybkrrFODXyyibHRqmyGadGrGQaQU5NRlAAAAAAAAABAABoAAARAADQBwAAVlA4TDcAAAAvaEAEEA8wINMxM/Mf8GDQtpGkhEHKH+79hyCi/xPAc886+63zuBGTH6tDBzX5seeD4teqVJADAA==") 0 0 / 100% 100% no-repeat;
-  image-rendering: pixelated;
-}
+@keyframes writeIn { from {opacity:0; transform:translateY(4px)} to {opacity:1; transform:none} }
+.hero h1 + p {font-family:Syahi, sans-serif; font-weight:400; letter-spacing:0;}
 .hero p {
   margin: 20px 0 0;
   font-size: clamp(22px, 2.92vw, 42px);
@@ -149,10 +141,7 @@
   .painting[data-awake] .clouds { animation: clouds 40s ease-in-out infinite; }
   .painting[data-awake] .panes { animation: window-light 20s ease-in-out infinite; }
   .painting[data-awake] .curl { animation: lift 8s ease-in-out infinite; }
-  /* Until the dissolve is done (Hero.tsx), the print stands in for the mark.
-     Without the head script (no JS) the plain mark shows. */
-  :global(#top[data-painting]:not([data-dissolved])) .hero h1 > svg { visibility: hidden; }
-  :global(#top[data-painting]:not([data-dissolved])) .hero h1 [data-print] { display: block; }
+  :global(#top[data-painting]:not([data-dissolved])) .hero h1 > svg { animation:writeIn .52s ease-out both; }
   /* Press scales, release springs back; the arrow's circle nudges its way. */
   .start { transition: transform 600ms var(--spring); }
   .start:active { transform: scale(.97); transition: transform 100ms var(--ease-out); }

@@ -1,9 +1,25 @@
-import mark from "./wordmark.json";
-
-export function Wordmark() {
+export const markBox = "0 0 440 84";
+export function Lettering({ solid = false, fill = "currentColor" }: { solid?: boolean; fill?: string }) {
   return (
-    <svg role="img" aria-label="inkwrite" viewBox={mark.viewBox} fill="currentColor" shapeRendering="crispEdges">
-      <path d={mark.path} />
+    <text
+      style={{ textTransform: "none" }}
+      x="4"
+      y="77"
+      textLength="432"
+      lengthAdjust="spacingAndGlyphs"
+      fontFamily={solid ? "Syahi Solid" : "Syahi"}
+      fontWeight="700"
+      fontSize="100"
+      fill={fill}
+    >
+      inkwrite.
+    </text>
+  );
+}
+export function Wordmark({ solid = false }: { solid?: boolean }) {
+  return (
+    <svg role="img" aria-label="inkwrite" viewBox={markBox}>
+      <Lettering solid={solid} />
     </svg>
   );
 }

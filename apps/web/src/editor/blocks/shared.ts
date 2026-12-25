@@ -79,6 +79,10 @@ export function exitAfter(editor: Editor, pos: number) {
   editor.view.focus();
 }
 
+// A newly inserted canvas should open only for the writer who inserted it.
+// Object identity stays local, even when the transaction is broadcast.
+export const newDrawings = new WeakSet<import("@tiptap/pm/model").Node>();
+
 // A new block starts its own undo step, so undoing it never takes the
 // writing just before it along (typing within half a second shares one step).
 export function insertBlock(editor: Editor, range: Range, content: Record<string, unknown> | Record<string, unknown>[]) {
@@ -87,6 +91,16 @@ export function insertBlock(editor: Editor, range: Range, content: Record<string
     .chain()
     .command(({ tr }) => (closeHistory(tr), true))
     .insertContent(content)
+    .command(({ tr }) => {
+      if (!Array.isArray(content) && content.type === "drawing") {
+        tr.mapping.maps.at(-1)?.forEach((_a, _b, from, to) => {
+          tr.doc.nodesBetween(from, to, node => {
+            if (node.type.name === "drawing") newDrawings.add(node);
+          });
+        });
+      }
+      return true;
+    })
     .run();
 }
 

@@ -1,0 +1,259 @@
+.cloud-share.share-sheet {
+  width: min(520px, calc(100vw - 24px));
+  max-height: 94dvh;
+  overflow: auto;
+  padding: 20px 24px;
+  border: 0;
+  border-radius: 22px;
+}
+
+.cloud-share header button,
+.share-icon,
+.choice-trigger,
+.remove-grant {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: 10px;
+  padding: 6px 8px;
+  font:
+    550 13px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+}
+.choice-trigger {
+  color: var(--text);
+  min-width: 0;
+  max-width: 100%;
+}
+.choice-trigger span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.choice-trigger svg,
+.access-line svg {
+  flex: none;
+}
+.choice-trigger:hover,
+.share-icon:hover,
+.choice-trigger[aria-expanded="true"],
+.cloud-share header button:hover {
+  background: var(--faint);
+  color: var(--text);
+}
+.remove-grant,
+button.share-icon:hover,
+.share-sheet [role="alert"] {
+  color: #be473b;
+}
+.cloud-primary:disabled {
+  cursor: default;
+  opacity: 0.44;
+  filter: none;
+}
+.cloud-share.share-sheet form {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.share-sheet form .choice-trigger {
+  background: var(--faint);
+  height: 40px;
+  padding: 0 11px;
+}
+.cloud-share.share-sheet form input {
+  height: 40px;
+  min-width: 0;
+  width: 1px;
+}
+.share-sheet p,
+.cloud-share.share-sheet small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.share-sheet .access-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 0;
+}
+.access-line > span {
+  flex: 1;
+  min-width: 0;
+}
+.access-line b,
+.access-line small {
+  display: block;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 550;
+}
+.access-line small,
+.cloud-share .access-line small {
+  font-weight: 400;
+  margin: 0;
+}
+.access-line > i {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: var(--faint);
+  border-radius: 50%;
+  flex: none;
+}
+.general-access .access-line small,
+.general-access .access-line b {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.people-list {
+  margin: 16px 0 12px;
+  max-height: 32dvh;
+  overflow: auto;
+}
+.general-access {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.general-access .choice-trigger {
+  background: var(--faint);
+}
+.share-sheet.share-sheet footer {
+  margin-top: 18px;
+  justify-content: flex-end;
+}
+.cloud-share header > button:last-child {
+  margin-right: -8px;
+}
+.share-sheet .added-person {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.added-person span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.email-draft {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 550;
+}
+.email-draft:hover {
+  text-decoration: underline;
+}
+.share-sheet .access-line button {
+  flex: none;
+}
+.share-sheet .access-line > span {
+  overflow: hidden;
+}
+.copy-link {
+  min-width: 114px;
+}
+.cloud-share .choice-root,
+.cloud-share .choice-root div,
+.cloud-history .choice-root div {
+  margin: 0;
+  display: block;
+  padding: 0;
+  max-width: none;
+}
+.choice-position {
+  z-index: 1000;
+}
+.choice-root .choice-position .choice-popup {
+  padding: 5px;
+  background: var(--panel);
+  color: var(--text);
+  border-radius: 15px;
+  box-shadow: var(--lift);
+  min-width: 188px;
+  max-width: min(84vw, 330px);
+  overflow: auto;
+  max-height: min(var(--available-height), 50dvh);
+  outline: none;
+}
+.choice-root .choice-popup [role="menuitem"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font:
+    520 14px "DM Sans",
+    sans-serif;
+  cursor: pointer;
+  outline: none;
+}
+.choice-root .choice-popup [role="menuitem"][data-highlighted] {
+  background: var(--faint);
+}
+.choice-root .choice-popup [role="menuitem"] small {
+  display: block;
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-weight: 400;
+}
+.choice-popup svg {
+  color: var(--accent);
+}
+@media (max-width: 540px) {
+  .cloud-share.share-sheet {
+    padding: 14px 16px;
+  }
+  .cloud-share.share-sheet form {
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .cloud-share.share-sheet form input {
+    flex-basis: 100%;
+    height: 44px;
+  }
+  .share-sheet form .choice-trigger {
+    flex: 1;
+    justify-content: space-between;
+  }
+  .share-sheet form .cloud-primary {
+    min-width: 84px;
+  }
+  .share-sheet .access-line {
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .share-sheet .access-line .choice-trigger {
+    padding-inline: 5px;
+  }
+  .share-sheet .access-line:has(.remove-grant) {
+    flex-wrap: wrap;
+  }
+  .share-sheet .access-line:has(.remove-grant) > span {
+    min-width: calc(100% - 40px);
+  }
+  .share-sheet .access-line:has(.remove-grant) .remove-grant {
+    margin-left: auto;
+  }
+  .share-icon {
+    min-width: 40px;
+    height: 44px;
+  }
+}
