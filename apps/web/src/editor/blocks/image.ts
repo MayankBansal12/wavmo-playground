@@ -8,6 +8,8 @@ import { Photo } from "./Photo";
 import { readCrop } from "./imageGeometry";
 import { exitAfter, insertBlock } from "./shared";
 
+export const imageUpload=new WeakMap<Editor,(src:string)=>Promise<string>>();
+
 const MAX_SIDE = 1600;
 // Formats every browser shows; anything else is converted to PNG or JPEG.
 export const WEB_IMAGE = /^image\/(png|jpeg|gif|webp|svg\+xml)$/;
@@ -69,6 +71,8 @@ export async function insertImages(editor: Editor, files: File[], pos?: number) 
     for (const file of files.filter((f) => f.type.startsWith("image/"))) {
       try {
         const data = await toDataUrl(file);
+        const upload=imageUpload.get(editor);
+        if(upload) data.src=await upload(data.src);
         content.push({ type: "image", attrs: { ...data, alt: file.name.replace(/\.[^.]+$/, "") } });
       } catch {
         notice("Couldn’t read the image “" + file.name + "”.");

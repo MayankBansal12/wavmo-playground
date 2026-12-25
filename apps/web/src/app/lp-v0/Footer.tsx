@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import { Character } from "./Character";
-import { Arrow, Wordmark } from "./Wordmark";
+import { Arrow, Wordmark, Lettering, markBox } from "./Wordmark";
 import layers from "./layers.json";
-import mark from "./wordmark.json";
+
 import { ambientAllowed, motionAllowed } from "./motion";
 import { makeSky } from "./night";
 import { asset } from "./assets";
@@ -100,18 +100,18 @@ function Mark() {
     return () => { observer.disconnect(); node.removeEventListener("pointerenter", hover); };
   }, []);
   const plate = (tone: "warm" | "cool") =>
-    <svg className={styles.plate} viewBox={mark.viewBox} shapeRendering="crispEdges" aria-hidden="true">
+    <svg className={styles.plate} viewBox={markBox} aria-hidden="true">
       <defs>
         <pattern id={"halftone-" + tone} width="1.5" height="1.5" patternUnits="userSpaceOnUse" patternTransform="rotate(15)">
           <rect width="1.5" height="1.5" fill={tone === "warm" ? "#f2a71b" : "#62b6ec"} />
           <circle cx=".75" cy=".75" r=".42" fill={tone === "warm" ? "#ffd77a" : "#a9dcff"} />
         </pattern>
       </defs>
-      <path d={mark.path} fill={`url(#halftone-${tone})`} />
+      <Lettering fill={`url(#halftone-${tone})`} />
     </svg>;
   const part = (className: string | undefined) =>
-    <svg className={className} viewBox={mark.viewBox} fill="currentColor" shapeRendering="crispEdges" aria-hidden="true">
-      <path d={mark.path} />
+    <svg className={className} viewBox={markBox} aria-hidden="true">
+      <Lettering />
     </svg>;
   return <div ref={root} className={styles.mark} data-motion="response">
     {plate("warm")}
@@ -127,7 +127,7 @@ export function Footer(){
     <NightSky/>
     <Mark/>
     <p>write something you&apos;d want to read again.</p>
-    <a href="/playground">
+    <a href={process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI ? "/docs" : "/playground"}>
       start writing <span><Arrow/></span>
     </a>
     <div className={styles.mascot} aria-hidden><Character/></div>

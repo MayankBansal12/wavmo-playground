@@ -476,6 +476,7 @@ function Workspace({jump,fileId, open, library, showLibrary, chat, showChat}:Wor
             <Menu.Portal><Menu.Positioner align="start" sideOffset={16} className="file-position">
               <Menu.Popup finalFocus={false} className="menu-list" data-theme={appearance.prefs.theme}>
                 <Menu.Item onClick={newDoc}><Plus size={16}/>New document</Menu.Item>
+                {process.env.NEXT_PUBLIC_WORKOS_REDIRECT_URI && <Menu.Item onClick={()=>window.location.assign("/docs")}><LayoutGrid size={16}/>Cloud documents</Menu.Item>}
                 <Menu.Group className="compact-actions">
                   <Menu.Item onClick={find}><Search size={16}/>Find and replace</Menu.Item>
                   <Menu.Item onClick={toggleFocus}><Scan size={16}/>Focus mode</Menu.Item>

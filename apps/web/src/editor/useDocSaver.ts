@@ -3,7 +3,7 @@ import type { JSONContent } from "@tiptap/react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { WritingPosition } from "./Editor";
 import { blankDoc, sampleDoc } from "./sample";
-import { docKey, load, readDocument, WELCOME_REVISION, writeDocument } from "./store";
+import { docKey, load, readDocument, recoverVersions, WELCOME_REVISION, writeDocument } from "./store";
 
 type Change = { previous?: JSONContent; doc: JSONContent; next: string; key: string };
 type Checkpoint = Change & { base: string; predecessors?: string[] };
@@ -74,6 +74,7 @@ export function useDocSaver(id:string, onError: (message: string | null) => void
       && new URLSearchParams(location.search).get("start") !== "blank";
     const current = await readDocument(id, welcome ? sampleDoc : undefined);
     revision.current = current.revision;
+    await recoverVersions(id).catch(() => onError("Couldn’t recover a local version. Reload to retry."));
 
     const draft = getSession(DRAFT);
     key.current = draft ?? "draft-" + crypto.randomUUID();

@@ -2,7 +2,7 @@ import { useLayoutEffect, useState } from "react";
 import { loadDrawingEditor } from "./blocks/drawing";
 import { ArrowUpRight } from "lucide-react";
 
-export function Starters({visible, journal, draw, sample}: {visible:boolean; journal: () => void; draw: () => void; sample: () => void}) {
+export function Starters({visible, journal, draw, sample, sampleLabel="Explore sample"}: {sampleLabel?:string;visible:boolean; journal: () => void; draw: () => void; sample: () => void}) {
   const [shown, setShown] = useState(visible);
   useLayoutEffect(() => {
     if (visible) { setShown(true); return; }
@@ -35,7 +35,7 @@ export function Starters({visible, journal, draw, sample}: {visible:boolean; jou
     </button>
     <button onClick={sample}>
       <span className="starter-art book-art" aria-hidden="true"><span className="book">Aa</span></span>
-      <span>Explore sample<ArrowUpRight /></span>
+      <span>{sampleLabel}<ArrowUpRight /></span>
     </button>
   </div>;
 }

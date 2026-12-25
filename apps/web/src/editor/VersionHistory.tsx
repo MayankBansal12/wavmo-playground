@@ -1,10 +1,8 @@
 import type { JSONContent } from "@tiptap/react";
 import { Check, ChevronLeft, ChevronRight, Copy, History, RotateCcw, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { fontFaces } from "./fonts";
-import { renderDocument } from "./render";
+import { previewPage } from "./historyPreview";
 import { docKey, describe, load, type DraftInfo } from "./store";
-import { BASE_CSS, BUILT_IN_VIEWS } from "./views";
 import "./history.css";
 
 type Props = {
@@ -16,15 +14,6 @@ type Props = {
   prepare: (doc: JSONContent) => Promise<void>;
   close: () => void;
 };
-
-// A history preview must never start a widget or contact a remote image server.
-function inert(node: JSONContent): JSONContent {
-  if (node.type === "htmlBlock" || (node.type === "image" && !node.attrs?.src?.startsWith("data:"))) {
-    const text = node.type === "htmlBlock" ? "Interactive HTML block" : "External image";
-    return { type: "paragraph", content: [{ type: "text", text: "[" + text + "]" }] };
-  }
-  return node.content ? { ...node, content: node.content.map(inert) } : node;
-}
 
 // Derive text from the source, since copying rendered MathML flattens fractions
 // and a drawing rendered as an image loses its labels.
@@ -57,25 +46,6 @@ export function plainText(node: JSONContent, math?:string[]): string {
     case "paragraph": case "heading": case "codeBlock": return children.map(childText).join("");
     default: return children.map(childText).join(node.type === "doc" ? "\n\n" : "\n");
   }
-}
-
-function previewPage(doc: JSONContent, theme:string) {
-  return `<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'">
-    <style>${fontFaces}${BASE_CSS}${BUILT_IN_VIEWS[0].css}
-    .doc{padding:6%}.doc a{pointer-events:none}.doc .changed{background:#e5f0ff;box-shadow:0 0 0 5px #e5f0ff;border-radius:3px}
-    ${theme==="Dark" ? `
-    :root{color-scheme:dark}
-    body{background:#282b30;color:#e3e5ea}
-    .doc h1+p{color:#bfc2cc}.doc li::marker,.doc a{color:#9fb5ff}
-    .doc pre,.doc code{background:#1a1c20;border-color:#41454e}
-    .doc .drawing img{filter:invert(.91) hue-rotate(180deg)}
-    .doc .changed{background:#334466;box-shadow:0 0 0 5px #334466}
-    .doc .hljs-keyword,.doc .hljs-literal {color:#efa3ee}
-    .doc .hljs-title,.doc .hljs-function .hljs-title {color:#88b4fb}
-    .doc .hljs-string {color:#a6dfc0}
-    ` : theme==="Sepia" ? "body{background:#fff9ef;color:#47372a}.doc h1+p{color:#826f58}" : ""}
-    </style>${renderDocument(inert(doc))}`;
 }
 
 type Version = DraftInfo & { count?: number; draft?: boolean; checkpoint?:boolean };

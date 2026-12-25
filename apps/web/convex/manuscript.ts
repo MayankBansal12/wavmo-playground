@@ -1,0 +1,111 @@
+import { Schema } from "@tiptap/pm/model";
+
+// Data-only schema from Tiptap. Keep browser-only node views and editor commands
+// out of the Convex runtime. tests/cloud-schema.spec.ts checks these against the editor.
+export const manuscript = new Schema({
+  nodes: {
+    paragraph: {
+      content: "inline*",
+      group: "block",
+      attrs: { textAlign: { default: null }, lineSpacing: { default: null } },
+    },
+    mathInline: { group: "inline", inline: true, atom: true, attrs: { latex: { default: "" } } },
+    blockquote: { content: "block+", group: "block", defining: true },
+    bulletList: { content: "listItem+", group: "block list" },
+    doc: { content: "block+" },
+    hardBreak: { group: "inline", inline: true },
+    heading: {
+      content: "inline*",
+      group: "block",
+      defining: true,
+      attrs: { textAlign: { default: null }, lineSpacing: { default: null }, level: { default: 1 } },
+    },
+    horizontalRule: { group: "block" },
+    listItem: { content: "paragraph block*", defining: true },
+    orderedList: {
+      content: "listItem+",
+      group: "block list",
+      attrs: { start: { default: 1 }, type: { default: null } },
+    },
+    text: { group: "inline" },
+    table: {
+      content: "tableRow+",
+      group: "block",
+      isolating: true,
+      attrs: { striped: { default: false }, borders: { default: "all" } },
+    },
+    tableRow: { content: "(tableCell | tableHeader)*", attrs: { summary: { default: false } } },
+    tableCell: {
+      content: "paragraph+",
+      isolating: true,
+      attrs: {
+        shade: { default: null },
+        colspan: { default: 1 },
+        rowspan: { default: 1 },
+        colwidth: { default: null },
+        align: { default: null },
+      },
+    },
+    tableHeader: {
+      content: "paragraph+",
+      isolating: true,
+      attrs: {
+        shade: { default: null },
+        colspan: { default: 1 },
+        rowspan: { default: 1 },
+        colwidth: { default: null },
+        align: { default: null },
+      },
+    },
+    taskList: { content: "taskItem+", group: "block list" },
+    taskItem: { content: "paragraph block*", defining: true, attrs: { checked: { default: false } } },
+    codeBlock: {
+      content: "text*",
+      marks: "",
+      group: "block",
+      code: true,
+      defining: true,
+      attrs: { language: { default: "plaintext" }, wrapped: { default: true } },
+    },
+    image: {
+      group: "block",
+      inline: false,
+      attrs: {
+        src: { default: null },
+        alt: { default: null },
+        title: { default: null },
+        width: { default: null },
+        height: { default: null },
+        ratio: { default: null },
+        size: { default: null },
+        align: { default: "center" },
+        heightBase: { default: null },
+        crop: { default: null },
+      },
+    },
+    mathBlock: { group: "block", inline: false, atom: true, attrs: { latex: { default: "" } } },
+    drawing: { group: "block", atom: true, attrs: { scene: { default: null }, svg: { default: "" } } },
+    htmlBlock: { group: "block", atom: true, attrs: { html: { default: "" } } },
+  },
+  marks: {
+    link: {
+      inclusive: true,
+      attrs: {
+        href: { default: null },
+        target: { default: "_blank" },
+        rel: { default: "noopener noreferrer nofollow" },
+        class: { default: null },
+        title: { default: null },
+      },
+    },
+    bold: {},
+    code: { excludes: "_", code: true },
+    italic: {},
+    strike: {},
+    underline: {},
+    fontFamily: { attrs: { value: { default: null } } },
+    fontSize: { attrs: { value: { default: null } } },
+    ink: { attrs: { value: { default: null } } },
+    highlight: { attrs: { value: { default: null } } },
+  },
+});

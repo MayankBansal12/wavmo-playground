@@ -1,6 +1,6 @@
 # Inkwrite
 
-Choose **Start writing** on the landing page to open the [playground](http://localhost:3001/playground). It starts with the editable **Welcome to Inkwrite** sample and resumes your last document on return. Begin typing, start a dated entry, draw inline or open the document library. Writing and file management work without the optional chat service.
+With cloud access configured, **Start writing** opens [Documents](http://localhost:3001/docs). Sign in to create a private document or open one someone shared with you. **Write on this device** opens the [local editor](http://localhost:3001/playground) and resumes your last local document. Local documents stay in this browser. Inkwrite doesn't upload them when you sign in.
 
 ## Run the editor
 
@@ -11,9 +11,32 @@ pnpm install --frozen-lockfile
 pnpm run dev:web
 ```
 
-Open [Inkwrite](http://localhost:3001). The web package prepares the local drawing fonts and embedded export fonts on installation. No API key is needed.
+Open [Inkwrite](http://localhost:3001). The web package prepares local drawing and export fonts on installation. Without cloud configuration the landing page opens the local editor directly. Local writing and file management work without an API key or the optional chat service.
 
-## Documents
+## Cloud documents
+
+For a shared preview behind a proxy that blocks the Next.js hot reload socket, run `pnpm --filter web build` then `pnpm --filter web start -p 3017` with the registered preview origin. This serves a compiled preview against the configured development services. Rebuild after changing the code.
+
+From `apps/web`, run `pnpm exec convex dev` and choose the intended development project. The managed WorkOS integration in `convex.json` configures the local callback and writes development settings to the ignored `.env.local`. Check the variable names in `.env.example`. If absent, set `WORKOS_COOKIE_PASSWORD` to a randomly generated secret of at least 32 characters. Keep the cookie secret, WorkOS API key and mail credentials on the server. Restart Next after changing the environment.
+
+In the WorkOS authentication dashboard, enable Google, GitHub, Apple and [Magic Auth](https://workos.com/docs/authkit/magic-auth). Disable email passwords and leave MFA off. The same screen handles first sign-up and return visits. Use the origin registered for the callback, including the hostname and port, for the entire login flow. For a hosted deployment configure the HTTPS callback at `/callback`, the homepage, sign-out redirect and allowed origin in WorkOS. Set `NEXT_PUBLIC_WORKOS_REDIRECT_URI` to that callback before building.
+
+Google and Apple appear together. GitHub is under **More options**. The [default Google client for WorkOS staging](https://workos.com/docs/integrations/google-oauth) uses WorkOS branding. For Inkwrite branding, configure the Google OAuth app and its consent screen in Google Cloud and enter its credentials in WorkOS.
+
+The default email contains a one-time code. To send a same-browser link and code together, configure a verified Resend sender and the two optional mail variables in `.env.example`, then disable WorkOS delivery of the default Magic Auth message to avoid duplicates. Keep Magic Auth itself enabled. The custom link requires confirmation in the initiating browser. Use the code when reading mail on a different device.
+
+- Everyone starts with a personal library. Begin with a blank page or a Journal, Research or Engineering example. Choose **Profile** in the account menu to edit your name and avatar. Create a workspace from the account menu. Once you belong to multiple workspaces, switch between them in the header. Invitations appear in the recipient's library when they sign in with the verified address.
+- **Share** grants access by verified email, workspace or a link that requires sign-in. Copy the link to send it. Inkwrite doesn't automatically email document or workspace invitations. The strongest applicable permission wins. A viewer sees the current document and discussion. Commenters can post, reply and resolve threads. Editors can also edit, rename, see earlier versions and restore them. Only the owner manages access.
+- Team documents start private. Removing someone ends their team access and moves documents they own into their personal library with workspace sharing off. Independent email and link permissions remain in effect. Stars, folders and archiving are personal.
+- Open a cloud document while online. Edits are batched in 320 ms windows. During a disconnect you can keep writing in that tab. Keep it open until the reconnecting and saving indicators disappear. Uploads and opening cloud documents require a connection. Pending edits are backed up in browser local storage per account, document and editing session, subject to available space. On reopening after closing a tab offline, or after a conflicting restore, use **Review draft** to recover text or save a JSON copy. Recovery never silently overwrites shared content. Clearing site data removes these drafts.
+- Convex stores uploaded images separately. Each image is limited to 5 MB. The serialized manuscript, including inline drawing data, is limited to 950,000 bytes. Coordinate edits to the same drawing, which is saved as a single block. Open **Document menu → Version history** to compare changes and restore an earlier manuscript for everyone. The timeline groups consecutive edits by the same writer for up to two minutes. Switching authors or replacing the entire document starts a separate entry. Colours identify contributors, underlines show additions and strikethrough shows deletions. Compare any two loaded entries in chronological order. Use **View selected version** to check layout and formatting before restoring. A matching version needs no restore. If a collaborator saves first, review the new version and confirm again. You can undo a restore immediately. After another writer edits, use history to review what changed before restoring again.
+- Convex keeps the live sync snapshot and recent steps for opening documents. Each accepted batch also saves authenticated author metadata and reversible ProseMirror edits, including deleted content. There is no fixed count limit for these entries. Opening very old versions requires replaying more edits. Existing snapshot files remain available as earlier checkpoints without author labels. Viewers and commenters cannot access this history. Granting edit access includes access to deleted content.
+
+The Convex functions live in `apps/web/convex` and the signed-in interface lives in `apps/web/src/cloud`. Run `pnpm --filter web test:cloud` for isolated permission, synchronization, recovery and sign-in tests. The browser suite compares the server's ProseMirror schema with the editor. Update both when adding blocks or marks.
+
+For an opt-in two-browser check, start the app on port 3001 with a **development** Convex deployment and a WorkOS **test** environment with Magic Auth enabled. Run `pnpm --filter web test:cloud:live`. It uses isolated synthetic users and test sessions, exercises templates, profiles, access levels, collaboration, revocation, batching and offline recovery, and deletes the temporary WorkOS users afterward. The synthetic workspace and documents remain in the development database. This check does not test inbox delivery or social provider consent.
+
+## Local documents
 
 Use the grid button to open **All documents**. On a phone, the grid is in the top bar. Create a document with **New document** or open an editable copy of a Journal, Research or Engineering example. Choose the current document again or press Escape to return to the editor.
 

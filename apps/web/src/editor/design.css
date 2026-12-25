@@ -20,6 +20,10 @@
   --ease-out:cubic-bezier(.23,1,.32,1);
   --enter:190ms var(--ease-out);
 }
+@keyframes ink-blink {
+  0%, 5%, 100% { transform:scaleY(1); }
+  2.5% { transform:scaleY(.1); }
+}
 .inkwrite-mark {
   display:inline-block; width:29px; height:26px; flex:none;
   background:url(/inkwrite.svg) center/contain no-repeat;

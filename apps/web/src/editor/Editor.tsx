@@ -135,11 +135,17 @@ type Props = { jump?:React.MutableRefObject<string>; ask?:()=>void; resumeAt?: R
   search: boolean; closeSearch: () => void; find: () => void;
   /** Block titles the / menu lists first when nothing is typed. Defaults to the app's own order. */
   slashFirst?: string[];
+  collaboration?: {
+    extensions: import("@tiptap/core").AnyExtension[];
+    readOnly: boolean;
+    ready: (editor:TiptapEditor | null)=>void;
+  };
 };
 
-export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChange, active, showSample, outline, closeOutline, search, closeSearch, find, focus, slashFirst }: Props) {
+export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChange, active, showSample, outline, closeOutline, search, closeSearch, find, focus, slashFirst, collaboration }: Props) {
   const editor = useEditor({
-    extensions: slashFirst ? extensions.map(extension => extension === SlashCommand ? SlashCommand.configure({ first: slashFirst }) : extension) : extensions,
+    editable: !collaboration?.readOnly,
+    extensions: collaboration ? [...extensions, ...collaboration.extensions] : slashFirst ? extensions.map(extension => extension === SlashCommand ? SlashCommand.configure({ first: slashFirst }) : extension) : extensions,
     content: initial,
     immediatelyRender: false,
     onSelectionUpdate: ({editor}) => {
@@ -160,7 +166,7 @@ export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChang
         if (listing instanceof HTMLPreElement) revealCodeColumn(editor, listing);
       });
     },
-    autofocus: jump?.current || resumeAt || !active ? false : "end",
+    autofocus: collaboration?.readOnly || jump?.current || resumeAt || !active ? false : "end",
     onUpdate: ({ editor, transaction, appendedTransactions }) => {
       // Moving away from provisional formatting must not create a revision.
       if (!transaction.docChanged && appendedTransactions.some(tr => tr.getMeta("discardCaption"))) return;
@@ -198,7 +204,8 @@ export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChang
 
   useEffect(() => {
     instance.current = editor;
-    return () => { instance.current = null; };
+    collaboration?.ready(editor);
+    return () => { instance.current = null; collaboration?.ready(null); };
   }, [instance, editor]);
 
   useLayoutEffect(() => {
@@ -359,13 +366,13 @@ export function Editor({ jump, ask, resumeAt, instance, pinned, initial, onChang
         >
           <div className="editor">
             <EditorContent editor={editor} />
-            {!focus && initial.content?.length === 1 && initial.content[0].type === "paragraph" &&
+            {!collaboration?.readOnly && !focus && initial.content?.length === 1 && initial.content[0].type === "paragraph" &&
               <div className="starter-slot">
                 <Starters visible={!initial.content[0].content?.length} journal={startJournal}
-                  draw={() => insertDrawing(editor, editor.state.selection)} sample={showSample} />
+                  draw={() => insertDrawing(editor, editor.state.selection)} sample={showSample} sampleLabel={collaboration ? "Research note" : undefined} />
               </div>}
-            {!search && !pinned && <SelectionMenu ask={ask} editor={editor} pinned={false} />}
-            {!search && <TableTools editor={editor} ask={ask}/>}
+            {!collaboration?.readOnly && !search && !pinned && <SelectionMenu ask={ask} editor={editor} pinned={false} />}
+            {!collaboration?.readOnly && !search && <TableTools editor={editor} ask={ask}/>}
             <SlashMenu />
           </div>
         </div>
